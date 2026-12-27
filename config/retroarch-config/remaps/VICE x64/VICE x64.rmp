@@ -1,0 +1,4 @@
+# Commodore 64 (VICE x64) only: the left stick is always the joystick (3 = Left Analog (Forced)).
+# Quick Menu > Controls > Port 1 Controls > Analog to Digital Type shows / changes this.
+input_remap_port_p1 = "0"
+input_player1_analog_dpad_mode = "3"

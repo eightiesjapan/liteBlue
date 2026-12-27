@@ -1,0 +1,2 @@
+Sony PlayStation games: .chd .cue (with its .bin files) .pbp .m3u
+Emulator: PCSX-ReARMed. Runs without BIOS; scph5501.bin in RetroArch/system helps some games.

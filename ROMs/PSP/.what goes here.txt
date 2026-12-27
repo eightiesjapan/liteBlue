@@ -1,0 +1,2 @@
+PlayStation Portable games: .iso .cso .chd .pbp
+Emulator: PPSSPP. No BIOS needed.

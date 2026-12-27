@@ -1,0 +1,2 @@
+Nintendo 64 games: .z64 .n64 .v64 .zip
+Emulator: Mupen64Plus-Next. No BIOS needed.

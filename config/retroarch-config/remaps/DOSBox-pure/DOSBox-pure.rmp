@@ -1,0 +1,9 @@
+# DOSBox Pure only:
+#   SELECT stays DOSBox Pure's own default (ESC in most games), START = Enter.
+#   R3 opens DOSBox Pure's start menu (gamepad mapper, disk swap, on-screen keyboard), which DOSBox Pure puts on L3.
+#   L3 sends nothing to the game: it is RetroArch's hotkey button (L3 + R1 = save, ...), so holding it must not open the menu.
+# Values are RetroPad buttons: 14 = L3, -1 = nothing. Quick Menu > Controls shows / changes this.
+input_remap_port_p1 = "0"
+input_player1_analog_dpad_mode = "1"
+input_player1_btn_r3 = "14"
+input_player1_btn_l3 = "-1"

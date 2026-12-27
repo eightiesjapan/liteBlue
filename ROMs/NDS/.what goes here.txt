@@ -1,0 +1,3 @@
+Nintendo DS games: .nds .zip
+Emulator: melonDS. No BIOS needed.
+Don't rename this folder: the installer connects melonDS to it.

@@ -1,0 +1,7 @@
+# Nintendo DS: L2 or R2 switches the screen during a game (see the remap file):
+# 1 = top screen only (fills the screen), 2 = bottom (touch) screen only.
+melonds_number_of_screen_layouts = "2"
+melonds_screen_layout1 = "top"
+melonds_screen_layout2 = "bottom"
+# No "Layout 1/2" message on screen when switching.
+melonds_show_current_layout = "disabled"

@@ -1,0 +1,2 @@
+Sega Dreamcast games: .chd .gdi .cdi .m3u
+Emulator: Flycast. Runs without BIOS; dc_boot.bin + dc_flash.bin in RetroArch/system/dc help some games.

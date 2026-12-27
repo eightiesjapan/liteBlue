@@ -1,0 +1,12 @@
+# Nintendo 64: ParaLLEl-RDP renderer (Vulkan), so the liteBlue shader works and games look sharp.
+mupen64plus-rdp-plugin = "parallel"
+mupen64plus-rsp-plugin = "parallel"
+# Crop the black border many N64 games draw themselves, so the picture fills the screen.
+mupen64plus-parallel-rdp-overscan = "8"
+mupen64plus-EnableOverscan = "Enabled"
+mupen64plus-OverscanLeft = "5"
+mupen64plus-OverscanRight = "5"
+mupen64plus-OverscanTop = "8"
+mupen64plus-OverscanBottom = "8"
+# The C buttons have buttons of their own (else X and Y do nothing). See the remap file.
+mupen64plus-alt-map = "True"

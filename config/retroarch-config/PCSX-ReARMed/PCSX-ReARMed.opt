@@ -1,0 +1,2 @@
+# PlayStation: no black bars. Many games draw a slightly shorter picture; this fills the screen with it.
+pcsx_rearmed_screen_centering = "borderless"

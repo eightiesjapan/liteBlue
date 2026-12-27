@@ -1,0 +1,3 @@
+# PSP: the whole picture. PPSSPP cuts it to 270 lines (16:9) by itself; with all 272 one PSP pixel is exactly 2 x 2
+# screen pixels on the RG406V.
+ppsspp_cropto16x9 = "disabled"

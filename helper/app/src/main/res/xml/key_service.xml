@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Listens to hardware key events, and to "window state changed" events only to remember which
+     app is in front (package name only).
+     Window access is used ONLY to check which app owns the windows on screen (Control Center
+     panel / RetroArch); no text or content is read, except when the PC installer asks over adb
+     (WallpaperReceiver mode=ui, permission DUMP = adb shell only) for the screen layout it taps through.
+     isAccessibilityTool: it remaps a physical button, so Android 13 should not post its periodic
+     "Check access settings" reminder (which offers to turn the service off). -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:isAccessibilityTool="true"
+    android:accessibilityEventTypes="typeWindowStateChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagRequestFilterKeyEvents|flagRetrieveInteractiveWindows"
+    android:canRequestFilterKeyEvents="true"
+    android:canRetrieveWindowContent="true"
+    android:canPerformGestures="true"
+    android:notificationTimeout="0"
+    android:description="@string/service_description" />

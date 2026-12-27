@@ -1,0 +1,2 @@
+PC Engine / TurboGrafx-16 (and SuperGrafx) games: .pce .sgx .zip
+Emulator: Beetle PCE Fast. No BIOS needed.

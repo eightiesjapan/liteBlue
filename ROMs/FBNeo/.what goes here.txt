@@ -1,0 +1,5 @@
+Arcade games for FinalBurn Neo: romset .zip files, as they are (don't unzip or rename).
+Use FinalBurn Neo sets here; MAME 2003-Plus sets go in the MAME folder.
+Neo Geo games also need neogeo.zip (in this folder or in RetroArch/system).
+Games with a hard disk (.chd, e.g. Killer Instinct 2): put the .chd in a folder named after the game,
+next to its zip:  kinst2.zip  +  kinst2/kinst2.chd

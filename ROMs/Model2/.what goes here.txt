@@ -1,0 +1,3 @@
+Sega Model 2 arcade games (Virtua Cop, Sega Rally ...): FinalBurn Neo romset .zip files, as they are
+(don't unzip or rename). frontBlue starts them in FinalBurn Neo. Not every Model 2 game runs yet.
+Some games also need model1io.zip (e.g. Daytona USA) or model1io2.zip (e.g. Virtua Cop): put them in BIOS/fbneo/ (or in this folder).

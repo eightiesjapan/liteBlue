@@ -1,0 +1,3 @@
+PC Engine CD / TurboGrafx-CD games: .chd .cue (with its .bin files) .ccd .m3u
+Emulator: Beetle PCE Fast.
+BIOS NEEDED, in the BIOS folder: syscard3.pce (System Card 3.0).

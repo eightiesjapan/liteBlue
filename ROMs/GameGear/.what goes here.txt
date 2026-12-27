@@ -1,0 +1,2 @@
+Sega Game Gear games: .gg .zip
+Emulator: Genesis Plus GX. No BIOS needed.

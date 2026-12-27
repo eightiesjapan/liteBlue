@@ -1,0 +1,3 @@
+Atari ST / STE games: .st .stx .msa .dim .zip
+Emulator: hatariB (set up as a Mega STE with 4 MB).
+Runs without BIOS (free EmuTOS built in); your own tos.img in RetroArch/system runs more games.

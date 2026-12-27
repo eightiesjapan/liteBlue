@@ -1,0 +1,4 @@
+# C64: load games at full speed (warp only while a game is loading; a real 1541 drive takes minutes).
+vice_autoloadwarp = "enabled"
+# C64: cut the empty border around the picture (Quick Menu > Core Options > Video > Crop).
+vice_crop = "auto"

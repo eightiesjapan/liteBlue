@@ -1,0 +1,46 @@
+# Emulator apps liteBlue can start games in (X on a system shows the installed ones by themselves).
+# systems | package/activity | name | action,category | how the game is handed over | options
+#   saf  = Android's shared-folder address: the app must have been given the system's ROMs folder once, in the app itself
+#   own  = liteBlue shares just this one file;  path = the plain file path
+#   data=... or extra:<name>=...;  clear = start fresh, set:<name>=false = a switch,  offer = show it also when it isn't installed
+psp|org.ppsspp.ppsspp/.PpssppActivity|PPSSPP|VIEW,DEFAULT|data=saf|offer
+psp|org.ppsspp.ppssppgold/org.ppsspp.ppsspp.PpssppActivity|PPSSPP Gold|VIEW,DEFAULT|data=saf|
+dc|com.flycast.emulator/.MainActivity|Flycast|VIEW|data=saf|offer
+dc|io.recompiled.redream/.MainActivity|Redream|VIEW|data=saf|offer
+ps1|com.github.stenzek.duckstation/.EmulationActivity|DuckStation||extra:bootPath=saf|clear set:resumeState=false offer
+ps1|com.epsxe.ePSXe/.ePSXe|ePSXe|MAIN|extra:com.epsxe.ePSXe.isoName=path|
+ps1|com.emulator.fpse64/.Main|FPseNG|VIEW|data=own|
+ps2|xyz.aethersx2.android/.EmulationActivity|NetherSX2|MAIN|extra:bootPath=saf|clear
+ps2|com.sbro.emucorex/.MainActivity|EmuCoreX|VIEW|data=saf|clear
+sat|org.devmiyax.yabasanshioro2/org.uoyabause.android.Yabause|Yaba Sanshiro 2|VIEW|extra:org.uoyabause.android.FileNameUri=saf|clear offer
+sat|org.devmiyax.yabasanshioro2.pro/org.uoyabause.android.Yabause|Yaba Sanshiro 2 Pro|VIEW|extra:org.uoyabause.android.FileNameUri=saf|clear
+sat|com.explusalpha.SaturnEmu/com.imagine.BaseActivity|Saturn.emu||data=saf|
+n64|com.joeysretro.joey64/.MainActivity|Joey64|VIEW|data=own|offer
+n64|org.mupen64plusae.v3.fzurita/paulscode.android.mupen64plusae.SplashActivity|M64Plus FZ|VIEW|data=saf|offer
+n64|org.mupen64plusae.v3.fzurita.pro/paulscode.android.mupen64plusae.SplashActivity|M64Plus FZ Pro|VIEW|data=saf|
+ds|me.magnum.melonds/.ui.emulator.EmulatorActivity|melonDS|me.magnum.melonds.LAUNCH_ROM|extra:uri=saf|
+ds|me.magnum.melondualds/me.magnum.melonds.ui.emulator.EmulatorActivity|WatermelonDS|me.magnum.melonds.LAUNCH_ROM|extra:uri=saf|
+ds|com.dsemu.drastic/.DraSticActivity|DraStic||data=saf|clear
+ds,gba|com.hydra.noods/.FileBrowser|NooDS||extra:LaunchPath=path|clear
+gb,gbc,gba,ds|com.sky.SkyEmu/.EnhancedNativeActivity|SkyEmu|VIEW|data=own|clear
+gb,gbc,gba|com.pixelrespawn.linkboy/.EmulatorActivity|Linkboy|VIEW|data=saf|
+gb,gbc|it.dbtecno.pizzaboypro/.MainActivity|Pizza Boy C Pro||extra:rom_uri=saf|clear
+gb,gbc|it.dbtecno.pizzaboy/.MainActivity|Pizza Boy C||extra:rom_uri=saf|clear
+gba|it.dbtecno.pizzaboygbapro/.MainActivity|Pizza Boy A Pro||extra:rom_uri=saf|clear
+gba|it.dbtecno.pizzaboygba/.MainActivity|Pizza Boy A||extra:rom_uri=saf|clear
+gb,gbc|com.fastemulator.gbc/.EmulatorActivity|My OldBoy!|VIEW|data=saf|
+gba|com.fastemulator.gba/.EmulatorActivity|My Boy!|VIEW|data=saf|
+gg,sms,md,mcd|it.dbtecno.pizzaboyscpro/.MainActivity|Pizza Boy SC Pro||extra:rom_uri=saf|clear
+gg,sms,md,mcd|it.dbtecno.pizzaboyscbasic/.MainActivity|Pizza Boy SC||extra:rom_uri=saf|clear
+gb,gbc|com.explusalpha.GbcEmu/com.imagine.BaseActivity|GBC.emu||data=own|
+gba|com.explusalpha.GbaEmu/com.imagine.BaseActivity|GBA.emu||data=own|
+nes|com.explusalpha.NesEmu/com.imagine.BaseActivity|NES.emu||data=own|
+snes|com.explusalpha.Snes9xPlus/com.imagine.BaseActivity|Snes9x EX+||data=saf|
+sms,md|com.explusalpha.MdEmu/com.imagine.BaseActivity|MD.emu||data=own|
+mcd|com.explusalpha.MdEmu/com.imagine.BaseActivity|MD.emu||data=saf|
+pce|com.PceEmu/com.imagine.BaseActivity|PCE.emu||data=own|
+pccd|com.PceEmu/com.imagine.BaseActivity|PCE.emu||data=saf|
+ngpc|com.explusalpha.NgpEmu/com.imagine.BaseActivity|NGP.emu||data=own|
+2600|com.explusalpha.A2600Emu/com.imagine.BaseActivity|2600.emu||data=own|
+c64|com.explusalpha.C64Emu/com.imagine.BaseActivity|C64.emu||data=saf|
+3do|ru.vastness.altmer.real3doplayer/.EmulatorActivity|Real3DOPlayer||data=saf|

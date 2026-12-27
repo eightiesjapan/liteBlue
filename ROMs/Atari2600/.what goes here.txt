@@ -1,0 +1,2 @@
+Atari 2600 games: .a26 .bin .zip
+Emulator: Stella. No BIOS needed.

@@ -1,0 +1,5 @@
+FinalBurn Neo extra sets (zip files, as they are - don't unzip or rename):
+  neogeo.zip   - needed by every Neo Geo game
+  model1io.zip - needed by some Sega Model 2 games (e.g. Daytona USA)
+   model1io2.zip - needed by some others (e.g. Virtua Cop)
+The installer copies this folder to RetroArch/system/fbneo, where FinalBurn Neo looks for them.

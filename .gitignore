@@ -1,0 +1,27 @@
+# Private dev notes and device dumps
+CLAUDE.md
+HANDOFF.md
+ROADMAP.md
+recon/
+tools/
+extra/
+# Downloaded at install time, never committed
+downloads/
+apks/*.apk
+logs/
+.claude/
+# Stock-image build work area (huge, never committed)
+build/
+reddit_post_draft.md
+
+# Loose APKs dropped into the project folder (never published)
+/*.apk
+video_script.md
+/SM2/
+/Hotkeys.txt
+/liteBlue-report_*.txt
+/System pictures/
+/pixel_transparency-slang-v*/
+# Logo source files (lettering made with a font we may not share)
+/DESIGN/
+/magisk-module/

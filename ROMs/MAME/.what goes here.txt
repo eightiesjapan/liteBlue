@@ -1,0 +1,5 @@
+Arcade games for MAME: romset .zip files, as they are (don't unzip or rename).
+MAME 2003-Plus sets fit best; MAME 2003 (0.78) and MAME 2010 (0.139) sets work too:
+in frontBlue press X on MAME and pick "Check my MAME games".
+A .chd goes in a folder named after the game: MAME/kinst.zip + MAME/kinst/kinst.chd.
+FinalBurn Neo sets go in the FBNeo folder.

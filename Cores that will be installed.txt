@@ -1,0 +1,83 @@
+     _ _ _       ____  _
+    | (_) |_ ___| __ )| |_   _  ___
+    | | | __/ _ \  _ \| | | | |/ _ \
+    | | | ||  __/ |_) | | |_| |  __/
+    |_|_|\__\___|____/|_|\__,_|\___|
+
+    liteBlue  -  unofficial patch for Android handhelds
+
+    ================================================================
+     RetroArch cores that will be installed
+    ================================================================
+
+The installer always puts these 32 RetroArch cores on the handheld. frontBlue
+(the game launcher) uses them for the systems in your ROMs folder. The ones marked
+with * are not set up in frontBlue: open those games in RetroArch itself.
+
+The cores come from a tested core pack (liteBlue-cores-2026-12-25.zip, part of
+the release): builds from libretro's official buildbot, unmodified, tested together
+on the RG406V, so every install gets the same ones. CORES.txt in the pack lists
+each core's licence and source code. Your PC downloads it while the patch installs;
+if it can't, the installer uses libretro's latest builds instead. If a core can't
+be downloaded at all, the installer tells you at the end. You can get it later in RetroArch:
+Main Menu > Load Core > Download a Core.
+
+
+  SYSTEM                                         CORE
+  ---------------------------------------------  ----------------------
+  Nintendo
+  NES / Famicom                                  Mesen
+  SNES / Super Famicom                           Snes9x
+  Nintendo 64                                    Mupen64Plus-Next
+  Game Boy                                       SameBoy
+  Game Boy Color                                 Gambatte
+  Game Boy Advance                               mGBA
+  Nintendo DS                                    melonDS DS
+  Virtual Boy *                                  Beetle VB
+
+  Sega
+  Mega Drive / Genesis, Game Gear,
+    Sega CD / Mega CD                            Genesis Plus GX
+  Master System, 32X                             PicoDrive
+  Saturn                                         Beetle Saturn
+  Dreamcast / NAOMI / Atomiswave                 Flycast
+
+  Sony
+  PlayStation                                    PCSX-ReARMed
+  PSP                                            PPSSPP
+
+  Arcade
+  Arcade                                         FinalBurn Neo
+  Arcade                                         MAME 2003-Plus, MAME 2003, MAME 2010
+
+  Other consoles and handhelds
+  PC Engine / TurboGrafx-16 / CD                 Beetle PCE Fast
+  Atari 2600                                     Stella
+  Atari 7800 *                                   ProSystem
+  Atari Lynx *                                   Handy
+  Neo Geo Pocket / Color                         Beetle NeoPop
+  WonderSwan / Color *                           Beetle WonderSwan
+  ColecoVision *                                 GearColeco
+  3DO                                            Opera
+
+  Computers
+  Amiga                                          PUAE
+  Commodore 64                                   VICE x64
+  Atari ST                                       hatariB
+  Atari 800 / XL / XE, Atari 5200                Atari800
+  MSX / MSX2 *                                   blueMSX
+  DOS                                            DOSBox Pure
+
+
+Good to know
+  - * = not in frontBlue, because few people play them. Would you like one there?
+    Ask for it on our GitHub page.
+  - PlayStation 2 isn't a RetroArch core here: the patch installs ARMSX2 for it.
+    Nintendo DS games run in melonDS; the core is there as a spare.
+  - Some systems need BIOS files, which the patch never includes. For example:
+    Sega CD, Saturn, PC Engine CD and 3DO. Put them in ROMs/BIOS
+    (the list with all names is in README.md).
+  - Atari ST uses hatariB (github.com/bbbradsmith/hatariB, GPL-2.0) instead of
+    Hatari (which you can still download in RetroArch, next to it). It has the free
+    EmuTOS built in; your own TOS (tos.img) runs more games.
+  - The list the installer uses is config/retroarch-cores.txt.

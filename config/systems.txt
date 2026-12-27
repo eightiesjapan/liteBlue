@@ -1,0 +1,45 @@
+# The systems this patch sets up. liteBlue (the game launcher) shows them by itself; the emulator for each one
+# is set in launcher/app/src/main/assets/systems.txt.
+#
+# games folder | shown as | retro look
+#   games folder  the folder in ROMs/ (the games folder template). Must match a folder in ROMs/.
+#   shown as      how the installer names the system (emulator in brackets).
+#   retro look    the RetroArch shader used when "retro look" is chosen: "<core folder>=<preset>".
+#                 liteblue = our liteBlue CRT shader; handheld/... = a shader that
+#                 comes with RetroArch. "<core folder>/<games folder>=<preset>" = only for games in that folder (a core
+#                 that runs several systems).
+#                 slang-shaders:<path> = a newer shader that RetroArch 1.22.2 doesn't include yet: the installer
+#                 downloads it (and the files it needs) from its author's GitHub (Pixel Transparency 3.1 by Matt Akins).
+#                 " + " = the same system has another core with a look of its own (MAME).
+#                 ";<fallback>" = what to use if that download fails. "-" = none.
+
+NES          | nes (mesen)                    | Mesen=liteblue
+SNES         | snes (snes9x)                  | Snes9x=liteblue
+N64          | n64 (mupen64plus next)         | Mupen64Plus-Next=liteblue
+MasterSystem | master system (picodrive)      | PicoDrive=liteblue
+32X          | 32x (picodrive)                | PicoDrive=liteblue
+MegaDrive    | mega drive (genesis plus gx)   | Genesis Plus GX=liteblue
+MegaCD       | mega cd (genesis plus gx)      | Genesis Plus GX=liteblue
+PCEngine     | pc engine (beetle pce fast)    | Beetle PCE Fast=liteblue
+PCEngineCD   | pc engine cd (beetle pce fast) | Beetle PCE Fast=liteblue
+Saturn       | saturn (beetle saturn)         | Beetle Saturn=liteblue
+Dreamcast    | dreamcast (flycast)            | Flycast=liteblue
+PS1          | ps1 (pcsx rearmed)             | PCSX-ReARMed=liteblue
+PS2          | ps2 (armsx2 app)               | -
+GB           | game boy (sameboy)             | SameBoy=handheld/gameboy.slangp
+GBC          | game boy color (gambatte)      | Gambatte=slang-shaders:Slang/Pixel Transparency/Authentic GBC Fast.slangp;handheld/authentic_gbc_fast.slangp
+GBA          | game boy advance (mgba)        | mGBA=handheld/gameboy-advance-dot-matrix.slangp
+NDS          | ds (melonds)                   | melonDS DS=handheld/lcd-grid-v2.slangp
+PSP          | psp (ppsspp)                   | -
+GameGear     | game gear (genesis plus gx)    | Genesis Plus GX/GameGear=handheld/lcd-grid-v2.slangp
+NGPC         | neo geo pocket (beetle neopop) | Beetle NeoPop=handheld/lcd-grid-v2.slangp
+FBNeo        | finalburn neo (fbneo)          | FinalBurn Neo=liteblue
+Model2       | sega model 2 (fbneo)           | FinalBurn Neo=liteblue
+MAME         | mame (mame 2003-plus)          | MAME 2003-Plus=liteblue + MAME 2003 (0.78)=liteblue + MAME 2010=liteblue
+Amiga        | amiga (puae)                   | PUAE=liteblue
+DOS          | dos (dosbox pure)              | DOSBox-pure=liteblue
+C64          | commodore 64 (vice x64)        | VICE x64=liteblue
+AtariST      | atari st (hatariB)             | hatarib=liteblue
+3DO          | 3do (opera)                    | Opera=liteblue
+Atari2600    | atari 2600 (stella)            | Stella=liteblue
+Atari800     | atari 800 / 5200 (atari800)    | Atari800=liteblue

@@ -1,0 +1,2 @@
+# DOS: show 320x200 games at 4:3 like a real monitor (fills the screen).
+dosbox_pure_aspect_correction = "true"

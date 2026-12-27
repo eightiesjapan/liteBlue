@@ -1,0 +1,2 @@
+# Amiga: cut the empty border around the picture (Quick Menu > Core Options > Video > Crop).
+puae_crop = "auto"

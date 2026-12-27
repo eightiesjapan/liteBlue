@@ -1,0 +1,10 @@
+# Sega Saturn: like the original pad. Bottom row A B C = 406V Y, B, A; top row X Y Z = L1, X, R1. L2 / R2 = L / R.
+# In this core RetroPad B = Saturn A, A = B, Y = X, X = Y, L = Z, R = C.
+# RetroPad ids: B 0, Y 1, A 8, X 9, L 10, R 11. The profile sends the 406V's A as RetroPad B, B as A, X as Y, Y as X.
+input_remap_port_p1 = "0"
+input_player1_btn_b = "11"
+input_player1_btn_a = "8"
+input_player1_btn_y = "9"
+input_player1_btn_x = "0"
+input_player1_btn_l = "1"
+input_player1_btn_r = "10"

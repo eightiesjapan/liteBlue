@@ -1,0 +1,2 @@
+Super Nintendo games: .sfc .smc .zip
+Emulator: Snes9x. No BIOS needed.

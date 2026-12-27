@@ -1,0 +1,80 @@
+# liteBlue - app list (tested on Anbernic RG406V stock firmware V1.30)
+#
+# REMOVE <package> <restore-path> <description>
+#   Removed with:  pm uninstall -k --user 0 <package>
+#   Undone by a factory reset (Settings > System > Reset options > Erase all data).
+#   NOTE: apps from /system/preloadapp (the preinstalled emulators) can NOT be
+#   restored that way (Android/Play Protect block it). They come back with a
+#   factory reset or by reflashing the stock firmware.
+#
+# DISABLE <package> <description>
+#   Disabled with: pm disable-user --user 0 <package>  (restored with pm enable)
+#
+# INSTALL <id> <source> <description>
+#   Official release, downloaded at install time. Every app is pinned to the tested
+#   versions ($Pinned in scripts/common.ps1, checksum-verified); our helper is this project's latest release.
+#   Nothing is stored in this repository.
+
+INSTALL retroarch https://buildbot.libretro.com/stable/1.22.2/ RetroArch 1.22.2 (official libretro stable, aarch64; tested version)
+INSTALL launcher  https://github.com/eightiesjapan/liteBlue/releases frontBlue, our own open-source game launcher (source in launcher/), set as Home
+INSTALL armsx2    https://github.com/ARMSX2/ARMSX2/releases PS2 emulator (default; skipped with a warning if unavailable)
+INSTALL files     https://github.com/zhanghai/MaterialFiles/releases Material Files: open-source file manager (copies run in the background, progress in the notifications)
+
+REMOVE cm.aptoide.pt /system/preloadapp/Aptoide/Aptoide.apk Aptoide 3rd-party app store (we keep Google Play)
+REMOVE com.PceEmu /system/preloadapp/PceEmu/PceEmu.apk Emulator: PCE.emu (PC Engine)
+REMOVE com.anbernic.ai - Anbernic AI assistant (added 1.28)
+REMOVE com.anbernic.home - RG Home - Anbernic game launcher (frontBlue replaces it)
+REMOVE com.android.bips - Print service (printing from a handheld)
+REMOVE com.android.bookmarkprovider - Browser bookmarks provider (unused)
+REMOVE com.android.calculator2 - Calculator
+REMOVE com.android.calendar - Calendar
+REMOVE com.android.deskclock - Clock/alarms
+REMOVE com.android.dreams.basic - Basic screensaver
+REMOVE com.android.dreams.phototable - Photo screensaver
+REMOVE com.android.egg - Android easter egg
+REMOVE com.android.fmradio - FM Radio (no FM on this device)
+REMOVE com.android.messaging - SMS app (WiFi-only device)
+REMOVE com.android.music - Music player
+REMOVE com.android.providers.partnerbookmarks - Partner bookmarks (unused)
+REMOVE com.android.soundrecorder - Sound Recorder
+REMOVE com.android.wallpaper.livepicker - Live wallpaper picker
+REMOVE com.dsemu.drastic /system/preloadapp/DraStic/DraStic.apk Emulator: DraStic (NDS) - paid app on Play
+REMOVE com.explusalpha.GbaEmu /system/preloadapp/GbaEmu/GbaEmu.apk Emulator: GBA.emu
+REMOVE com.explusalpha.GbcEmu /system/preloadapp/GbcEmu/GbcEmu.apk Emulator: GBC.emu
+REMOVE com.explusalpha.MdEmu /system/preloadapp/MdEmu/MdEmu.apk Emulator: MD.emu (Mega Drive)
+REMOVE com.explusalpha.MsxEmu /system/preloadapp/MsxEmu/MsxEmu.apk Emulator: MSX.emu
+REMOVE com.explusalpha.NeoEmu /system/preloadapp/NeoEmu/NeoEmu.apk Emulator: NEO.emu (Neo Geo)
+REMOVE com.explusalpha.NesEmu /system/preloadapp/NesEmu/NesEmu.apk Emulator: NES.emu
+REMOVE com.explusalpha.NgpEmu /system/preloadapp/NgpEmu/NgpEmu.apk Emulator: NGP.emu (Neo Geo Pocket)
+REMOVE com.explusalpha.Snes9xPlus /system/preloadapp/Snes9xEXPlus/Snes9xEXPlus.apk Emulator: Snes9x EX+
+REMOVE com.fishstix.dosbox /system/preloadapp/DosBoxTurbo/DosBoxTurbo.apk Emulator: DosBox Turbo
+REMOVE com.flycast.emulator /system/preloadapp/flycast/flycast.apk Emulator: Flycast (Dreamcast)
+REMOVE com.github.stenzek.duckstation /system/preloadapp/DuckStation/DuckStation.apk Emulator: DuckStation (PS1)
+REMOVE com.google.android.apps.nbu.files - Files by Google (replaced by Material Files; kept if Material Files can't be downloaded)
+REMOVE com.google.android.apps.photos - Google Photos
+REMOVE com.google.android.feedback - Google Feedback reporter
+REMOVE com.google.android.printservice.recommendation - Print service suggestions
+REMOVE com.joyemu.fbaapp /system/preloadapp/FBN/FBN.apk Emulator: FinalBurn Neo (arcade)
+REMOVE com.limelight /system/preloadapp/A2z/A2z.apk Moonlight (A2z) PC game streaming - not an emulator
+REMOVE com.migu.miguplay /system/preloadapp/MiguPlay/MiguPlay.apk MiguPlay Chinese cloud-gaming app (added in 1.29)
+REMOVE com.retroarch.aarch64 /system/preloadapp/RetroArch_aarch64/RetroArch_aarch64.apk Emulator: RetroArch 1.20 (replaced by the official RetroArch 1.22.2)
+REMOVE com.sprd.logmanager - Unisoc log manager (background logging)
+REMOVE com.ylm.instructions - RG Guide manual app
+REMOVE com.ylm.launcher - RetroGame carousel (opened by holding the side button; the side button opens Control Center instead)
+REMOVE com.ylm.magicwallpaper1 - Anbernic live wallpaper
+REMOVE io.github.lime3ds.android /system/preloadapp/Azahar/Azahar.apk Emulator: Azahar (3DS)
+REMOVE io.recompiled.redream /system/preloadapp/Redream/Redream.apk Emulator: Redream (Dreamcast)
+REMOVE org.citra.emu /system/preloadapp/Citra_MMJ/Citra_MMJ.apk Emulator: Citra MMJ (3DS, old)
+REMOVE org.devmiyax.yabasanshioro2.pro /system/preloadapp/YabaSanshiro/YabaSanshiro.apk Emulator: Yaba Sanshiro (Saturn)
+REMOVE org.dolphinemu.dolphinemu /system/preloadapp/Dolphinmnq/Dolphinmnq.apk Emulator: Dolphin (GC/Wii, old)
+REMOVE org.dolphinemu.mmjr /system/preloadapp/DolphinMMJR2/DolphinMMJR2.apk Emulator: Dolphin MMJR2 (GC/Wii fork)
+REMOVE org.easyrpg.player /system/preloadapp/easyrpg/easyrpg.apk Emulator: EasyRPG Player
+REMOVE org.mupen64plusae.v3.fzurita.pro /system/preloadapp/N64/N64.apk Emulator: Mupen64Plus FZ (N64)
+REMOVE org.openbor.engine /system/preloadapp/OpenBOR/OpenBOR.apk Emulator: OpenBOR
+REMOVE org.ppsspp.ppsspp /system/preloadapp/PSP/PSP.apk Emulator: PPSSPP (PSP)
+REMOVE xyz.aethersx2.android /system/preloadapp/Aethersx2/Aethersx2.apk Emulator: AetherSX2 (PS2, abandoned)
+
+# Stock launcher: ONLY disabled as a fallback when liteBlue Helper is not running.
+# Without the helper, a long press of the side button switches Home away from liteBlue.
+# With the helper it stays enabled (it provides Recents, used by the side-button hold, and is a backup Home).
+DISABLE com.android.launcher3 Stock launcher (kept on the system, back after a factory reset)

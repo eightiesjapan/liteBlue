@@ -1,0 +1,10 @@
+# Dreamcast: A = A, B = B, X = X, Y = Y.
+# These are RetroArch's own default buttons, written out so that an Update also resets an older liteBlue layout.
+# RetroPad ids: B 0, Y 1, A 8, X 9, L 10, R 11. The profile sends the 406V's A as RetroPad B, B as A, X as Y, Y as X.
+input_remap_port_p1 = "0"
+# Left stick = Left Analog (1): the D-pad in games that only read the D-pad, the real analog stick in games that read it.
+input_player1_analog_dpad_mode = "1"
+input_player1_btn_b = "0"
+input_player1_btn_a = "8"
+input_player1_btn_y = "1"
+input_player1_btn_x = "9"

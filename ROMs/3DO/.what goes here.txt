@@ -1,0 +1,3 @@
+3DO games: .chd .cue (with its .bin files) .iso
+Emulator: Opera.
+BIOS NEEDED, in the BIOS folder: panafz1.bin.

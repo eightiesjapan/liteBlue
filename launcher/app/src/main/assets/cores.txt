@@ -1,0 +1,150 @@
+# Which RetroArch cores can play a system (X on a system: the pop-up shows the ones RetroArch has).
+# system id | offered even when not downloaded yet | shown only when RetroArch has them
+# liteBlue's own choice is in systems.txt and always comes first. Core names = the files RetroArch downloads on Android.
+nes|nestopia fceumm quicknes|fixnes rustynes fbneo
+snes|snes9x2010 bsnes mednafen_supafaust mesen-s|snes9x2005_plus snes9x2005 snes9x2002 bsnes-jg bsnes_hd_beta bsnes_mercury_performance bsnes_mercury_balanced bsnes_mercury_accuracy bsnes2014_performance bsnes2014_balanced bsnes2014_accuracy bsnes_cplusplus98 mednafen_snes mesen2
+n64|parallel_n64|mupen64plus_next_gles2
+gb|gambatte mgba gearboy|tgbdual vbam mesen-s fixgb irogb skyemu boytacean mesen2 gba_ds
+gbc|sameboy mgba gearboy|tgbdual vbam mesen-s fixgb irogb boytacean mesen2 gba_ds
+gba|gpsp vbam vba_next|mednafen_gba meteor skyemu gba_ds mesen2
+ds|melonds desmume2015|desmume noods skyemu
+sms|genesis_plus_gx gearsystem smsplus|genesis_plus_gx_wide blastem
+md|picodrive blastem|genesis_plus_gx_wide clownmdemu
+mcd|picodrive|genesis_plus_gx_wide clownmdemu blastem
+32x||blastem
+sat|yabasanshiro yabause|ymir
+dc||parallel_dc
+ps1|swanstation mednafen_psx_hw mednafen_psx|riverhorse
+ps2||play armsx2 pcee2 pcsx2
+pce|mednafen_pce mednafen_supergrafx geargrafx|
+pccd|mednafen_pce mednafen_supergrafx geargrafx|
+ngpc|race|
+fbneo|mame2003_plus mame2003 mame2010|fbalpha2012 fbalpha2012_cps1 fbalpha2012_cps2 fbalpha2012_cps3 fbalpha2012_neogeo mame mamearcade
+model2||mame mamearcade
+mame|mame2003 mame2010 mame|mamearcade mame2000 mame2003_midway mame2015 mame2016 hbmame
+amiga|puae2021|amiberry
+dos|dosbox_core dosbox_svn|dosbox rust_dos
+c64|vice_x64sc|frodo vice_x128 vice_xscpu64
+ast|hatari|hatari2014
+2600|stella2023 stella2014|tia
+atari800|a5200|
+psp||
+gg|gearsystem picodrive smsplus|genesis_plus_gx_wide blastem
+3do||
+# core = the name shown
+a5200=a5200
+amiberry=Amiberry
+armsx2=ARMSX2
+atari800=Atari800
+blastem=BlastEm
+boytacean=Boytacean
+bsnes=bsnes
+bsnes_cplusplus98=bsnes C++98 (v085)
+bsnes_hd_beta=bsnes-hd beta
+bsnes_mercury_accuracy=bsnes-mercury Accuracy
+bsnes_mercury_balanced=bsnes-mercury Balanced
+bsnes_mercury_performance=bsnes-mercury Performance
+bsnes2014_accuracy=bsnes 2014 Accuracy
+bsnes2014_balanced=bsnes 2014 Balanced
+bsnes2014_performance=bsnes 2014 Performance
+bsnes-jg=bsnes-jg
+clownmdemu=ClownMDEmu
+desmume=DeSmuME
+desmume2015=DeSmuME 2015
+dosbox=DOSBox-X
+dosbox_core=DOSBox Core
+dosbox_pure=DOSBox Pure
+dosbox_svn=DOSBox SVN
+fbalpha2012=FB Alpha 2012
+fbalpha2012_cps1=FB Alpha 2012 CPS-1
+fbalpha2012_cps2=FB Alpha 2012 CPS-2
+fbalpha2012_cps3=FB Alpha 2012 CPS-3
+fbalpha2012_neogeo=FB Alpha 2012 Neo Geo
+fbneo=FinalBurn Neo
+fceumm=FCEUmm
+fixgb=fixGB
+fixnes=fixNES
+flycast=Flycast
+frodo=Frodo
+gambatte=Gambatte
+gba_ds=GBA DS
+gearboy=Gearboy
+geargrafx=Geargrafx
+gearsystem=Gearsystem
+genesis_plus_gx=Genesis Plus GX
+genesis_plus_gx_wide=Genesis Plus GX Wide
+gpsp=gpSP
+hatari=Hatari
+hatari2014=Hatari2014
+hatarib=hatariB
+hbmame=HBMAME (Git)
+irogb=IroGB
+mame=MAME (newest)
+mame2000=MAME 2000 (0.37b5)
+mame2003=MAME 2003 (0.78)
+mame2003_midway=MAME 2003 Midway (0.78)
+mame2003_plus=MAME 2003-Plus
+mame2010=MAME 2010 (0.139)
+mame2015=MAME 2015 (0.160)
+mame2016=MAME 2016 (0.174)
+mamearcade=MAME (Git)
+mednafen_gba=Beetle GBA
+mednafen_ngp=Beetle NeoPop
+mednafen_pce=Beetle PCE
+mednafen_pce_fast=Beetle PCE Fast
+mednafen_psx=Beetle PSX
+mednafen_psx_hw=Beetle PSX HW
+mednafen_saturn=Beetle Saturn
+mednafen_snes=Beetle bsnes
+mednafen_supafaust=Beetle Supafaust
+mednafen_supergrafx=Beetle SuperGrafx
+melonds=melonDS (older core)
+melondsds=melonDS DS
+mesen=Mesen
+mesen2=MesenCE
+mesen-s=Mesen-S
+meteor=Meteor
+mgba=mGBA
+mupen64plus_next_gles2=Mupen64Plus-Next (GLES2)
+mupen64plus_next_gles3=Mupen64Plus-Next
+nestopia=Nestopia
+noods=NooDS
+opera=Opera
+parallel_dc=ParaLLEl DC
+parallel_n64=ParaLLEl N64
+pcee2=PCEE2
+pcsx_rearmed=PCSX-ReARMed
+pcsx2=ParaLLEl PS2
+picodrive=PicoDrive
+play=Play!
+ppsspp=PPSSPP
+puae=PUAE
+puae2021=PUAE 2021
+quicknes=QuickNES
+race=RACE
+riverhorse=Riverhorse
+rust_dos=rust-dos
+rustynes=RustyNES
+sameboy=SameBoy
+skyemu=SkyEmu
+smsplus=SMS Plus GX
+snes9x=Snes9x
+snes9x2002=Snes9x 2002
+snes9x2005=Snes9x 2005
+snes9x2005_plus=Snes9x 2005 Plus
+snes9x2010=Snes9x 2010
+stella=Stella
+stella2014=Stella 2014
+stella2023=Stella 2023
+swanstation=SwanStation
+tgbdual=TGB Dual
+tia=Tia
+vba_next=VBA Next
+vbam=VBA-M
+vice_x128=VICE x128
+vice_x64=VICE x64
+vice_x64sc=VICE x64sc
+vice_xscpu64=VICE xscpu64
+yabasanshiro=YabaSanshiro
+yabause=Yabause
+ymir=Emir

@@ -1,0 +1,3 @@
+Sega Saturn games: .chd .cue (with its .bin files) .ccd .m3u
+Emulator: Beetle Saturn.
+BIOS NEEDED, in the BIOS folder: sega_101.bin (Japan) or mpr-17933.bin (US/Europe).

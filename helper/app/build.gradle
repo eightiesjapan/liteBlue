@@ -1,0 +1,36 @@
+plugins { id 'com.android.application' }
+
+// Release signing: the key is NEVER in this repository. Point the environment variable
+// STOCKLITE_SIGNING at a keystore.properties file (storeFile, storePassword, keyAlias,
+// keyPassword) kept elsewhere. Without it, "assembleRelease" builds an unsigned APK.
+def signingProps = new Properties()
+def signingFile = System.getenv('STOCKLITE_SIGNING') ? file(System.getenv('STOCKLITE_SIGNING')) : null
+if (signingFile != null && signingFile.exists()) { signingFile.withInputStream { signingProps.load(it) } }
+
+android {
+    namespace = 'org.stocklite.helper'
+    compileSdk = 36
+    defaultConfig {
+        applicationId = 'org.stocklite.helper'
+        minSdk = 33          // Android 13 (RG406V)
+        targetSdk = 36
+        versionCode = 61
+        versionName = '0.25.1'
+    }
+    signingConfigs {
+        if (signingProps['storeFile']) {
+            release {
+                storeFile = file(signingProps['storeFile'])
+                storePassword = signingProps['storePassword']
+                keyAlias = signingProps['keyAlias']
+                keyPassword = signingProps['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled = false
+            if (signingProps['storeFile']) { signingConfig = signingConfigs.release }
+        }
+    }
+}

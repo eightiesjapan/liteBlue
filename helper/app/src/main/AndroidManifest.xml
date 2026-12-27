@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
+    <!-- Rotation guard: keeps the landscape lock (only the two rotation settings are written).
+         Granted by the installer: appops set org.stocklite.helper WRITE_SETTINGS allow -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <!-- "Hold Home" sends RetroArch a launch, which makes it close itself. -->
+    <queries>
+        <package android:name="com.retroarch.aarch64" />
+        <!-- DS games: liteBlue -> MelonLaunchActivity -> melonDS. -->
+        <package android:name="me.magnum.melonds" />
+        <!-- frontBlue asks for the stick lights (LightsProvider); set on the page of Anbernic's Control app. -->
+        <package android:name="org.stocklite.launcher" />
+        <package android:name="com.anbernic.control" />
+    </queries>
+
+    <application android:label="@string/app_name" android:allowBackup="false">
+        <!-- Only the adb shell can call this (it holds DUMP; apps can't). -->
+        <receiver
+            android:name=".WallpaperReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+        <!-- Started by liteBlue for DS games: passes the game on to melonDS and closes at once (no screen). -->
+        <activity
+            android:name=".MelonLaunchActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.NoDisplay" />
+        <service
+            android:name=".KeyService"
+            android:exported="false"
+            android:label="@string/service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/key_service" />
+        </service>
+        <!-- Stick lights for frontBlue's Settings. Answers only apps signed with our own key. -->
+        <provider android:name=".LightsProvider" android:authorities="org.stocklite.helper.lights" android:exported="true" />
+    </application>
+</manifest>

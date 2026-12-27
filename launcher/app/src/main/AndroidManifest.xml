@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- ScreenScraper (game art) - only when the user starts it in Settings. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- The download goes on while a game is played or the screen is off (ScrapeService). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- Apps tab: "Uninstall" opens Android's own question. -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+
+    <!-- frontBlue without the patch updates itself (Settings > Updates). Android asks before anything is installed. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <!-- Settings > Screen and lights: the screen brightness. -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+
+    <!-- Reading the ROMs folder on the SD card / internal storage. -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+
+    <queries>
+        <!-- Apps tab: every app with a launcher icon -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <package android:name="com.retroarch.aarch64" />
+        <package android:name="com.retroarch" />
+        <package android:name="com.armsx2" />
+        <package android:name="me.magnum.melonds" />
+        <package android:name="org.stocklite.helper" />
+    </queries>
+
+    <application
+        android:name=".LiteBlueApp"
+        android:label="frontBlue"
+        android:icon="@mipmap/ic_launcher"
+        android:theme="@style/Theme.LiteBlue"
+        android:allowBackup="false"
+        android:supportsRtl="false">
+
+        <profileable android:shell="true" />
+
+        <!-- Home app. Installing a new HOME candidate can make Android forget the chosen Home, so whoever installs
+             liteBlue sets it right after: cmd role add-role-holder android.app.role.HOME org.stocklite.launcher
+             + cmd package set-home-activity org.stocklite.launcher/.MainActivity -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:resizeableActivity="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"
+            android:windowSoftInputMode="stateAlwaysHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- Hands one game file to an emulator app (X on a system > an app). -->
+        <provider android:name="androidx.core.content.FileProvider" android:authorities="org.stocklite.launcher.files"
+            android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/shared_files" />
+        </provider>
+
+        <service android:name=".ScrapeService" android:exported="false" android:foregroundServiceType="dataSync" />
+    </application>
+</manifest>

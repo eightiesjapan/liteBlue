@@ -1,0 +1,2 @@
+Game Boy games: .gb .zip
+Emulator: SameBoy. No BIOS needed.

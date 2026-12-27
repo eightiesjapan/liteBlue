@@ -1,0 +1,2 @@
+DOS games: one .zip per game (the game's folder zipped), or .dosz
+Emulator: DOSBox Pure. No BIOS needed.

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DESIGN/liteblue-icon.svg, in the middle of Android's 108 dp icon -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="180" android:viewportHeight="180">
+    <group android:translateX="42" android:translateY="42" android:pivotX="48" android:pivotY="48" android:scaleX="1.1" android:scaleY="1.1">
+        <path android:fillColor="#FF152641" android:strokeColor="#FF006EFF" android:strokeWidth="6"
+            android:pathData="M24,7 H72 A17,17 0 0 1 89,24 V72 A17,17 0 0 1 72,89 H24 A17,17 0 0 1 7,72 V24 A17,17 0 0 1 24,7 Z" />
+    </group>
+</vector>

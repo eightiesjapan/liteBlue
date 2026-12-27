@@ -1,0 +1,35 @@
+# RetroArch cores the installer puts into RetroArch (official libretro buildbot, Android arm64 nightly,
+# the same source as RetroArch's own Online Updater). One core per line, file name without
+# "_libretro_android.so". Lines starting with # are ignored: add or remove cores here.
+mesen                    # NES / Famicom
+snes9x                   # SNES / Super Famicom
+gambatte                 # Game Boy Color (and Game Boy)
+sameboy                  # Game Boy
+mgba                     # Game Boy Advance
+mupen64plus_next_gles3   # Nintendo 64
+melondsds                # Nintendo DS
+genesis_plus_gx          # Mega Drive / Genesis, Master System, Game Gear, Sega CD
+picodrive                # 32X
+mednafen_saturn          # Saturn (Beetle Saturn)
+pcsx_rearmed             # PlayStation
+ppsspp                   # PSP
+flycast                  # Dreamcast / NAOMI / Atomiswave
+fbneo                    # Arcade (FinalBurn Neo)
+mame2003_plus            # Arcade (MAME 2003-Plus)
+mame2003                 # Arcade (MAME 2003, romsets 0.78)
+mame2010                 # Arcade (MAME 2010, romsets 0.139)
+mednafen_pce_fast        # PC Engine / TurboGrafx-16 / CD
+stella                   # Atari 2600
+prosystem                # Atari 7800
+handy                    # Atari Lynx
+mednafen_ngp             # Neo Geo Pocket / Color
+mednafen_wswan           # WonderSwan / Color
+mednafen_vb              # Virtual Boy
+bluemsx                  # MSX / MSX2
+gearcoleco               # ColecoVision
+dosbox_pure              # DOS
+puae                     # Amiga (PUAE)
+vice_x64                 # Commodore 64 (VICE, fast)
+hatarib                  # Atari ST: hatariB (github.com/bbbradsmith/hatariB)
+atari800                 # Atari 800 / XL / XE and 5200
+opera                    # 3DO

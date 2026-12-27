@@ -1,0 +1,2 @@
+Game Boy Advance games: .gba .zip
+Emulator: mGBA. No BIOS needed.

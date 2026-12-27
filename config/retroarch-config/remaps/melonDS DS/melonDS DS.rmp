@@ -1,0 +1,13 @@
+# Nintendo DS: 406V A = DS A (main), B = DS B (second), Y = DS Y, X = DS X.
+# RetroArch swaps A and B here by default; liteBlue sets them by name, so that "Press A" means A.
+# L2 and R2 both send melonDS DS's "Next Screen Layout" button (RetroPad R3 = 15): either switches top / bottom screen.
+# The left stick is always the D-pad (3 = Left Analog (Forced)).
+# RetroPad ids: B 0, Y 1, A 8, X 9, L 10, R 11. The profile already sends the 406V's A as RetroPad B, B as A, X as Y, Y as X.
+input_remap_port_p1 = "0"
+input_player1_analog_dpad_mode = "3"
+input_player1_btn_b = "8"
+input_player1_btn_a = "0"
+input_player1_btn_y = "9"
+input_player1_btn_x = "1"
+input_player1_btn_l2 = "15"
+input_player1_btn_r2 = "15"

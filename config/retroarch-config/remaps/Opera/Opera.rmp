@@ -1,0 +1,7 @@
+# 3DO: like the original pad: A B C = 406V Y, B, A.
+# RetroPad ids: B 0, Y 1, A 8, X 9, L 10, R 11. The profile sends the 406V's A as RetroPad B, B as A, X as Y, Y as X.
+input_remap_port_p1 = "0"
+input_player1_btn_b = "8"
+input_player1_btn_a = "0"
+input_player1_btn_y = "9"
+input_player1_btn_x = "1"

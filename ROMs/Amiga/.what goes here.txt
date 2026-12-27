@@ -1,0 +1,2 @@
+Commodore Amiga games: .adf .lha (WHDLoad) .hdf .m3u .zip
+Emulator: PUAE. Most games run without BIOS; some need kick34005.A500 (Kickstart 1.3) in RetroArch/system.

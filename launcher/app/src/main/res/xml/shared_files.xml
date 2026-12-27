@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Games can be anywhere (SD card, internal storage). Nothing is open to other apps: each start shares the one game file, read-only. -->
+<paths>
+    <root-path name="files" path="." />
+</paths>

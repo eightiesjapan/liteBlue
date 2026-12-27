@@ -1,0 +1,3 @@
+Sega Mega-CD / Sega CD games: .chd .cue (with its .bin files) .iso .m3u
+Emulator: Genesis Plus GX.
+BIOS NEEDED, in the BIOS folder: bios_CD_E.bin (Europe), bios_CD_U.bin (US), bios_CD_J.bin (Japan) - the one for your games' region.

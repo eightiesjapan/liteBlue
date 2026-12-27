@@ -1,0 +1,33 @@
+# Machine photos for the Hardware theme (Wikimedia Commons). Cut out from their background and resized; nothing else changed.
+# The CC BY-SA ones keep that licence. Read by the launcher (Credits) and the picture-pack builder.
+# id | system | Commons file | artist | licence | licence link
+3do | 3DO | 3DO-FZ-1-Console-FL.png | Evan-Amos, modified by Gunnar.offel | Public domain |
+amiga | Amiga | Amiga 500 Plus (transparent background) (no shadow).png | Sernot (it.wikipedia), edited by Ubcule | Public domain |
+fbneo | Arcade | Neo Geo full on.png | Beeblebrox (en.wikipedia) | CC BY-SA 3.0 | https://creativecommons.org/licenses/by-sa/3.0
+2600 | Atari 2600 | Atari-2600-Wood-4Sw-Set.png | Evan-Amos | Public domain |
+atari800 | Atari 800 | Atari-800-Computer-FL.jpg | Evan-Amos | Public domain |
+ast | Atari ST | Atari 1040STf.jpg | Bill Bertram | CC BY-SA 2.5 | https://creativecommons.org/licenses/by-sa/2.5
+c64 | Commodore 64 | Commodore-64-Computer-FL.png | Evan-Amos | Public domain |
+dos | DOS | IBM PC XT (transparent).png | Hidalgo944, Fried Dough, FA2010 | Public domain |
+dc | Dreamcast | Dreamcast-Console-Set.png | Evan-Amos | CC BY-SA 3.0 | https://creativecommons.org/licenses/by-sa/3.0
+gb | Game Boy | Game-Boy-FL.png | Evan-Amos, edited by Transfrom | Public domain |
+gba | Game Boy Advance | Nintendo-Game-Boy-Advance-Milky-Blue-FL.png | Evan-Amos | Public domain |
+gbc | Game Boy Color | Nintendo-Game-Boy-Color-FL.png | Evan-Amos, modified by Gunnar.offel | Public domain |
+gg | Game Gear | Sega-Game-Gear-WB.png | Evan-Amos | Public domain |
+mame | MAME | Donkey Kong arcade at the QuakeCon 2005.png | Joshua Driggs (ZapWizard), cut out by bayo and Shooke | CC BY-SA 2.0 | https://creativecommons.org/licenses/by-sa/2.0
+sms | Master System | Sega-Master-System-Set.png | Evan-Amos | Public domain |
+mcd | Mega CD | Sega-CD-Model2-Set.png | Evan-Amos | Public domain |
+md | Mega Drive | Sega-Mega-Drive-EU-Mk1-wController-FL.png | Evan-Amos | Public domain |
+ngpc | Neo Geo Pocket | Neo-Geo-Pocket-Color-Anthra-Left.png | OliverGalvin | CC0 | http://creativecommons.org/publicdomain/zero/1.0/deed.en
+nes | NES | NES-Console-Set.png | Evan-Amos | Public domain |
+n64 | Nintendo 64 | N64-Console-Set.png | Evan-Amos | Public domain |
+ds | Nintendo DS | Nintendo-DS-Fat-Blue.png | Evan-Amos | Public domain |
+pce | PC Engine | PC-Engine-Console-Set.png | Evan-Amos | Public domain |
+pccd | PC Engine CD | PC-Engine-Duo-Console-Set.png | Evan-Amos | CC BY-SA 3.0 | https://creativecommons.org/licenses/by-sa/3.0
+ps1 | PlayStation | PSX-Console-wController.png | Evan-Amos | Public domain |
+ps2 | PlayStation 2 | PS2-Fat-Console-Set.png | Evan-Amos | Public domain |
+psp | PlayStation Portable | PSP-1000.png | Evan-Amos, edited by Alphathon | CC BY-SA 3.0 | https://creativecommons.org/licenses/by-sa/3.0
+32x | Sega 32X | Sega-Genesis-Model2-32X.png | Evan-Amos | Public domain |
+model2 | Sega Model 2 | Sega Daytona USA Arcade.jpg | Joho345 | CC BY-SA 3.0 | https://creativecommons.org/licenses/by-sa/3.0
+sat | Sega Saturn | Sega-Saturn-Console-Set-Mk1.png | Evan-Amos | Public domain |
+snes | Super Nintendo | SNES-Mod1-Console-Set.png | Evan-Amos | CC BY-SA 3.0 | https://creativecommons.org/licenses/by-sa/3.0

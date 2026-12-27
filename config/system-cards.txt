@@ -1,0 +1,36 @@
+# liteBlue's system pictures: which game, whose artwork, and where the original is. liteBlue's Credits page reads this list.
+# The pictures themselves are a download on our release page, one pack per screen size (RG406V 1440x1080, RG476H / RG477V
+# 1920x1440). Cropped to the screen, upscaled and given a Kodak film look; nothing else was changed.
+# Artwork: SteamGridDB (steamgriddb.com) community artists, Nintendo DS from ScreenScraper (screenscraper.fr). Logos: config/system-logos,
+# white versions made for liteBlue; FinalBurn Neo logo by the FBNeo team.
+# id | name (shown only if there is no logo) | game | artwork link | artist | crop (0 = left edge, 1 = right edge) | logo (file name in config/system-logos) | extra crop options
+nes | NES | Castlevania | https://cdn2.steamgriddb.com/hero/8497c3b1d034ce7aaf059804b5c88db6.jpg | Bun | 0.4 | nes
+snes | Super Nintendo | EarthBound | https://cdn2.steamgriddb.com/hero/a5c6c7d0988d5f1f646af2402ab4c5fb.png | I_LIKE_SONIC | 0.4 | snes
+n64 | Nintendo 64 | GoldenEye 007 | https://cdn2.steamgriddb.com/hero/f0b61533e010f0b14f8ea2f3f357d8d9.png | nschlichtmann | 0.231 | n64 | fit=0.68 | edges=mirror
+gb | Game Boy | Pokémon Red Version | https://cdn2.steamgriddb.com/hero/f012a420c4576f5de7c6c258c5c95213.jpg | smileinium | 0.86 | gb
+gbc | Game Boy Color | The Legend of Zelda: Oracle of Ages | https://cdn2.steamgriddb.com/hero/530ac99d68d3b582bb8e2b99519c73be.png | Alexios | 0.0 | gbc
+gba | Game Boy Advance | The Legend of Zelda: The Minish Cap | https://cdn2.steamgriddb.com/hero/2da010b6685a71a0118389b8f4b1ecde.png | Mellushii | 0.52 | gba
+psp | PlayStation Portable | God of War: Chains of Olympus | https://cdn2.steamgriddb.com/hero/955cb567b6e38f4c6b3f28cc857fc38c.png | Johnysandels | 0.52 | psp
+ds | Nintendo DS | Chrono Trigger | https://www.screenscraper.fr/gameinfos.php?gameid=5771 | an unknown artist (from ScreenScraper) | 0.5 | ds
+sms | Master System | Phantasy Star | https://cdn2.steamgriddb.com/hero/526014fa0f4b6d65e82252e2f24441a1.png | Timidius | 0.86 | sms
+md | Mega Drive | Castlevania: Bloodlines | https://cdn2.steamgriddb.com/hero/029a2a3def2ce10d5f54a4bee1008597.png | MINI_64 | 0.92 | md
+mcd | Mega CD | Lunar: The Silver Star | https://cdn2.steamgriddb.com/hero/5470abe68052c72afb19be45bb418d02.jpg | tinbapakk | 0.52 | mcd
+32x | Sega 32X | Mortal Kombat II | https://cdn2.steamgriddb.com/hero/ce67db3aa87e325c7eff0316108ea54a.png | swagmaster9000 | 0.52 | 32x
+sat | Sega Saturn | NiGHTS into Dreams... | https://cdn2.steamgriddb.com/hero/c8ffe9a587b126f152ed3d89a146b445.png | Lazermutt4 | 0.98 | sat
+dc | Dreamcast | Phantasy Star Online | https://cdn2.steamgriddb.com/hero/b328a81358f572befce04a8d97de523b.jpg | jeauramour | 0.11 | dc
+ps1 | PlayStation | Castlevania: Symphony of the Night | https://cdn2.steamgriddb.com/hero/851e304254ec586a1f39e7167ab05bc1.png | Shingo | 0.86 | ps1
+ps2 | PlayStation 2 | Persona 4 Arena Ultimax | https://cdn2.steamgriddb.com/hero/33016389045d2da8594ebcbe9f3de5e8.jpg | Duecys | 0.98 | ps2
+pce | PC Engine | Splatterhouse | https://cdn2.steamgriddb.com/hero/944b1011148ae211ade47747bdc61b8f.png | ABH20 | 0.34 | pce
+pccd | PC Engine CD | Exile | https://cdn2.steamgriddb.com/hero/82fa2e0589a59f130e4bc3238c94e572.png | TerrorK | 0.34 | pccd
+ngpc | Neo Geo Pocket | The King of Fighters '98: Ultimate Match Final Edition | https://cdn2.steamgriddb.com/hero/ea0be06a4ed440e2943912898e4921ef.png | LutzPS | 0.98 | ngpc
+fbneo | Arcade | Cadillacs and Dinosaurs | https://cdn2.steamgriddb.com/hero/f0f3ce704d00ec4a315aa6ad45fcf7fa.png | coderades | 0.46 | fbneo | fit=0.66 | down=0
+model2 | Sega Model 2 | Virtua Cop | https://cdn2.steamgriddb.com/hero/c706f0d67bab95674fd8850600dc9ae6.png | TheRocketGamer | 0.69 | model2
+mame | MAME | Gauntlet | https://cdn2.steamgriddb.com/hero/a584750e807e73159a3ec38cf03ec65f.png | ToxicRore | 0.63 | mame
+amiga | Amiga | Lemmings | https://cdn2.steamgriddb.com/hero/1d23f99f51f47d82608d6dde3662bc85.jpg | Kinsie | 0.98 | amiga
+dos | DOS | Duke Nukem 3D | https://cdn2.steamgriddb.com/hero/bdddf7327677bbfc879f505df7122e2e.png | Fighter_Builder | 0.46 | dos
+c64 | Commodore 64 | The Last Ninja | https://cdn2.steamgriddb.com/hero/9c2cc80894bbd442867697b3e4a4656f.png | TerrorK | 0.52 | c64
+ast | Atari ST | Elite | https://cdn2.steamgriddb.com/hero/43aedd03a8f3006ff06dcb6ddd5df17d.png | TerrorK | 0.52 | ast
+2600 | Atari 2600 | Asteroids | https://cdn2.steamgriddb.com/hero/e16ac684c3fbf507cfbbf4e37bf19feb.png | coderades | 0.4 | 2600
+atari800 | Atari 800 | Star Raiders  | https://cdn2.steamgriddb.com/hero/116650d7df20a72399fbf9c588a9bb97.png | Bun | 0.92 | atari800
+3do | 3DO | Wing Commander III: Heart of the Tiger | https://cdn2.steamgriddb.com/hero/4f9f41c6dfd17e23c6315b51886cb9fa.jpg | Storbfall | 0.4 | 3do
+gg | Game Gear | Power Strike II | https://cdn2.steamgriddb.com/hero/7a524160a2539c5fb01154613926881b.png | Timidius | 0.98 | gg

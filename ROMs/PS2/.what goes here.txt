@@ -1,0 +1,4 @@
+PlayStation 2 games: .iso .chd .cso .bin (with its .cue) .m3u
+Emulator: the ARMSX2 app (frontBlue starts it).
+BIOS NEEDED: a PlayStation 2 BIOS (e.g. scph39001.bin, any file name) in the BIOS folder. The installer copies it into ARMSX2,
+so ARMSX2 starts games without its own setup screens.

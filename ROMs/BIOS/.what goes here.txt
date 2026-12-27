@@ -1,0 +1,17 @@
+BIOS files for the emulators (never included - you need your own).
+These systems need one to start (frontBlue names the missing file when you start a game):
+  PC Engine CD: syscard3.pce        Mega CD: bios_CD_E.bin / bios_CD_U.bin / bios_CD_J.bin
+  Saturn: sega_101.bin and/or mpr-17933.bin        PS2: any PS2 BIOS
+  3DO: panafz1.bin
+  Neo Geo: fbneo/neogeo.zip   Sega Model 2 (some games, e.g. Daytona USA): fbneo/model1io.zip
+  Dreamcast (strongly recommended): dc/dc_boot.bin
+Full list: README.md, section "BIOS files".
+Added a file after installing? Just start the game: frontBlue copies what it needs (PS2: run the installer again).
+Everything in this folder is COPIED to RetroArch/system on the handheld when you run the installer
+(files with the same name there are replaced, everything else there stays, and your saves there too). Subfolders are copied too,
+e.g. dc/dc_boot.bin for Dreamcast. FinalBurn Neo's extra sets (neogeo.zip, model1io.zip) go in a
+folder called fbneo here: BIOS/fbneo/.
+Examples: sega_101.bin / mpr-17933.bin (Saturn), kick34005.A500 (Amiga), tos.img (Atari ST),
+scph5501.bin (PlayStation), fbneo/neogeo.zip (Neo Geo).
+PS2: put your PlayStation 2 BIOS here too (any file name, e.g. scph39001.bin). The installer also copies it
+into ARMSX2. With several PS2 BIOS files, ARMSX2 uses the first valid one.

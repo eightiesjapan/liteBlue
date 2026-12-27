@@ -1,0 +1,5 @@
+# Atari ST (hatariB): Mega STE with 4 MB (runs ST and STE games), no screen border, no status bar.
+hatarib_machine = "3"
+hatarib_memory = "4096"
+hatarib_borders = "0"
+hatarib_statusbar = "0"

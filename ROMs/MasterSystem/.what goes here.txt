@@ -1,0 +1,2 @@
+Sega Master System games: .sms .zip
+Emulator: PicoDrive. No BIOS needed.

@@ -1,0 +1,2 @@
+Neo Geo Pocket and Neo Geo Pocket Color games: .ngp .ngc .zip
+Emulator: Beetle NeoPop. No BIOS needed.

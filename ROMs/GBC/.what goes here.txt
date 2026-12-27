@@ -1,0 +1,2 @@
+Game Boy Color games: .gbc .zip
+Emulator: Gambatte. No BIOS needed.

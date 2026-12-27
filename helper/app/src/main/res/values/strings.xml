@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">liteBlue Helper</string>
+    <string name="service_label">liteBlue side button</string>
+    <string name="service_description">Makes the RG406V side button open and close Anbernic\'s Control Center (hold it to close all background apps with the Clear all button in Recents; hold it and press volume up or down for the screen brightness), and a quick double tap of the Home button leave the app you are in (RetroArch closes itself; in ARMSX2 it presses Close in ARMSX2\'s in-game menu; in melonDS it presses Exit in melonDS\'s pause menu; other apps go back to the Home screen). It listens only to these buttons, checks only which app\'s window is on screen, only presses Clear all in Recents, Close in ARMSX2\'s in-game menu and Exit in melonDS\'s pause menu, and keeps the screen locked in landscape. The only text it reads on its own is ARMSX2\'s in-game menu and melonDS\'s pause menu, to find Close / Exit; when you change the stick lights in frontBlue, it presses the buttons on Anbernic\'s own light page for you; it also passes DS games from liteBlue on to melonDS; only the liteBlue installer on your PC (over USB debugging) can ask it to describe the screen while it sets up Control Center.</string>
+</resources>

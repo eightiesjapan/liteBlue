@@ -1,0 +1,5 @@
+# Amiga (PUAE) only: the left stick is always the joystick. PUAE itself would use the stick as a mouse,
+# which overrides the normal "Left Analog" setting, so it is forced here (3 = Left Analog (Forced)).
+# Quick Menu > Controls > Port 1 Controls > Analog to Digital Type shows / changes this.
+input_remap_port_p1 = "0"
+input_player1_analog_dpad_mode = "3"

@@ -1,0 +1,2 @@
+Sega 32X games: .32x .zip
+Emulator: PicoDrive. No BIOS needed.
