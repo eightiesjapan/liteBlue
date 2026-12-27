@@ -1,5 +1,5 @@
 # liteBlue's system pictures: which game, whose artwork, and where the original is. liteBlue's Credits page reads this list.
-# The pictures themselves are a download on our release page, one pack per screen size (RG406V 1440x1080, RG476H / RG477V
+# The pictures themselves are a download the installer fetches from our GitHub page, one pack per screen size (RG406V 1440x1080, RG476H / RG477V
 # 1920x1440). Cropped to the screen, upscaled and given a Kodak film look; nothing else was changed.
 # Artwork: SteamGridDB (steamgriddb.com) community artists, Nintendo DS from ScreenScraper (screenscraper.fr). Logos: config/system-logos,
 # white versions made for liteBlue; FinalBurn Neo logo by the FBNeo team.

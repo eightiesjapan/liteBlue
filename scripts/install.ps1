@@ -2,31 +2,10 @@
 # Unofficial community patch. Not affiliated with Anbernic. No warranty.
 . (Join-Path $PSScriptRoot 'common.ps1')
 
-function Get-LatestGitHub($repo, [string[]]$assetPatterns) {
-    $rel = Invoke-RestMethod -UserAgent $UserAgent -Uri "https://api.github.com/repos/$repo/releases/latest"
-    foreach ($pat in $assetPatterns) {
-        $a = $rel.assets | Where-Object { $_.name -like $pat } | Select-Object -First 1
-        if ($a) {
-            return [pscustomobject]@{ Version = $rel.tag_name; Url = $a.browser_download_url; Size = [long]$a.size
-                                      File = ('{0}_{1}_{2}' -f ($repo -replace '/', '_'), $rel.tag_name, $a.name) }
-        }
-    }
-    throw "release $($rel.tag_name) has no asset matching $($assetPatterns -join ', ')"
-}
-
 function Resolve-App($id) {
-    # Every app: always the tested version ($Pinned in common.ps1), never "latest" (our launcher and helper excepted)
-    if ($Pinned[$id]) { $p = $Pinned[$id]; return [pscustomobject]@{ Version = $p.Version; Url = $p.Url; Size = 0; File = $p.File; Sha256 = $p.Sha256 } }
-    try {
-        switch ($id) {
-            'helper'    { return Get-LatestGitHub $HelperRepo @('liteBlue-helper-*.apk') }
-            'launcher'  { return Get-LatestGitHub $HelperRepo @('liteBlue-frontBlue-*.apk') }
-        }
-    } catch {
-        Write-Info2 "Latest-version lookup for $id failed ($($_.Exception.Message)). Using pinned fallback."
-        $url = $Fallback[$id]
-        return [pscustomobject]@{ Version = 'fallback'; Url = $url; Size = 0; File = "fallback_$(Split-Path $url -Leaf)" }
-    }
+    # Every app: always the tested version (see $Pinned and $OurApps in common.ps1), never "latest"
+    if ($Pinned[$id]) { return $Pinned[$id] }
+    return $OurApps[$id]
 }
 
 function Test-Apk($path, [long]$expectedSize) {
@@ -45,25 +24,16 @@ function Get-Apk($id) {
     if ($local -and (Test-Apk $local.FullName 0)) { Write-Ok "$id : using local file apks\$($local.Name)"; return $local.FullName }
     if ($id -eq 'helper' -and (Test-Path $HelperDevBuild)) { Write-Ok 'helper: using the local build'; return $HelperDevBuild }
     if ($id -eq 'launcher' -and (Test-Path $LauncherDevBuild)) { Write-Ok 'frontBlue: using the local build'; return $LauncherDevBuild }
-    # 2) Online: latest official release
+    # 2) Online: the tested version
     $info = Resolve-App $id
     $dest = Join-Path $DownloadDir $info.File
     $hashOk = { param($f) -not $info.Sha256 -or (Get-FileHash -Algorithm SHA256 $f).Hash -eq $info.Sha256 }
-    if ((Test-Apk $dest $info.Size) -and (& $hashOk $dest)) { Write-Ok "$id $($info.Version): already downloaded"; return $dest }
+    if ((Test-Apk $dest 0) -and (& $hashOk $dest)) { Write-Ok "$id $($info.Version): already downloaded"; return $dest }
     Write-Host "    Downloading $id $($info.Version) ..."
     Write-Host "      $($info.Url)"
     New-Item -ItemType Directory -Force $DownloadDir | Out-Null
-    try {
-        Invoke-WebRequest -UseBasicParsing -UserAgent $UserAgent -Uri $info.Url -OutFile $dest
-    } catch {
-        if ($info.Version -ne 'fallback' -and $Fallback[$id]) {
-            Write-Info2 'Download failed, trying the pinned fallback version.'
-            $dest = Join-Path $DownloadDir ("fallback_" + (Split-Path $Fallback[$id] -Leaf))
-            Invoke-WebRequest -UseBasicParsing -UserAgent $UserAgent -Uri $Fallback[$id] -OutFile $dest
-            $info.Size = 0
-        } else { throw }
-    }
-    if (-not (Test-Apk $dest $info.Size)) { Remove-Item $dest -ErrorAction SilentlyContinue; throw "$id download is incomplete or not an APK" }
+    Invoke-WebRequest -UseBasicParsing -UserAgent $UserAgent -Uri $info.Url -OutFile $dest
+    if (-not (Test-Apk $dest 0)) { Remove-Item $dest -ErrorAction SilentlyContinue; throw "$id download is incomplete or not an APK" }
     if (-not (& $hashOk $dest)) {
         Remove-Item $dest -ErrorAction SilentlyContinue
         throw "$id $($info.Version) download is not the tested file (checksum differs). Try again later"

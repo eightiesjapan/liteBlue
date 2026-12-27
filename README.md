@@ -310,8 +310,8 @@ PS2 is the exception: added its BIOS after installing? Run the installer again, 
 You need a **Windows PC** (Windows 10 or 11). In the unzipped **`liteBlue`** folder
 (see above), open **`Install`** and double-click **`install.bat`**.
 
-**`liteBlue.zip`** is the only download you need. The other files on the release page (frontBlue, the helper app, the core pack and the system pictures) are fetched by the
-installer itself: you don't need to download them.
+**`liteBlue.zip`** is the only download you need. frontBlue, the helper app, the core pack and the system pictures are fetched and installed by the
+installer itself: you never have to download or install them by hand. (They sit in a release of their own called *Installer files*.)
 
 The installer:
 
@@ -683,7 +683,7 @@ Vulkan.
   changed. The game, the artist and the original of each one are in [`config/system-cards.txt`](config/system-cards.txt),
   and in frontBlue under Settings > Credits (bottom left). The games, their characters and names belong to their owners. Did you make
   one of them and want it removed? Open an issue and we take it out.
-- They are a separate download on the release page, one pack per screen size (RG406V: 1440x1080, RG476H / RG477V:
+- They are a separate download that the installer fetches by itself, one pack per screen size (RG406V: 1440x1080, RG476H / RG477V:
   1920x1440). The installer takes the right one.
 - **Machine photos (Hardware theme):** from [Wikimedia Commons](https://commons.wikimedia.org/), most of them by Evan-Amos.
   We cut them out from their background and resized them; nothing else was changed. Photographer, file and licence of each

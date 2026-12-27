@@ -67,17 +67,23 @@ $Pinned = @{
         Sha256 = '646EB4564C71B0817ACE6474E92C169DA16630D58826C43E0FE648896311EC94' }
 }
 
-# Our launcher and helper: the latest release of this project; pinned fallback used only if that lookup fails.
-$Fallback = @{
-    helper    = 'https://github.com/eightiesjapan/liteBlue/releases/download/v0.9.0/liteBlue-helper-0.25.1.apk'
-    launcher  = 'https://github.com/eightiesjapan/liteBlue/releases/download/v0.9.0/liteBlue-frontBlue-0.9.0.apk'
+# Everything of ours that the installer fetches (launcher, helper, core pack, system pictures) sits in a GitHub release
+# of its own, tag "installer-files", so the real release shows liteBlue.zip only. Newer files are added there under
+# their own names and old ones stay: older installers keep working.
+$OurFiles = 'https://github.com/eightiesjapan/liteBlue/releases/download/installer-files/'
+# Our launcher and helper: exactly the builds this installer was tested with. Always installed, also by an update.
+$OurApps = @{
+    helper    = [pscustomobject]@{ Version = '0.25.1'; File = 'liteBlue-helper-0.25.1.apk'; Url = "${OurFiles}liteBlue-helper-0.25.1.apk"
+        Sha256 = 'D7EBF0A1776850C2F4E6C457C1295A37807192A06E430FCEED1D683AF0766180' }
+    launcher  = [pscustomobject]@{ Version = '0.9.0'; File = 'liteBlue-frontBlue-0.9.0.apk'; Url = "${OurFiles}liteBlue-frontBlue-0.9.0.apk"
+        Sha256 = '9D4154311D8B7D5AFB9DB58DA1D7B34577BD048F52DA899201F638C39B3388AC' }
 }
 
 # RetroArch cores: a pack of builds that were tested together on the RG406V (released with this patch,
 # made from libretro's official buildbot, unmodified; CORES.txt inside lists licences and sources).
 # Without it (download fails / wrong checksum) the installer uses libretro's latest builds instead.
 $CorePack = [pscustomobject]@{ Date = '2026-12-25'; File = 'liteBlue-cores-2026-12-25.zip'
-    Url = 'https://github.com/eightiesjapan/liteBlue/releases/download/v0.9.0/liteBlue-cores-2026-12-25.zip'
+    Url = "${OurFiles}liteBlue-cores-2026-12-25.zip"
     Sha256 = '85174BA46F6EE8D516ABBA9EF2C3C98B5C97428712D79E4F9694F9649F2535A7' }
 # liteBlue's system pictures (<system id>.jpg, hardware/<id>.png = machine photos for the Hardware theme, CREDITS.txt): one pack per screen size, from our own release.
 # Only the one that fits the connected handheld ($Devices) is downloaded.
@@ -87,7 +93,7 @@ $PicturePacks = @{
     '1920x1440' = [pscustomobject]@{ File = 'liteBlue-pictures-2026-12-23-1920x1440.zip'
         Sha256 = '1D0BA0EADB8DD3885AB5C3C5D8BCBEAF8329E810B2725CEAC976777146E42276' }
 }
-$PictureUrl = 'https://github.com/eightiesjapan/liteBlue/releases/download/v0.9.0/'
+$PictureUrl = $OurFiles
 # Atari ST: hatariB (github.com/bbbradsmith/hatariB, GPL-2.0) under its own name, so RetroArch's own Hatari
 # can be downloaded next to it. Its tested release, used when the core pack is missing.
 $HatariB = [pscustomobject]@{ Version = '1.1'; Member = 'cores/hatarib.so'
