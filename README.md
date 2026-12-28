@@ -8,9 +8,6 @@
 
 <p align="center"><a href="../../releases/latest"><img src="config/brand/download.webp" width="320" alt="Download liteBlue"></a></p>
 
-<p align="center"><a href="https://www.youtube.com/watch?v=T3y37L3RAoE"><img src="docs/img/video.webp" width="640" alt="Watch the video on YouTube"></a><br>
-<b>Watch the video:</b> what it does, and the whole install</p>
-
 ## Quick start
 
 > [!IMPORTANT]
