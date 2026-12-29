@@ -8,6 +8,8 @@ $AppsFile    = Join-Path $Root 'apps.txt'
 $DownloadDir = Join-Path $Root 'downloads'
 $LocalApkDir = Join-Path $Root 'apks'
 $LogDir      = Join-Path $Root 'logs'
+# Linux: PowerShell 7, started by install.sh. ($IsLinux doesn't exist in Windows PowerShell 5.1, so it counts as false there.)
+$AdbPath     = Join-Path $Root $(if ($IsLinux) { 'tools/platform-tools/adb' } else { 'tools\platform-tools\adb.exe' })
 # The handhelds the installer recognises (ro.product.model without spaces: the 476H says "RG 476H").
 #   Ready     $true = liteBlue is tested on it. $false = recognised, but the installer stops before changing anything.
 #   MinFw     older firmware is refused; TestedFw = no "untested firmware" question
@@ -270,20 +272,22 @@ function Confirm-YesNo($question, [string]$no = 'n to quit') {
 }
 
 function Find-Adb {
-    $local = Join-Path $Root 'tools\platform-tools\adb.exe'
+    $local = $AdbPath
     if (Test-Path $local) { return $local }
     # Always our own copy in tools\ (not an adb already on this PC): same tool for everyone, and the
     # installer can stop it at the end so this folder can be deleted.
     if (-not (Confirm-YesNo "Download ADB, Google's USB tool for the handheld (~7 MB)?")) {
-        throw 'ADB is required. Put adb.exe in tools\platform-tools\ and run again.'
+        throw "ADB is required. Put it here and run again: $local"
     }
-    $zip = Join-Path $env:TEMP 'platform-tools-latest-windows.zip'
+    $zipName = "platform-tools-latest-$(if ($IsLinux) { 'linux' } else { 'windows' }).zip"
+    $zip = Join-Path $env:TEMP $zipName
     Invoke-WebRequest -UseBasicParsing -UserAgent $UserAgent `
-        -Uri 'https://dl.google.com/android/repository/platform-tools-latest-windows.zip' -OutFile $zip
+        -Uri "https://dl.google.com/android/repository/$zipName" -OutFile $zip
     New-Item -ItemType Directory -Force (Join-Path $Root 'tools') | Out-Null
     Expand-Archive -Path $zip -DestinationPath (Join-Path $Root 'tools') -Force
     Remove-Item $zip -Force
-    if (-not (Test-Path $local)) { throw 'Platform Tools download did not contain adb.exe.' }
+    if (-not (Test-Path $local)) { throw 'Platform Tools download did not contain adb.' }
+    if ($IsLinux) { chmod +x $local }   # Expand-Archive doesn't keep it
     return $local
 }
 
@@ -603,13 +607,13 @@ function Install-RetroArchProfiles([switch]$AddOnly) {
     if ($AddOnly) {
         $t = '/data/local/tmp/liteblue_autoconfig'
         Invoke-Adb shell "rm -r $t 2>/dev/null; mkdir -p $t $RaProfileDir/android" -AllowFail | Out-Null
-        if (Test-Path $official) { Invoke-Adb push "$official\." "$t/" -AllowFail | Out-Null }
+        if (Test-Path $official) { Invoke-Adb push (Join-Path $official '.') "$t/" -AllowFail | Out-Null }
         foreach ($f in Get-ChildItem $RaOwnProfiles -File -Filter *.cfg) { Invoke-Adb push $f.FullName "$t/$($f.Name)" -AllowFail | Out-Null }
         Invoke-Adb shell "cp -n $t/* $RaProfileDir/android/ 2>/dev/null; rm -r $t" -AllowFail | Out-Null
         return [bool]((Invoke-Adb shell "grep -c . '$RaProfileDir/android/retrogame_joypad.cfg' 2>/dev/null" -AllowFail | Select-Object -First 1) -match '^[1-9]')
     }
     Invoke-Adb shell "mkdir -p $RaProfileDir/android" -AllowFail | Out-Null
-    if (Test-Path $official) { Invoke-Adb push "$official\." "$RaProfileDir/android/" -AllowFail | Out-Null }
+    if (Test-Path $official) { Invoke-Adb push (Join-Path $official '.') "$RaProfileDir/android/" -AllowFail | Out-Null }
     foreach ($f in Get-ChildItem $RaOwnProfiles -File -Filter *.cfg) { Invoke-Adb push $f.FullName "$RaProfileDir/android/$($f.Name)" -AllowFail | Out-Null }
     return [bool]((Invoke-Adb shell "cat '$RaProfileDir/android/retrogame_joypad.cfg' 2>/dev/null" -AllowFail) -contains 'input_menu_toggle_btn = "4"')
 }
@@ -1671,6 +1675,12 @@ function Set-MelonKey([string]$label, [string[]]$keys) {
 
 function Test-ScreenPixel([int]$x, [int]$y, [scriptblock]$test) {
     # Takes a screenshot of the handheld and tests the colour at x,y ($test gets a System.Drawing.Color).
+    if ($IsLinux) {   # no System.Drawing.Bitmap there: read the raw screenshot (16-byte header, RGBA)
+        $b = Get-RaScreen
+        if (-not $b) { return $false }
+        $o = 16 + ($y * [BitConverter]::ToInt32($b, 0) + $x) * 4
+        return [bool](& $test ([Drawing.Color]::FromArgb($b[$o], $b[$o + 1], $b[$o + 2])))
+    }
     $png = Join-Path $env:TEMP 'liteblue-screen.png'
     Invoke-Adb shell screencap -p /data/local/tmp/liteblue-screen.png -AllowFail | Out-Null
     Invoke-Adb pull /data/local/tmp/liteblue-screen.png $png -AllowFail | Out-Null
@@ -1906,7 +1916,7 @@ function Install-PspFiles {
     if (-not (Test-Path $src)) { return $false }
     $dst = "$(Get-RaSystemDir)/PPSSPP"
     Invoke-Adb shell "mkdir -p '$dst'" -AllowFail | Out-Null
-    Invoke-Adb push "$src\." "$dst/" -AllowFail | Out-Null
+    Invoke-Adb push (Join-Path $src '.') "$dst/" -AllowFail | Out-Null
     return (Test-PspFiles)
 }
 

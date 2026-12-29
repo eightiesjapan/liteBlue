@@ -26,7 +26,7 @@ Add-Line "Patch:   $PatchVersion ($PatchLabel)"
 Add-Line "Windows: $([Environment]::OSVersion.VersionString)"
 
 # ---- the handheld (optional: without it, the report has the installer log only)
-$adb = Join-Path $Root 'tools\platform-tools\adb.exe'
+$adb = $AdbPath
 $connected = $false
 if (Test-Path $adb) {
     $script:Adb = $adb
