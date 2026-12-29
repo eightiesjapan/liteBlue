@@ -328,6 +328,21 @@ options → USB debugging). Everything the patch changed stays as it is, and the
 helper keeps working. Leaving it off is slightly safer: a computer you plug into can't
 control the handheld. You only need it on again to re-run the installer after a firmware update.
 
+### Linux
+
+The same installer runs on 64-bit Intel / AMD Linux, with PowerShell 7 instead of the Windows one.
+Linux support comes from the community ([eltictacdicta](https://github.com/eltictacdicta), thank you!). We only test on Windows ourselves.
+
+1. Install **PowerShell 7** ([Microsoft's instructions](https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-linux)).
+   `pwsh --version` should answer.
+2. Open a terminal in the `Install` folder and run `./install.sh` (or `bash install.sh`).
+3. Tap **Allow** on the handheld and answer the questions, as on Windows.
+
+- **"No authorized device found"**, or `no permissions` in `tools/platform-tools/adb devices`: your user may not
+  open the USB device. On Debian / Ubuntu: `sudo apt install android-sdk-platform-tools-common`, then plug the cable in again.
+- **Update, repair:** run `./install.sh` again, wherever this guide says `install.bat`.
+- **Problem report:** `./report.sh` instead of `report.bat`.
+
 ## Updating liteBlue
 
 Download the newer liteBlue, plug the handheld in and run `install.bat` again, the same way as the first time.

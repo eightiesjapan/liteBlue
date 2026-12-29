@@ -35,7 +35,7 @@
 </tr>
 </table>
 
-**You need:** a Windows 10 or 11 PC **with internet** (it downloads RetroArch, ARMSX2, melonDS, Dolphin and the rest, and puts them on the handheld), a USB-C **data** cable, and your own games and BIOS files.
+**You need:** a Windows 10 or 11 PC (or [Linux](docs/GUIDE.md#linux)) **with internet** (it downloads RetroArch, ARMSX2, melonDS, Dolphin and the rest, and puts them on the handheld), a USB-C **data** cable, and your own games and BIOS files.
 
 ### Get the handheld ready
 
