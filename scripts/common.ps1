@@ -538,8 +538,7 @@ function Disable-UpdateReminder {
 }
 
 function Read-Language {
-    # Enter = this computer's language.
-    Set-Language (@('en', 'es')[(Read-Choice 'Language / Idioma' @('English', 'Español') $(if ((Get-Culture).Name -like 'es*') { 2 } else { 1 })) - 1])
+    Set-Language (@('en', 'es')[(Read-Choice 'Language / Idioma' @('English', 'Español')) - 1])
 }
 
 function Read-RetroLook {

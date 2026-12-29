@@ -308,7 +308,7 @@ open Settings > Artwork in frontBlue. This account has nothing to do with your W
 
 A log of every run is saved in the `logs` folder.
 
-**Language:** the first question is the installer's language, English or Spanish (**Enter** = the one your computer uses).
+**Language:** the first question is the installer's language, English or Spanish (**Enter** = English).
 Spanish also sets RetroArch to Spanish. frontBlue itself is in English.
 The handheld can stay in its own language: the installer presses buttons in Android's folder picker, melonDS and ARMSX2 by their
 English text, so it switches only those apps to English while it works and puts their language back at the end.
