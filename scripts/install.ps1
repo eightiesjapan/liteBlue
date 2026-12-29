@@ -48,6 +48,7 @@ Set-BigWindow
 $origColor = $Host.UI.RawUI.ForegroundColor
 try {
     try { $Host.UI.RawUI.ForegroundColor = $TextColor } catch { }   # liteBlue: plain text in blue
+    Read-Language
     $Steps = 6; $b = 1   # fresh: getting ready, what liteBlue does, your choices, downloading, installing, done
     Write-Banner $b 0 'getting ready'
     Write-Host ''
@@ -451,6 +452,7 @@ try {
         if (-not $update) { Invoke-Adb shell "rm -f $RaChoices; rm -rf $RecordDir/frontblue" -AllowFail | Out-Null }
         $raSet = @{}
         if ($retroLook) { $raSet['video_shader_enable'] = 'true' }
+        if ($script:Lang -eq 'es') { $raSet['user_language'] = '3' }   # RetroArch in Spanish too
         if (-not $skip) { $hv = Get-HotkeyValues $hotkeys; foreach ($k in $hv.Keys) { $raSet[$k] = $hv[$k] } }
         if (Set-RetroArchDefaults -Skip $skip -Set $raSet -Update:$tweak) {
             if ($repair) { Write-Ok 'RetroArch: liteBlue''s settings put back (video driver, Home, hotkeys, overlay...)' }

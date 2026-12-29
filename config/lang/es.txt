@@ -1,0 +1,249 @@
+# liteBlue installer - Spanish. One message per line: English => Spanish.
+# {0} {1} ... = the changing parts (names, numbers). Indents and marks like [OK] are not part of it.
+# A message that isn't here (or was changed in the scripts) is shown in English.
+
+# ---- start and questions
+unofficial patch for Android handhelds => parche no oficial para consolas Android
+liteBlue {0}  -  unofficial patch for Android handhelds => liteBlue {0}  -  parche no oficial para consolas Android
+step {0} of {1}   |   {2} => paso {0} de {1}   |   {2}
+getting ready => preparando
+update or repair => actualizar o reparar
+what liteBlue does => qué hace liteBlue
+your choices => tus opciones
+downloading (on this computer) => descargando (en este ordenador)
+installing (hands off the handheld) => instalando (no toques la consola)
+repairing (hands off the handheld) => reparando (no toques la consola)
+updating (hands off the handheld) => actualizando (no toques la consola)
+done => terminado
+Turns your Anbernic handheld into a clean game console: frontBlue, RetroArch and ARMSX2, set up and ready. => Convierte tu Anbernic en una consola limpia: frontBlue, RetroArch y ARMSX2, configurados y listos.
+Unofficial, no warranty. Your games and saves are never touched. => No oficial, sin garantía. Tus juegos y partidas no se tocan.
+Enter to go on, n to quit => Intro para seguir, n para salir
+Enter to go on, {0} => Intro para seguir, {0}
+Enter = {0}, or type a number => Intro = {0}, o escribe un número
+Quit => Salir
+Notes: => Avisos:
+Cancelled - nothing was changed. => Cancelado: no se ha cambiado nada.
+Download ADB, Google's USB tool for the handheld (~7 MB)? => ¿Descargar ADB, la herramienta USB de Google para la consola (~7 MB)?
+ADB is required. {0} => Hace falta ADB. {0}
+Platform Tools download did not contain {0} => La descarga de Platform Tools no contenía {0}
+
+# ---- the handheld
+Looking for your handheld => Buscando tu consola
+On the handheld: tick "Always allow", then tap Allow. => En la consola: marca «Permitir siempre» y toca Permitir.
+Plug in the handheld (USB debugging on). => Conecta la consola (con la depuración USB activada).
+No authorized device found. => No se ha encontrado ninguna consola autorizada.
+More than one Android device is connected. Unplug the others and run again. => Hay más de un dispositivo Android conectado. Desconecta los demás y vuelve a ejecutarlo.
+Connected (serial ends in ...{0}) => Conectada (el número de serie acaba en ...{0})
+The handheld was disconnected (loose cable?). => La consola se ha desconectado (¿cable suelto?).
+Plug it back in. The installer carries on by itself once it is back, => Vuelve a conectarla. El instalador sigue solo cuando vuelva,
+from the step it was on. Please don't touch the handheld's screen meanwhile. => desde el paso en que estaba. Mientras tanto no toques la pantalla de la consola.
+On the handheld, accept "Allow USB debugging?" (tick "Always allow"). => En la consola, acepta «¿Permitir depuración por USB?» (marca «Permitir siempre»).
+Connected again, carrying on. => Conectada otra vez, sigo.
+The cable came loose during the install; it carried on after you plugged it back in. => El cable se soltó durante la instalación; siguió cuando lo volviste a conectar.
+Could not read the list of apps from the handheld. Reconnect it and run again. => No se pudo leer la lista de apps de la consola. Vuelve a conectarla y ejecútalo de nuevo.
+adb {0} failed: {1} => adb {0} ha fallado: {1}
+Checking device => Comprobando la consola
+liteBlue doesn't know this handheld (found '{0}'). Right now it works on the Anbernic RG406V. Nothing was changed. => liteBlue no conoce esta consola (encontrada: '{0}'). De momento funciona en la Anbernic RG406V. No se ha cambiado nada.
+liteBlue isn't ready for the {0} yet. Nothing was changed. => liteBlue todavía no está listo para la {0}. No se ha cambiado nada.
+Anbernic {0} detected (firmware {1}). This is what it will get: => Anbernic {0} detectada (firmware {1}). Esto es lo que se hará:
+Anbernic {0} detected (firmware {1}). => Anbernic {0} detectada (firmware {1}).
+Anbernic {0} detected => Anbernic {0} detectada
+Firmware {0} is too old. Update the handheld to V{1} first (system update in Settings, over Wi-Fi), then run this installer again. Nothing was changed. => El firmware {0} es demasiado antiguo. Actualiza antes la consola a la V{1} (actualización del sistema en Ajustes, por Wi-Fi) y vuelve a ejecutar el instalador. No se ha cambiado nada.
+Firmware {0} is untested (tested: {1}). Install anyway? => El firmware {0} no está probado (probados: {1}). ¿Instalar de todos modos?
+Not freshly reset ({0} apps of your own found; a reset first is best). Install anyway? => No está recién restablecida (hay {0} apps tuyas; lo mejor es restablecerla antes). ¿Instalar de todos modos?
+
+# ---- update or repair
+{0} found on it. => Tiene instalado: {0}.
+An earlier liteBlue test version => una versión de prueba anterior de liteBlue
+Your games, saves and game art stay either way. (Clean start: factory reset first.) => Tus juegos, partidas y carátulas se conservan. (Para empezar de cero: restablécela antes de fábrica.)
+What should the installer do? => ¿Qué debe hacer el instalador?
+Update anyway (adds what is missing, keeps the settings you changed) => Actualizar igualmente (añade lo que falte y conserva tus ajustes)
+Update anyway with this older installer (adds what is missing, keeps the settings you changed) => Actualizar igualmente con este instalador más antiguo (añade lo que falte y conserva tus ajustes)
+Update to {0} (keeps the settings you changed) => Actualizar a {0} (conserva tus ajustes)
+Install {0} over it (older, not recommended) => Instalar {0} encima (más antigua, no recomendado)
+Repair (RetroArch back to liteBlue's settings, missing apps and cores back, frontBlue as Home) => Reparar (RetroArch con los ajustes de liteBlue, apps y cores que falten, frontBlue como inicio)
+Fix Redream (installed it, but L2 / R2 don't work?) => Arreglar Redream (¿lo instalaste y no van L2 / R2?)
+Only fixes the triggers. Save your game first: Redream gets closed. => Solo arregla los gatillos. Guarda antes la partida: Redream se cierra.
+liteBlue {0} is out (this installer is {1}). Download it: {2} => Ya ha salido liteBlue {0} (este instalador es {1}). Descárgalo: {2}
+Your handheld has liteBlue {0}, newer than this installer ({1}). Get the newest installer: {2} => Tu consola tiene liteBlue {0}, más nuevo que este instalador ({1}). Descarga el último: {2}
+You've got the latest version ({0}). Nothing to update. => Tienes la última versión ({0}). No hay nada que actualizar.
+You already have this version ({0}). Could not check online for a newer one. => Ya tienes esta versión ({0}). No se pudo comprobar en internet si hay otra más nueva.
+Reinstalls: {0}; frontBlue; side button helper => Reinstala: {0}; frontBlue; ayudante del botón lateral
+Updates: {0}; frontBlue; side button helper => Actualiza: {0}; frontBlue; ayudante del botón lateral
+other apps are fine => las demás apps están bien
+RetroArch cores: tested pack {0} => Cores de RetroArch: paquete probado {0}
+Puts liteBlue's RetroArch settings back. Games, saves and game art stay. => Restaura los ajustes de liteBlue en RetroArch. Juegos, partidas y carátulas se conservan.
+Adds new liteBlue settings. Your own settings, games and saves stay. => Añade los ajustes nuevos de liteBlue. Tus ajustes, juegos y partidas se conservan.
+
+# ---- what it does, choices
+Removes:  {0} old preinstalled emulators + {1} unused apps (list: apps.txt) => Quita:    {0} emuladores antiguos preinstalados + {1} apps sin uso (lista: apps.txt)
+Installs: frontBlue (game launcher, your Home screen), RetroArch with {0} cores, => Instala:  frontBlue (lanzador de juegos, tu pantalla de inicio), RetroArch con {0} cores,
+ARMSX2 (PS2), melonDS (DS), Material Files, side button helper => ARMSX2 (PS2), melonDS (DS), Material Files, ayudante del botón lateral
+Sets up:  controls, hotkeys and screens per system, system pictures, dark mode, => Ajusta:   controles, atajos y pantalla de cada sistema, imágenes, modo oscuro,
+hidden navigation bar, side button = Control Center => barra de navegación oculta, botón lateral = Control Center
+Takes a few minutes. Back to stock any time: factory reset. => Tarda unos minutos. Para volver al estado original: restablecer de fábrica.
+Install liteBlue? => ¿Instalar liteBlue?
+How should games look? => ¿Cómo quieres ver los juegos?
+Pixel perfect (sharp, no effects) => Píxel perfecto (nítido, sin efectos)
+Retro look (CRT and handheld screen effects) => Aspecto retro (efectos de tele de tubo y de pantalla portátil)
+
+# ---- downloads
+Downloading apps and cores => Descargando apps y cores
+Downloading {0} RetroArch cores ... => Descargando {0} cores de RetroArch ...
+Downloading {0} ... => Descargando {0} ...
+{0}: already downloaded => {0}: ya descargado
+{0}: downloaded ({1} MB) => {0}: descargado ({1} MB)
+{0}: using the local build => {0}: se usa la compilación local
+{0} : using local file {1} => {0}: se usa el archivo local {1}
+{0} download is incomplete or not an APK => la descarga de {0} está incompleta o no es un APK
+{0} download is not the tested file (checksum differs). Try again later => la descarga de {0} no es el archivo probado (la suma no coincide). Inténtalo más tarde
+not the tested file (checksum differs) => no es el archivo probado (la suma no coincide)
+System pictures for the {0} ready ({1}) => Imágenes de los sistemas para la {0} listas ({1})
+The system pictures could not be downloaded: frontBlue shows plain backgrounds. Run the installer again later and pick Repair. => No se pudieron descargar las imágenes de los sistemas: frontBlue mostrará fondos lisos. Ejecuta el instalador más tarde y elige Reparar.
+ARMSX2 could not be downloaded ({0}). It will be skipped. => No se pudo descargar ARMSX2 ({0}). Se omitirá.
+melonDS could not be downloaded ({0}). DS games run in RetroArch instead. => No se pudo descargar melonDS ({0}). Los juegos de DS irán en RetroArch.
+Shader ready: {0} => Shader listo: {0}
+Material Files could not be downloaded ({0}). Files by Google is kept. => No se pudo descargar Material Files ({0}). Se conserva Files de Google.
+liteBlue Helper (side button) could not be downloaded ({0}). The side button will simply do nothing. => No se pudo descargar el ayudante de liteBlue ({0}). El botón lateral no hará nada.
+Tested core pack {0} => Paquete de cores probado {0}
+The tested core pack could not be downloaded: RetroArch cores come from libretro's latest builds instead. => No se pudo descargar el paquete de cores probado: se usarán las últimas versiones de libretro.
+{0} RetroArch cores ready => {0} cores de RetroArch listos
+RetroArch's controller profiles ready => Perfiles de mandos de RetroArch listos
+RetroArch's controller profiles could not be downloaded ({0}). Other controllers use RetroArch's generic layout. => No se pudieron descargar los perfiles de mandos de RetroArch ({0}). Los demás mandos usarán la distribución genérica.
+The PSP core's support files ready => Archivos del core de PSP listos
+The PSP core's support files could not be downloaded ({0}). In RetroArch: {1} => No se pudieron descargar los archivos del core de PSP ({0}). En RetroArch: {1}
+MaliSX2 {0} GPU driver for ARMSX2 ready => Controlador gráfico MaliSX2 {0} para ARMSX2 listo
+The MaliSX2 driver for ARMSX2 could not be downloaded ({0}). ARMSX2 still works with the standard driver. => No se pudo descargar el controlador MaliSX2 para ARMSX2 ({0}). ARMSX2 funciona igualmente con el normal.
+Cores not downloaded: {0}. Get them in RetroArch: {1} => Cores no descargados: {0}. Descárgalos en RetroArch: {1}
+
+# ---- apps
+The handheld's screen moves by itself now and then: don't touch it. => La pantalla de la consola se moverá sola de vez en cuando: no la toques.
+Removing preinstalled apps => Quitando apps preinstaladas
+Checking apps => Comprobando apps
+Updating apps => Actualizando apps
+Installing apps => Instalando apps
+(Play Protect's check of USB installs is paused while the apps install, and back on right after.) => (La comprobación de Play Protect se pausa mientras se instalan las apps y se reactiva justo después.)
+Installing {0} RetroArch cores => Instalando {0} cores de RetroArch
+Installing {0} ... => Instalando {0} ...
+{0} was left as it is: the installed copy is signed differently (removing it would delete its data). => {0} se deja como está: la copia instalada tiene otra firma (quitarla borraría sus datos).
+{0} was blocked by Google Play Protect. Run the installer again. => Google Play Protect ha bloqueado {0}. Ejecuta el instalador otra vez.
+Material Files: file access granted => Material Files: acceso a archivos concedido
+Material Files will ask for file access when you first open it. => Material Files pedirá acceso a los archivos la primera vez que lo abras.
+frontBlue: {0} system pictures, {1} machine photos and {2} logos added => frontBlue: añadidas {0} imágenes de sistemas, {1} fotos de consolas y {2} logos
+frontBlue: only {0} system pictures, {1} machine photos and {2} logos could be added. Run the installer again and pick Repair. => frontBlue: solo se añadieron {0} imágenes de sistemas, {1} fotos de consolas y {2} logos. Ejecuta el instalador otra vez y elige Reparar.
+Setting frontBlue as the Home app => Poniendo frontBlue como app de inicio
+Home = frontBlue => Inicio = frontBlue
+NeoStation is still installed (frontBlue replaces it). Don't need it? Settings > Apps > NeoStation > Uninstall. => NeoStation sigue instalado (frontBlue lo sustituye). ¿No lo necesitas? Ajustes > Aplicaciones > NeoStation > Desinstalar.
+Could not set it automatically. Opening the Home app settings on the handheld - pick frontBlue there. => No se pudo poner automáticamente. Abro los ajustes de la app de inicio en la consola: elige frontBlue ahí.
+frontBlue is not installed - Home not changed, stock launcher left enabled. => frontBlue no está instalado: el inicio no cambia y el lanzador original sigue activo.
+
+# ---- system settings
+Enabling the side button helper => Activando el ayudante del botón lateral
+Side button now opens/closes Control Center => El botón lateral abre y cierra Control Center
+Helper installed but its service did not start. Settings > Accessibility > liteBlue side button. => El ayudante está instalado, pero su servicio no arrancó. Ajustes > Accesibilidad > liteBlue side button.
+Hiding the navigation bar => Ocultando la barra de navegación
+Navigation bar hidden (swipe up from the bottom edge to show it) => Barra de navegación oculta (desliza desde el borde inferior para verla)
+Navigation bar not confirmed hidden (mode {0}, show {1}). => No se ha confirmado que la barra de navegación esté oculta (mode {0}, show {1}).
+Side button safety fallback (helper not running) => Alternativa para el botón lateral (el ayudante no funciona)
+disabled {0} => desactivado {0}
+Turning on dark mode => Activando el modo oscuro
+Dark mode on => Modo oscuro activado
+Black wallpaper set => Fondo de pantalla negro
+Wallpaper dimmed to black => Fondo de pantalla oscurecido a negro
+Screen timeout: 10 minutes => La pantalla se apaga a los 10 minutos
+Screen locked to landscape (no auto-rotate) => Pantalla fija en horizontal (sin giro automático)
+Skipping the lock screen => Quitando la pantalla de bloqueo
+Lock screen off (boots and wakes straight into frontBlue) => Sin pantalla de bloqueo (arranca y despierta directamente en frontBlue)
+Lock screen left as it is (a PIN/pattern may be set): {0} => La pantalla de bloqueo se deja como está (puede haber un PIN o patrón): {0}
+Turning off Anbernic update reminders => Desactivando los avisos de actualización de Anbernic
+Update Reminder is off => Avisos de actualización desactivados
+Could not switch it off automatically. Do it by hand: Control Center > Device > System > Updates > Update Reminder. => No se pudo desactivar automáticamente. Hazlo a mano: Control Center > Device > System > Updates > Update Reminder.
+Turning off UI sounds => Desactivando los sonidos de la interfaz
+Android touch, screen-lock and dial-pad sounds off => Sonidos de toque, bloqueo y teclado desactivados
+Making it snappier => Haciéndola más ágil
+Animations: 0.5x => Animaciones: 0.5x
+Background Wi-Fi / Bluetooth scanning off => Búsqueda de Wi-Fi / Bluetooth en segundo plano desactivada
+Touch vibration off => Vibración al tocar desactivada
+{0} apps compiled ahead of time (faster start) => {0} apps compiladas por adelantado (arrancan antes)
+
+# ---- RetroArch
+RetroArch is not installed, so its setup and cores were skipped. Run the installer again. => RetroArch no está instalado, así que se omiten su configuración y sus cores. Ejecuta el instalador otra vez.
+Setting up RetroArch => Configurando RetroArch
+RetroArch's first start: it unpacks its own files (about half a minute) ... => Primer arranque de RetroArch: descomprime sus archivos (medio minuto, más o menos) ...
+RetroArch did not finish its first start. Open RetroArch once on the handheld, wait for its menu, then run the installer again. => RetroArch no terminó su primer arranque. Ábrelo una vez en la consola, espera a ver su menú y ejecuta el instalador otra vez.
+RG406V controller profile added to RetroArch => Perfil de mando de la RG406V añadido a RetroArch
+Could not add the RG406V controller profile to RetroArch, so the L3 hotkeys are left out (save / load from the menu instead). => No se pudo añadir el perfil de mando de la RG406V a RetroArch, así que no habrá atajos con L3 (guarda y carga desde el menú).
+RetroArch: liteBlue's settings put back (video driver, Home, hotkeys, overlay...) => RetroArch: restaurados los ajustes de liteBlue (vídeo, Home, atajos, overlay...)
+Home opens the RetroArch menu (double-tap Home to quit RetroArch) => Home abre el menú de RetroArch (doble toque para salir de RetroArch)
+Hotkeys ({0}): {1} ... (Hotkeys.txt) => Atajos ({0}): {1} ... (Hotkeys.txt)
+Could not apply the RetroArch settings. Open RetroArch once, quit it, and run the installer again. => No se pudieron aplicar los ajustes de RetroArch. Ábrelo una vez, ciérralo y ejecuta el instalador otra vez.
+Retro look on for: {0} => Aspecto retro activado en: {0}
+Your own shader presets were kept for: {0} => Se conservan tus propios shaders en: {0}
+Could not set the retro look for: {0}. In a game: {1} => No se pudo poner el aspecto retro en: {0}. Dentro de un juego: {1}
+Pixel perfect: no shaders => Píxel perfecto: sin shaders
+Per-system settings (screens, buttons, sticks) => Ajustes de cada sistema (pantalla, botones, sticks)
+Could not apply the per-system RetroArch settings. => No se pudieron aplicar los ajustes de cada sistema en RetroArch.
+{0} of {1} cores done ({2}) => {0} de {1} cores listos ({2})
+{0} RetroArch cores installed => {0} cores de RetroArch instalados
+Cores not installed: {0}. Get them in RetroArch: {1} => Cores no instalados: {0}. Descárgalos en RetroArch: {1}
+RetroArch cores skipped (RetroArch did not finish its first start, see above). => Cores de RetroArch omitidos (RetroArch no terminó su primer arranque, mira más arriba).
+PSP: support files for the PPSSPP core added => PSP: añadidos los archivos del core PPSSPP
+Could not add the PSP support files. In RetroArch: {0} => No se pudieron añadir los archivos de PSP. En RetroArch: {0}
+
+# ---- games folder, ARMSX2, melonDS, frontBlue
+Your games folder: {0} on the SD card => Tu carpeta de juegos: {0} en la tarjeta SD
+Your games folder: {0} on the internal storage => Tu carpeta de juegos: {0} en la memoria interna
+BIOS: {0} item(s) copied from {1} to RetroArch/system => BIOS: {0} elemento(s) copiados de {1} a RetroArch/system
+Could not copy {0}/BIOS. Copy its files to RetroArch/system on the handheld by hand. => No se pudo copiar {0}/BIOS. Copia sus archivos a mano en RetroArch/system de la consola.
+No BIOS files in {0} (nothing to copy) => No hay archivos BIOS en {0} (nada que copiar)
+Saves already on the handheld were kept: {0} (Dreamcast memory cards and the like) => Se conservan las partidas que ya había en la consola: {0} (tarjetas de memoria de Dreamcast y similares)
+PS2 BIOS: {0} file(s) copied to ARMSX2 (it starts PS2 games without its setup screens) => BIOS de PS2: {0} archivo(s) copiados a ARMSX2 (abrirá los juegos sin sus pantallas de configuración)
+Could not copy the PS2 BIOS to ARMSX2. Open ARMSX2 once and pick it in its setup. => No se pudo copiar la BIOS de PS2 a ARMSX2. Ábrelo una vez y elígela en su configuración inicial.
+ARMSX2: bigger on-screen messages => ARMSX2: mensajes en pantalla más grandes
+ARMSX2: MaliSX2 {0} GPU driver installed and selected => ARMSX2: controlador gráfico MaliSX2 {0} instalado y elegido
+Could not install the MaliSX2 driver. In ARMSX2: {0} => No se pudo instalar el controlador MaliSX2. En ARMSX2: {0}
+ARMSX2: buttons like on a real PS2 pad => ARMSX2: botones como en un mando de PS2
+Could not set the PS2 buttons. In ARMSX2: {0} => No se pudieron configurar los botones de PS2. En ARMSX2: {0}
+No NDS folder in your games folder: DS games run in RetroArch (melonDS DS core). => No hay carpeta NDS en tu carpeta de juegos: los de DS irán en RetroArch (core melonDS DS).
+Setting up melonDS (DS games) => Configurando melonDS (juegos de DS)
+melonDS: games from {0}, full screen, L2 / R2 swap screens, OpenGL 2x, LCD look => melonDS: juegos de {0}, pantalla completa, L2 / R2 cambian de pantalla, OpenGL 2x, aspecto LCD
+melonDS: games from {0}, full screen, L2 / R2 swap screens, OpenGL 2x => melonDS: juegos de {0}, pantalla completa, L2 / R2 cambian de pantalla, OpenGL 2x
+Could not set up melonDS ({0}). DS games run in RetroArch instead. => No se pudo configurar melonDS ({0}). Los juegos de DS irán en RetroArch.
+melonDS: could not set {0}. Set it in melonDS: {1} => melonDS: no se pudo configurar {0}. Hazlo en melonDS: {1}
+games found: {0} => juegos encontrados: {0}
+No games in {0} yet: put them in their folders, frontBlue shows them by itself. => Todavía no hay juegos en {0}: ponlos en sus carpetas y frontBlue los mostrará solo.
+frontBlue may see the cores in RetroArch (press X on a system to pick another one) => frontBlue puede ver los cores de RetroArch (pulsa X en un sistema para elegir otro)
+frontBlue: press X on a system and pick "Allow access to more cores" to see your RetroArch cores (one time). => frontBlue: pulsa X en un sistema y elige «Allow access to more cores» para ver tus cores de RetroArch (solo una vez).
+Setting the stick lights to liteBlue => Poniendo las luces de los sticks en liteBlue
+Stick lights: liteBlue (change them in frontBlue: Settings > Screen and lights) => Luces de los sticks: liteBlue (cámbialas en frontBlue: Settings > Screen and lights)
+The stick lights kept their old pattern. In frontBlue: Settings > Screen and lights > Pattern > liteBlue. => Las luces de los sticks siguen como estaban. En frontBlue: Settings > Screen and lights > Pattern > liteBlue.
+Could not save the liteBlue version on the handheld (the next update may redo more than needed). => No se pudo guardar la versión de liteBlue en la consola (la próxima actualización puede repetir pasos).
+
+# ---- the end
+Restarting the handheld - YOU CAN NOW DISCONNECT THE CABLE => Reiniciando la consola - YA PUEDES DESCONECTAR EL CABLE
+I N S T A L L A T I O N   F I N I S H E D   -   UNPLUG THE CABLE NOW => I N S T A L A C I Ó N   T E R M I N A D A   -   DESCONECTA EL CABLE
+U P D A T E   F I N I S H E D   -   UNPLUG THE CABLE NOW => A C T U A L I Z A C I Ó N   T E R M I N A D A   -   DESCONECTA EL CABLE
+R E P A I R   F I N I S H E D   -   UNPLUG THE CABLE NOW => R E P A R A C I Ó N   T E R M I N A D A   -   DESCONECTA EL CABLE
+Restarted into frontBlue. YOU CAN NOW DISCONNECT THE CABLE. => Reiniciada en frontBlue. YA PUEDES DESCONECTAR EL CABLE.
+Restarting into frontBlue. YOU CAN NOW DISCONNECT THE CABLE. => Reiniciando en frontBlue. YA PUEDES DESCONECTAR EL CABLE.
+(Asks "Allow USB debugging?"? Tap Cancel.) => (¿Pregunta «¿Permitir depuración por USB?»? Toca Cancelar.)
+To finish by hand: => Para terminar a mano:
+Everything went fine. => Todo ha ido bien.
+Finished in {0} (without the time at the questions). => Terminado en {0} (sin contar el tiempo de las preguntas).
+- No ROMs folder found: copy the ROMs folder to the top of your SD card, frontBlue finds it. => - No hay carpeta ROMs: cópiala en la raíz de tu tarjeta SD y frontBlue la encontrará.
+Home:         tap = menu, double-tap = close the game => Home:           un toque = menú, doble toque = cerrar el juego
+Side button:  press = Control Center, hold = close apps, + volume = brightness => Botón lateral:  pulsar = Control Center, mantener = cerrar apps, + volumen = brillo
+More in README.md.  You can delete this folder now. => Más información en README.md.  Ya puedes borrar esta carpeta.
+(The "downloads" folder could not be deleted; delete it yourself.) => (No se pudo borrar la carpeta «downloads»; bórrala tú.)
+Log: {0} => Registro: {0}
+
+# ---- Redream
+Looking for Redream => Buscando Redream
+Redream was not found on the handheld. => No se ha encontrado Redream en la consola.
+Install it from the Play Store, open it once, then run this again. => Instálalo desde Play Store, ábrelo una vez y vuelve a ejecutar esto.
+Redream found => Redream encontrado
+Fixed! L2 and R2 now work in Redream. => ¡Arreglado! L2 y R2 ya funcionan en Redream.
+L2 and R2 are already set the right way in Redream. Nothing to fix. => L2 y R2 ya están bien configurados en Redream. No hay nada que arreglar.
+Redream has no controller settings yet. Open it once on the handheld, then run this again. => Redream aún no tiene ajustes de mando. Ábrelo una vez en la consola y vuelve a ejecutar esto.
+Redream's settings could not be changed. Please run this again. => No se pudieron cambiar los ajustes de Redream. Vuelve a ejecutar esto.
+Nothing else was changed. You can disconnect the cable now. => No se ha cambiado nada más. Ya puedes desconectar el cable.

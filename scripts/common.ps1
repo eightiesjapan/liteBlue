@@ -125,6 +125,47 @@ function Write-Warn2($msg){ Add-Time "[!] $msg"; Write-Host "    [!]  $msg" -For
 function Write-Info2($msg){ Add-Time "[i] $msg"; Write-Host "    [i]  $msg" -ForegroundColor Cyan; [void]$script:Notes.Add("[i] $msg"); [void]$script:AllNotes.Add("[i] $msg") }
 function Write-Err($msg)  { Add-Time "[X] $msg"; Write-Host "    [X]  $msg" -ForegroundColor Red; [void]$script:Notes.Add("[X] $msg"); [void]$script:AllNotes.Add("[X] $msg") }
 
+# The installer's language. All text leaves through Write-Host and Read-Answer, so it is translated there
+# (config/lang/<language>.txt) and the messages in the scripts stay plain English. No entry = shown in English.
+$script:Lang = 'en'
+$script:LangExact = @{}; $script:LangParts = @()
+
+function Set-Language([string]$lang) {
+    $script:Lang = $lang; $script:LangExact = @{}; $script:LangParts = @()
+    $file = Join-Path $Root "config/lang/$lang.txt"
+    if (-not (Test-Path $file)) { return }
+    foreach ($l in [IO.File]::ReadAllLines($file)) {
+        $en, $to = $l -split ' => ', 2
+        if ($l.StartsWith('#') -or -not $to) { continue }
+        if ($en -notmatch '\{\d\}') { $script:LangExact[$en] = $to; continue }
+        $rx = [regex]::Escape($en) -replace '\\\{(\d)}', '(?<p$1>.*?)'
+        $script:LangParts += [pscustomobject]@{ Rx = [regex]"^$rx$"; To = $to }
+    }
+}
+
+function Convert-Text([string]$s) {
+    if ($script:Lang -eq 'en') { return $s }
+    # Indent, mark ([OK], ==>, the number of a choice) and trailing spaces stay as they are.
+    $m = [regex]::Match($s, '^(\s*(?:(?:\[(?:OK|!|i|X)\]|==>|\d(?=  ))\s+)?)(.*?)(:?\s*)$')
+    if (-not $m.Success) { return $s }
+    foreach ($try in @(@($m.Groups[2].Value, $m.Groups[3].Value), @(($m.Groups[2].Value + $m.Groups[3].Value), ''))) {
+        $text = $try[0]
+        if ($script:LangExact.ContainsKey($text)) { return $m.Groups[1].Value + $script:LangExact[$text] + $try[1] }
+        foreach ($p in $script:LangParts) {
+            $h = $p.Rx.Match($text)
+            if (-not $h.Success) { continue }
+            $to = [regex]::Replace($p.To, '\{(\d)\}', { param($n) Convert-Text $h.Groups["p$($n.Groups[1].Value)"].Value })
+            return $m.Groups[1].Value + $to + $try[1]
+        }
+    }
+    return $s
+}
+
+function Write-Host([object]$Object = '', $ForegroundColor, [switch]$NoNewline) {
+    $PSBoundParameters['Object'] = Convert-Text "$Object"
+    Microsoft.PowerShell.Utility\Write-Host @PSBoundParameters
+}
+
 $BannerLogo = @'
      _ _ _       ____  _
     | (_) |_ ___| __ )| |_   _  ___
@@ -136,7 +177,7 @@ $BannerLogo = @'
 function Read-Answer([string]$prompt) {
     # Read-Host that keeps the thinking time apart, so the last screen shows how long the work itself took.
     $script:AskClock.Start()
-    try { return (Read-Host $prompt) } finally { $script:AskClock.Stop() }
+    try { return (Read-Host (Convert-Text $prompt)) } finally { $script:AskClock.Stop() }
 }
 
 function Get-WorkTime {
@@ -494,6 +535,11 @@ function Disable-UpdateReminder {
     }
     Invoke-Adb shell input keyevent KEYCODE_HOME -AllowFail | Out-Null
     return $result
+}
+
+function Read-Language {
+    # Enter = this computer's language.
+    Set-Language (@('en', 'es')[(Read-Choice 'Language / Idioma' @('English', 'Español') $(if ((Get-Culture).Name -like 'es*') { 2 } else { 1 })) - 1])
 }
 
 function Read-RetroLook {
@@ -902,7 +948,7 @@ function Start-RetroArchForCores {
     $stage = "$RaFiles/stocklite-cores"
     $extra = [ordered]@{ config_save_on_exit = 'false'; core_assets_directory = $stage; log_verbosity = 'true'; frontend_log_level = '1'
         menu_driver = 'glui'; menu_pointer_enable = 'true'; menu_show_load_core = 'true'; menu_show_core_updater = 'true'
-        materialui_icons_enable = 'true'; materialui_menu_transition_animation = '3'; menu_horizontal_animation = 'false'
+        user_language = '0'; materialui_icons_enable = 'true'; materialui_menu_transition_animation = '3'; menu_horizontal_animation = 'false'
         input_overlay_enable = 'false'; kiosk_mode_enable = 'false' }
     $tmp = [IO.Path]::GetTempFileName()
     [IO.File]::WriteAllText($tmp, (($extra.Keys | ForEach-Object { "$_ = `"$($extra[$_])`"" }) -join "`n") + "`n", (New-Object Text.UTF8Encoding $false))
