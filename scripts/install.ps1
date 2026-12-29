@@ -285,6 +285,7 @@ try {
         else { Write-Err "$id : $($r -join ' ')" }
     }
     Restore-UsbAppCheck
+    Set-AppsEnglish
     if ($apk.files) {
         # Material Files: "All files access" + notifications (copy progress) granted now, so it
         # opens straight into the files without permission pop-ups.
@@ -584,6 +585,7 @@ try {
     $compiled = if ($compileIds) { Wait-AppCompile $compileIds } else { 0 }
     Write-Ok "$compiled apps compiled ahead of time (faster start)"
 
+    Restore-AppsLanguage
     # Remember what is installed now, for the next update.
     Set-LiteBlueState $retroLook ($coresOk -or ($update -and $state.Cores -eq $CorePack.Date)) ($maliOk -or ($update -and $state.Mali -eq $MaliSX2.Version)) $hotkeys
     Set-LiteBlueBusy $false; $script:Busy = $false
@@ -604,6 +606,7 @@ catch {
 }
 finally {
     try { if ($script:UsbCheckPaused) { Restore-UsbAppCheck } } catch { }
+    try { Restore-AppsLanguage } catch { }
     try { if ($script:Busy) { & $script:Adb shell settings delete global liteblue_busy 2>$null | Out-Null } } catch { }
     # Our own copy of adb (tools\) keeps running in the background and would lock the folder: stop it,
     # so the user can delete the whole patch folder afterwards. A system-wide adb is left alone.

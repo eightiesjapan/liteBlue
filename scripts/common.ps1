@@ -1861,6 +1861,26 @@ function Get-VersionNews([string]$onDevice, $newest) {
     return [pscustomobject]@{ State = 'old'; Text = '' }
 }
 
+# The installer presses buttons in these apps by their English text. On a handheld in another language they are
+# switched to English (Android's language per app) while they are set up, and back to what they were afterwards.
+$EnglishApps = @('com.android.documentsui', $MelonPkg, 'com.armsx2')
+function Set-AppsEnglish {
+    $sys = "$(Get-Prop 'persist.sys.locale')"
+    if (-not $sys) { $sys = "$(Get-Prop 'ro.product.locale')" }
+    if ($sys -like 'en*') { return }
+    $script:AppLocales = @{}
+    foreach ($p in $EnglishApps) {
+        $script:AppLocales[$p] = if ("$(Invoke-Adb shell cmd locale get-app-locales $p --user 0 -AllowFail)" -match ' are \[([A-Za-z0-9,-]+)\]') { $Matches[1] } else { '' }
+        Invoke-Adb shell cmd locale set-app-locales $p --user 0 --locales en-US -AllowFail | Out-Null
+    }
+}
+
+function Restore-AppsLanguage {
+    if (-not $script:AppLocales) { return }
+    foreach ($p in $EnglishApps) { Invoke-Adb shell "cmd locale set-app-locales $p --user 0 --locales '$($script:AppLocales[$p])'" -AllowFail | Out-Null }
+    $script:AppLocales = $null
+}
+
 function Set-HotkeysState([int]$hotkeys) {
     Invoke-Adb shell "settings put global liteblue_hotkeys $hotkeys" -AllowFail | Out-Null
 }
