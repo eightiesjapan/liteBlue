@@ -77,7 +77,7 @@ object RetroSet {
 
     // ---- before a game --------------------------------------------------------------------------------
 
-    private fun wanted(ctx: Context): Map<String, String> = LinkedHashMap<String, String>().apply {
+    private fun wanted(ctx: Context, resume: Boolean): Map<String, String> = LinkedHashMap<String, String>().apply {
         val m = load(ctx)                        // the installer may have changed the file
         if ("hotkeys" in m) LAYOUTS[this@RetroSet.keys].let { l ->
             put("input_enable_hotkey_btn", "106"); put("input_save_state_btn", l.save); put("input_load_state_btn", l.load)
@@ -96,6 +96,8 @@ object RetroSet {
         }
     }
 
+    private val NO_RESUME = setOf("mupen64plus_next_gles3", "mupen64plus_next")
+
     private val LINE = Regex("^\\s*([A-Za-z0-9_.-]+)\\s*=\\s*\"?(.*?)\"?\\s*$")
     private fun part(l: String) = LINE.find(l)?.let { it.groupValues[1] to it.groupValues[2] }
 
@@ -104,7 +106,10 @@ object RetroSet {
         if (!Setup.patched) return
         try {
             val folder = folders(ctx)[core]
-            val want = wanted(ctx)
+            load(ctx)
+            // Mupen64Plus-Next hangs for good when it saves its place while RetroArch's menu is open (the first tap of a double tap opens it).
+            val resume = resume && core !in NO_RESUME
+            val want = wanted(ctx, resume)
             tell(ctx, resume && folder != null)
             if (folder == null) return
             val f = File(base, "config/$folder/$folder.cfg"); val note = File(base, "liteblue/frontblue/$folder.cfg")
@@ -222,7 +227,7 @@ internal fun RetroSetPage(u: Units) {
         RetroSet.Row.Look -> if (p.look) "Old TV lines for consoles, arcade and computers, and the real screen look for handhelds. Shaders you set up yourself are not touched."
             else "A plain, sharp picture. You can still set up your own shaders in RetroArch: Quick Menu > Shaders."
         RetroSet.Row.Speed -> "How fast a game runs while you hold fast-forward."
-        RetroSet.Row.Resume -> if (p.resume) "Double-tap Home to leave: the game carries on right there next time. To start over: Quick Menu > Restart. A few systems can't do this."
+        RetroSet.Row.Resume -> if (p.resume) "Double-tap Home to leave: the game carries on right there next time. To start over: Quick Menu > Restart. Nintendo 64 and a few others can't do this."
             else "Every game starts from the beginning. Your own quick saves stay."
         else -> "Undoes everything you changed here and in Hotkeys."
     } + (if (p.row == RetroSet.Row.Back) "" else " PlayStation 2 and DS games run in their own apps."), Modifier.offset(x = u.dp(64f), y = u.dp(y)).width(u.dp(780f)), style = style(u, 21f, color = C.text2).copy(lineHeight = u.sp(28f)))

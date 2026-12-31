@@ -93,7 +93,7 @@ Everything in detail. Just want to install it? The [quick start](../README.md#qu
 - **RetroArch settings in frontBlue:** change the retro look (on / off), the fast-forward speed, and whether
   games start from the beginning or **where you left off**, right on the handheld. One row puts everything back to how it was
   installed. The choices count for games started from frontBlue. Shaders you set up yourself are not touched. PS2 and DS games run
-  in their own apps, and a few RetroArch systems can't carry on where you left off.
+  in their own apps, and Nintendo 64 and a few other systems can't carry on where you left off.
 
   SELECT stays a normal button in every game (DOS menu, Amiga keyboard, Select in console games).
   A short L3 tap still reaches the game; while L3 is held, the game gets no input. Home keeps
