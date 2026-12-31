@@ -26,7 +26,7 @@
 <td width="50%" valign="top"><img src="docs/img/step2.webp" alt="The ROMs folder at the top of the SD card"><br><b>2. Copy <code>ROMs</code> to your SD card</b><br>The whole folder, exactly as it is, at the top of the card.</td>
 </tr>
 <tr>
-<td valign="top"><img src="docs/img/step3.webp" alt="Inside ROMs: a folder for every system, and BIOS"><br><b>3. Fill it with your games and BIOS files</b><br>Add everything you have now. Empty folders are fine. <a href="#bios-files">Which BIOS files?</a></td>
+<td valign="top"><img src="docs/img/step3.webp" alt="Inside ROMs: a folder for every system, and BIOS"><br><b>3. Fill it with your games and BIOS files</b><br>Add everything you have now. Empty folders are fine. <b>Unzip your DS games.</b> <a href="#bios-files">Which BIOS files?</a></td>
 <td valign="top"><img src="docs/img/step4-usb.webp" alt="USB debugging switched on in Developer options"><br><b>4. Get the handheld ready</b><br>Put the card in, back up your saves, <a href="#get-the-handheld-ready">factory reset and turn on USB debugging</a>.</td>
 </tr>
 <tr>

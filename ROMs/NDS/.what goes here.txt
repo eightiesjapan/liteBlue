@@ -1,3 +1,4 @@
-Nintendo DS games: .nds .zip
+Nintendo DS games: .nds
+Please unzip your games first: melonDS can crash when there are many .zip files in here.
 Emulator: melonDS. No BIOS needed.
 Don't rename this folder: the installer connects melonDS to it.

@@ -249,6 +249,10 @@ ROMs/
 > **For the best experience, use our `ROMs` folder just as it is and don't rename the folders in it.** liteBlue is made for exactly
 > this layout. `ROMs`, `BIOS` and `NDS` in particular must keep their names.
 
+> [!TIP]
+> **Unzip your Nintendo DS games** before you put them in `NDS`, so they end in `.nds`. melonDS can crash when it finds
+> many zipped games, and then the installer can't set it up. Already happened? Unzip them, run `install.bat` again and pick **Repair**.
+
 Empty folders are fine: frontBlue only shows the systems you have games for. Added games for another system later? Put them in its
 folder and the card back in the handheld: the system appears by itself. Take all its games out and it is gone again.
 
