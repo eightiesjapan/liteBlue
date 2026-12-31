@@ -723,10 +723,24 @@ public class KeyService extends AccessibilityService {
         for (AccessibilityWindowInfo w : ws) {
             AccessibilityNodeInfo root = w.getRoot();
             if (root == null || root.getPackageName() == null || !MelonLaunchActivity.MELONDS_PKG.contentEquals(root.getPackageName())) continue;
-            AccessibilityNodeInfo exit = exactText(root, "Exit");
-            if (exit != null && exactText(root, "Save state") != null) return exit;
+            for (String[] t : melonTexts()) {
+                AccessibilityNodeInfo exit = exactText(root, t[0]);
+                if (exit != null && exactText(root, t[1]) != null) return exit;
+            }
         }
         return null;
+    }
+
+    /** "Exit" and "Save state" as melonDS itself writes them in the handheld's language, then in English. */
+    private List<String[]> melonTexts() {
+        List<String[]> l = new java.util.ArrayList<>();
+        try {
+            android.content.res.Resources r = createPackageContext(MelonLaunchActivity.MELONDS_PKG, 0).getResources();
+            int exit = r.getIdentifier("exit", "string", MelonLaunchActivity.MELONDS_PKG), save = r.getIdentifier("save_state", "string", MelonLaunchActivity.MELONDS_PKG);
+            if (exit != 0 && save != 0) l.add(new String[] { r.getString(exit), r.getString(save) });
+        } catch (Exception e) { android.util.Log.w("StockOSLiteBlueHelper", "melonDS texts: " + e.getClass().getSimpleName()); }
+        l.add(new String[] { "Exit", "Save state" });
+        return l;
     }
 
     /**
