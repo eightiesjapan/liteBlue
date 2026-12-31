@@ -85,11 +85,10 @@ final class Lights {
         while (SystemClock.uptimeMillis() < end) {
             read();
             N led = find("Stick LED", ID + "tv_group_title"), page = find("Device", ID + "tv_page_title");
-            if (title("Enable") != null && title("Effect") != null) {
-                N stick = find("Stick", ID + "tv_group_title");           // folded = room for all light rows
-                if (stick != null && title("Sensitivity") != null) { click(stick); continue; }
-                return;
-            }
+            // The group above is folded first: open, it can push the light rows below the screen (RG477V).
+            N stick = find("Stick", ID + "tv_group_title");
+            if (stick != null && title("Sensitivity") != null) { click(stick); continue; }
+            if (title("Enable") != null && title("Effect") != null) return;
             if (led != null) { click(led); continue; }
             if (page != null) { N tab = find("Control", ""); if (tab != null) click(tab); else pause(150); continue; }
             N dev = find("Device", ID + "tab_text");

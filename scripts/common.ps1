@@ -507,8 +507,8 @@ function Disable-UpdateReminder {
     # and takes the next step from there instead of replaying fixed taps.
     Invoke-Adb shell am start -n com.anbernic.control/.ui.controlcenter.ControlCenterActivity -AllowFail | Out-Null
     Wait-Ui 800
-    $result = $false; $expandTries = 0; $misses = 0
-    for ($round = 0; $round -lt 12; $round++) {
+    $result = $false; $expandTries = 0; $misses = 0; $ups = 0
+    for ($round = 0; $round -lt 14; $round++) {
         $nodes = @(Get-UiNodes | Where-Object { $_.Y -gt 0 })
         # The Device page lies on top of the side panel, and the panel's own switches can be at the same height
         # behind it: once the page is there, only look at what comes after its title.
@@ -527,6 +527,10 @@ function Disable-UpdateReminder {
             }
             if (-not $sw.Checked) { $result = $true; break }
             Invoke-Adb shell input tap ([int]$sw.X) ([int]$sw.Y) -AllowFail | Out-Null
+        }
+        elseif ($ups -lt 3 -and ($nodes.Text -contains 'System Info') -and ($expandTries -eq 1 -or $nodes.Text -notcontains 'Updates')) {
+            # The RG477V's page is longer: Updates, or the switch in it, is below the screen.
+            $ups++; Invoke-Adb shell input swipe 300 500 300 200 300 -AllowFail | Out-Null
         }
         elseif (($u = $nodes | Where-Object { $_.Text -eq 'Updates' } | Select-Object -First 1) -and $expandTries -lt 2) {
             $expandTries++; Invoke-Adb shell input tap ([int]$u.X) ([int]$u.Y) -AllowFail | Out-Null
@@ -1897,7 +1901,7 @@ function Set-DolphinLayouts {
     Invoke-Adb shell "rm -rf /data/local/tmp/lb-dolphin; mkdir -p /data/local/tmp/lb-dolphin" -AllowFail | Out-Null
     foreach ($d in 'Profiles', 'GameSettings') { Invoke-Adb push (Join-Path $Root "config/dolphin/$d") /data/local/tmp/lb-dolphin/ -AllowFail | Out-Null }
     $want = @(Get-ChildItem (Join-Path $Root 'config/dolphin/Profiles'), (Join-Path $Root 'config/dolphin/GameSettings') -Recurse -File).Count
-    $n = Invoke-Adb shell "cd /data/local/tmp/lb-dolphin; F=/sdcard/Android/data/$DolphinPkg/files; mkdir -p `$F/Config/Profiles/Wiimote `$F/GameSettings; chmod 777 `$F/Config/Profiles `$F/Config/Profiles/Wiimote 2>/dev/null; for f in Profiles/Wiimote/*.ini GameSettings/*.ini; do case `$f in Profiles*) t=`$F/Config/`$f;; *) t=`$F/`$f;; esac; cp `$f `$t; chmod 666 `$t 2>/dev/null; cmp -s `$f `$t && echo done; done; cd /; rm -rf /data/local/tmp/lb-dolphin" -AllowFail
+    $n = Invoke-Adb shell "cd /data/local/tmp/lb-dolphin; F=/sdcard/Android/data/$DolphinPkg/files; rmdir `$F/GameSettings 2>/dev/null; mkdir -p `$F/Config/Profiles/Wiimote `$F/GameSettings; chmod 777 `$F/Config/Profiles `$F/Config/Profiles/Wiimote `$F/GameSettings 2>/dev/null; for f in Profiles/Wiimote/*.ini GameSettings/*.ini; do case `$f in Profiles*) t=`$F/Config/`$f;; *) t=`$F/`$f;; esac; cp `$f `$t; chmod 666 `$t 2>/dev/null; cmp -s `$f `$t && echo done; done; cd /; rm -rf /data/local/tmp/lb-dolphin" -AllowFail
     return (@($n | Where-Object { $_ -match 'done' }).Count -eq $want)
 }
 
@@ -1916,7 +1920,7 @@ function Set-Dolphin($maliZip) {
     Invoke-Adb shell am force-stop $DolphinPkg -AllowFail | Out-Null
     $files = @(Get-ChildItem (Join-Path $Root 'config/dolphin') -Filter *.ini)
     foreach ($f in $files) { Invoke-Adb push $f.FullName "/data/local/tmp/lb-$($f.Name)" -AllowFail | Out-Null }
-    $n = Invoke-Adb shell "mkdir -p $DolphinCfg; for f in /data/local/tmp/lb-*.ini; do n=`$(basename `$f); t=$DolphinCfg/`${n#lb-}; cp `$f `$t; chmod 666 `$t 2>/dev/null; cmp -s `$f `$t && echo done; rm -f `$f; done" -AllowFail
+    $n = Invoke-Adb shell "mkdir -p $DolphinCfg; for f in /data/local/tmp/lb-*.ini; do n=`$(basename `$f); t=$DolphinCfg/`${n#lb-}; rm -f `$t; cp `$f `$t; chmod 666 `$t 2>/dev/null; cmp -s `$f `$t && echo done; rm -f `$f; done" -AllowFail
     if (@($n | Where-Object { $_ -match 'done' }).Count -ne $files.Count) { return @('settings') }
     $bad = @()
     if (-not (Set-DolphinLayouts)) { $bad += 'Wii button layouts' }
@@ -1934,7 +1938,7 @@ function Install-DolphinDriver($zip) {
         for ($try = 1; $try -le 2; $try++) {
             $at = Invoke-DolphinDriverSteps $name
             Start-Sleep -Milliseconds 500
-            if (-not $at -and (Invoke-Adb shell "grep DriverLibName $DolphinCfg/GFX.ini" -AllowFail) -match 'malisx2') { return $true }
+            if (-not $at) { return $true }      # '' = seen in Dolphin's settings, or said by Dolphin
             Write-Host "      (Dolphin driver, try $try stopped at: $at; screen: $((@(Get-UiNodes | Where-Object { $_.Text } | Select-Object -First 14 -ExpandProperty Text)) -join ' | '))"
         }
         return $false
@@ -1972,6 +1976,12 @@ function Invoke-DolphinDriverSteps([string]$name) {
     # A message, or the list again with the driver in it: Dolphin writes the choice into its settings when they are left.
     for ($i = 0; $i -lt 20; $i++) {
         if ((Invoke-Adb shell "grep DriverLibName $DolphinCfg/GFX.ini" -AllowFail) -match 'malisx2') { return '' }
+        # RG477V: only Dolphin itself can read its settings there. Its own message counts then.
+        if ($i -lt 6 -and (Get-UiNode (Get-UiNodes) 'GPU driver installed successfully')) {
+            foreach ($k in 1..2) { Invoke-Adb shell input keyevent KEYCODE_BACK -AllowFail | Out-Null; Start-Sleep -Milliseconds 700 }
+            if ((Invoke-Adb shell "[ -r $DolphinCfg/GFX.ini ] || echo closed" -AllowFail) -match 'closed') { return '' }
+            $i = 10; continue
+        }
         if ($i -eq 6 -or $i -eq 10) { Invoke-Adb shell input keyevent KEYCODE_BACK -AllowFail | Out-Null }
         Start-Sleep -Milliseconds 400
     }
