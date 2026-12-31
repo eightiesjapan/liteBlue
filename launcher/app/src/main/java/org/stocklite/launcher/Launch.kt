@@ -68,6 +68,35 @@ object Launch {
             .putExtra("IME", android.provider.Settings.Secure.getString(ctx.contentResolver, android.provider.Settings.Secure.DEFAULT_INPUT_METHOD))
     }
 
+    /**
+     * Screens faster than 60 Hz show a game that draws 60 pictures a second a little unevenly. The helper turns them down to 60 Hz while such
+     * a game is in front. Computers, arcade games and European console games draw 50 to 70 pictures a second: they stay at the top rate.
+     */
+    private val SIXTY = setOf("nes", "snes", "n64", "gc", "md", "sms", "mcd", "32x", "sat", "dc", "ps1", "ps2", "3do", "2600", "atari800")
+    private val ALWAYS_SIXTY = setOf("gb", "gbc", "gba", "ds", "psp", "gg", "ngpc", "pce", "pccd", "wii")
+    private val TAG = Regex("[(\\[]([^)\\]]*)[)\\]]")
+    private val FIFTY = Regex("\\b(Europe|PAL|E|Germany|France|Spain|Italy|UK|Australia|Sweden|Netherlands|G[A-Z0-9]{2}P[0-9A-Z]{2})\\b")
+    private val NOT_FIFTY = Regex("\\b(USA|Japan|World|NTSC|U|J|W|JU|UE|60 ?Hz)\\b")
+    internal fun sixty(id: String, path: String): Boolean {
+        if (id in ALWAYS_SIXTY) return true
+        if (id !in SIXTY) return false
+        val tags = TAG.findAll(path.substringAfterLast("/ROMs/")).map { it.groupValues[1] }.toList()
+        return tags.none { FIFTY.containsMatchIn(it) } || tags.any { NOT_FIFTY.containsMatchIn(it) }
+    }
+    private fun steady(ctx: Context, pkg: String?, sys: SystemDef, game: Game) {
+        if ((ctx.display?.supportedModes?.maxOf { it.refreshRate } ?: 60f) < 61f) return
+        val app = ctx.applicationContext
+        Thread { runCatching {
+            val to = pkg?.takeIf { sixty(sys.id, game.path) && !(sys.id == "gc" && palDisc(game.path)) }
+            app.contentResolver.call(android.net.Uri.parse("content://org.stocklite.helper.lights"), "hz", to, null)
+        } }.start()
+    }
+    /** GameCube discs carry their region in the fourth letter of their number (GM4P01), whatever the file is called. Places: iso, rvz / wia, wbfs, ciso. */
+    private fun palDisc(path: String) = runCatching { java.io.RandomAccessFile(path, "r").use { f ->
+        val b = ByteArray(6)
+        listOf(0L, 0x58L, 0x200L, 0x8000L).any { at -> f.seek(at); f.read(b) == 6 && String(b, Charsets.ISO_8859_1).matches(Regex("G[A-Z0-9]{2}[PDFSIXYU][A-Z0-9]{2}")) }
+    } }.getOrDefault(false)
+
     fun play(ctx: Context, sys: SystemDef, game: Game): String? {
         val pm = ctx.packageManager
         fun has(p: String) = runCatching { pm.getPackageInfo(p, 0); true }.getOrDefault(false)
@@ -94,6 +123,7 @@ object Launch {
             else -> return "No emulator for ${sys.name}"
         }
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        steady(ctx, if (with == Cores.MELON) "me.magnum.melonds" else i.component?.packageName ?: i.`package`, sys, game)
         return try { ctx.startActivity(i); Library.played(game.path); null } catch (e: Exception) {
             Log.w("LiteBlue", "launch failed", e); e.message ?: "Could not start"
         }

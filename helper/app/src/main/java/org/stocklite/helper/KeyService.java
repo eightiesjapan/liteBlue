@@ -129,6 +129,7 @@ public class KeyService extends AccessibilityService {
     public void onDestroy() {
         instance = null;
         if (osd != null) osd.close();
+        if (steadyView != null) try { getSystemService(android.view.WindowManager.class).removeView(steadyView); } catch (RuntimeException e) { }
         if (rotationObserver != null) getContentResolver().unregisterContentObserver(rotationObserver);
         if (workerThread != null) workerThread.quitSafely();
         super.onDestroy();
@@ -495,6 +496,8 @@ public class KeyService extends AccessibilityService {
         if (pkg.equals("com.android.systemui") || pkg.equals(CONTROL_PKG) || pkg.equals(getPackageName())
                 || pkg.startsWith("com.google.android.inputmethod")) return;
         frontApp = pkg;
+        ui.removeCallbacks(steady);
+        ui.postDelayed(steady, HOME_SCREENS.contains(pkg) ? 600 : 0);     // a Home app's event may be a false one (see below)
         if (ARMSX2_PKG.equals(pkg) && worker != null && !uiMode) worker.post(this::uiModeOn);
         // liteBlue keeps sending window events while a game it started runs in RetroArch (it watches the
         // game session), so an event from the Home app does not mean it is in front. Check the real
@@ -507,6 +510,37 @@ public class KeyService extends AccessibilityService {
 
     // liteBlue keeps sending window events while another app (RetroArch, ARMSX2...) is in front:
     // 250 ms after one, ask which app really owns the active window.
+    // ---- Even pictures on 120 Hz screens ---------------------------------------------------------------
+    // Most games draw 60 pictures a second. On a 120 Hz screen about one in five of them is shown a moment too early or
+    // too late; at 60 Hz every one gets the same time. frontBlue says which app is about to run such a game (LightsProvider
+    // "hz"). While that app is in front, an invisible window of one pixel asks Android for the 60 Hz mode.
+    private static volatile String steadyPkg;
+    private android.view.View steadyView;
+    private final Handler ui = new Handler(android.os.Looper.getMainLooper());
+    static void setSteady(String pkg) { steadyPkg = pkg; KeyService s = instance; if (s != null) s.ui.post(s.steady); }
+    private final Runnable steady = () -> {
+        boolean want = steadyPkg != null && steadyPkg.equals(frontApp);
+        if (want == (steadyView != null)) return;
+        android.view.WindowManager wm = getSystemService(android.view.WindowManager.class);
+        try {
+            if (!want) { wm.removeView(steadyView); steadyView = null; return; }
+            android.view.Display d = getSystemService(android.hardware.display.DisplayManager.class).getDisplay(android.view.Display.DEFAULT_DISPLAY);
+            android.view.Display.Mode now = d.getMode(), slow = null;
+            for (android.view.Display.Mode m : d.getSupportedModes())
+                if (m.getPhysicalWidth() == now.getPhysicalWidth() && m.getPhysicalHeight() == now.getPhysicalHeight()
+                        && m.getRefreshRate() > 59 && m.getRefreshRate() < 61) slow = m;
+            if (slow == null || d.getSupportedModes().length < 2) return;
+            android.view.WindowManager.LayoutParams lp = new android.view.WindowManager.LayoutParams(1, 1,
+                    android.view.WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                    android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
+                    android.graphics.PixelFormat.TRANSLUCENT);
+            lp.gravity = android.view.Gravity.TOP | android.view.Gravity.START;
+            lp.preferredDisplayModeId = slow.getModeId();
+            android.view.View v = new android.view.View(this);
+            wm.addView(v, lp); steadyView = v;
+        } catch (RuntimeException e) { android.util.Log.w("StockOSLiteBlueHelper", "60 Hz for games: " + e); }
+    };
+
     private final Runnable frontRecheck = () -> {
         if (!HOME_SCREENS.contains(frontApp)) return;
         String real = activeAppPackage();

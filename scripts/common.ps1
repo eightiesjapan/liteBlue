@@ -1167,6 +1167,20 @@ function Install-RetroLook($platforms) {
 # core overrides .cfg): only our keys are replaced or added. RetroArch reads these at every start.
 $RaCoreCfgDir = Join-Path $Root 'config/retroarch-config'
 
+# config/devices/<handheld>/... = the same files again, only with what is different on that handheld (a stronger
+# chip draws 3D games sharper). They lie on top of the common ones.
+function Get-DeviceFile([string]$rel) {
+    # The handheld's own version of a config file or folder, or '' when it has none.
+    $d = Get-ConnectedDevice
+    if (-not $d) { return '' }
+    $f = Join-Path $Root "config/devices/$($d.Name)/$rel"
+    if (Test-Path -LiteralPath $f) { return $f }
+    return ''
+}
+function Read-CoreFile([string]$path, $want) {
+    foreach ($l in Get-Content -LiteralPath $path) { if ($l -match '^\s*([A-Za-z0-9_.-]+)\s*=\s*"(.*)"\s*$') { $want[$matches[1]] = $matches[2] } }
+}
+
 function Set-RetroArchCoreDefaults([switch]$Update) {
     # -Update: settings the user changed since liteBlue set them are kept (see Select-UserChanged).
     $cfgDir = (Invoke-Adb shell "grep '^rgui_config_directory = ' $RaCfg" -AllowFail | Select-Object -First 1) -replace '^rgui_config_directory = "(.*)"$', '$1'
@@ -1175,12 +1189,19 @@ function Set-RetroArchCoreDefaults([switch]$Update) {
     if (-not $remapDir -or $remapDir -notmatch '^/' ) { $remapDir = "$cfgDir/remaps" }
     # All files are read in one adb call, written in one, and checked in one (one call per file was slow).
     $items = @()
-    foreach ($f in Get-ChildItem $RaCoreCfgDir -Recurse -File -Include *.opt, *.cfg, *.rmp) {
-        $rel  = $f.FullName.Substring($RaCoreCfgDir.Length + 1) -replace '\\', '/'
+    $own = Get-DeviceFile 'retroarch-config'
+    $rels = @(foreach ($dir in @($RaCoreCfgDir, $own) | Where-Object { $_ }) {
+        $base = (Get-Item -LiteralPath $dir).FullName
+        Get-ChildItem $base -Recurse -File -Include *.opt, *.cfg, *.rmp | ForEach-Object { $_.FullName.Substring($base.Length + 1) -replace '\\', '/' }
+    }) | Select-Object -Unique
+    foreach ($rel in $rels) {
         # remaps/<Core>/<Core>.rmp goes to RetroArch's remap folder, everything else to the config folder.
         $dest = if ($rel -like 'remaps/*') { "$remapDir/$($rel.Substring(7))" } else { "$cfgDir/$rel" }
         $want = [ordered]@{}
-        foreach ($l in Get-Content $f.FullName) { if ($l -match '^\s*([A-Za-z0-9_.-]+)\s*=\s*"(.*)"\s*$') { $want[$matches[1]] = $matches[2] } }
+        foreach ($dir in @($RaCoreCfgDir, $own) | Where-Object { $_ }) {
+            $f = Join-Path $dir $rel
+            if (Test-Path -LiteralPath $f) { Read-CoreFile $f $want }
+        }
         $items += [pscustomobject]@{ Dest = $dest; Record = "$RecordDir/$rel"; Want = $want }
     }
     $paths = @($items | ForEach-Object { $_.Dest })
@@ -1345,12 +1366,14 @@ function Set-Armsx2Settings([bool]$maliDefault = $false) {
     # changes (bigger on-screen messages: osdScale 130 instead of 65; renderer Vulkan; the GPU driver): ARMSX2 reads
     # every missing setting as its own default (Settings.fromJson, optX), so a newer ARMSX2 keeps its new defaults. Placed only when ARMSX2
     # has no such file yet, so nobody's own settings are replaced. Returns $true when our file is in place.
-    if (-not (Test-Path $Armsx2Settings)) { return $false }
+    $ours = Get-DeviceFile 'armsx2-settings.json'
+    if (-not $ours) { $ours = $Armsx2Settings }
+    if (-not (Test-Path $ours)) { return $false }
     Invoke-Adb shell "[ -d $Armsx2Files ] || { monkey -p com.armsx2 -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; i=0; while [ `$i -lt 30 ] && [ ! -d $Armsx2Files ]; do sleep 1; i=`$((i+1)); done; sleep 2; am force-stop com.armsx2; }" -AllowFail | Out-Null
     $has = Invoke-Adb shell "[ -s $Armsx2Files/armsx2-settings.json ] && echo yes || echo no" -AllowFail | Select-Object -First 1
     if ("$has".Trim() -ne 'no') { return $false }
     # MaliSX2 as the default GPU driver, when Install-Armsx2Driver will install it at ARMSX2's first start.
-    $json = [IO.File]::ReadAllText($Armsx2Settings)
+    $json = [IO.File]::ReadAllText($ours)
     if ($maliDefault) { $json = $json.Replace('"customDriverId":""', ('"customDriverId":"' + (Get-MaliSX2Id) + '"')) }
     $tmp = Join-Path $env:TEMP 'liteblue-armsx2.json'
     [IO.File]::WriteAllText($tmp, $json, (New-Object Text.UTF8Encoding($false)))
@@ -1901,6 +1924,8 @@ function Set-DolphinLayouts {
     Invoke-Adb shell "rm -rf /data/local/tmp/lb-dolphin; mkdir -p /data/local/tmp/lb-dolphin" -AllowFail | Out-Null
     foreach ($d in 'Profiles', 'GameSettings') { Invoke-Adb push (Join-Path $Root "config/dolphin/$d") /data/local/tmp/lb-dolphin/ -AllowFail | Out-Null }
     $want = @(Get-ChildItem (Join-Path $Root 'config/dolphin/Profiles'), (Join-Path $Root 'config/dolphin/GameSettings') -Recurse -File).Count
+    $own = Get-DeviceFile 'dolphin/GameSettings'      # on top, for games that are in the common folder too
+    if ($own) { Invoke-Adb push $own /data/local/tmp/lb-dolphin/ -AllowFail | Out-Null }
     $n = Invoke-Adb shell "cd /data/local/tmp/lb-dolphin; F=/sdcard/Android/data/$DolphinPkg/files; rmdir `$F/GameSettings 2>/dev/null; mkdir -p `$F/Config/Profiles/Wiimote `$F/GameSettings; chmod 777 `$F/Config/Profiles `$F/Config/Profiles/Wiimote `$F/GameSettings 2>/dev/null; for f in Profiles/Wiimote/*.ini GameSettings/*.ini; do case `$f in Profiles*) t=`$F/Config/`$f;; *) t=`$F/`$f;; esac; cp `$f `$t; chmod 666 `$t 2>/dev/null; cmp -s `$f `$t && echo done; done; cd /; rm -rf /data/local/tmp/lb-dolphin" -AllowFail
     return (@($n | Where-Object { $_ -match 'done' }).Count -eq $want)
 }
@@ -1919,7 +1944,10 @@ function Set-Dolphin($maliZip) {
     Start-Sleep -Milliseconds 1500
     Invoke-Adb shell am force-stop $DolphinPkg -AllowFail | Out-Null
     $files = @(Get-ChildItem (Join-Path $Root 'config/dolphin') -Filter *.ini)
-    foreach ($f in $files) { Invoke-Adb push $f.FullName "/data/local/tmp/lb-$($f.Name)" -AllowFail | Out-Null }
+    foreach ($f in $files) {
+        $own = Get-DeviceFile "dolphin/$($f.Name)"
+        Invoke-Adb push $(if ($own) { $own } else { $f.FullName }) "/data/local/tmp/lb-$($f.Name)" -AllowFail | Out-Null
+    }
     $n = Invoke-Adb shell "mkdir -p $DolphinCfg; for f in /data/local/tmp/lb-*.ini; do n=`$(basename `$f); t=$DolphinCfg/`${n#lb-}; rm -f `$t; cp `$f `$t; chmod 666 `$t 2>/dev/null; cmp -s `$f `$t && echo done; rm -f `$f; done" -AllowFail
     if (@($n | Where-Object { $_ -match 'done' }).Count -ne $files.Count) { return @('settings') }
     $bad = @()

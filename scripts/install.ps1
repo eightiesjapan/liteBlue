@@ -424,6 +424,13 @@ try {
     # helper's rotation guard keeps the lock above in place.
     Invoke-Adb shell wm fixed-to-user-rotation default -AllowFail | Out-Null
     Write-Ok 'Screen locked to landscape (no auto-rotate)'
+    # 120 Hz screens: 60 Hz while a console game runs (every picture is shown for the same time, and the battery lasts
+    # longer), 120 Hz in frontBlue. frontBlue and the helper ask for it; Android only listens when its own frame-rate
+    # guessing is off.
+    if ((Invoke-Adb shell "dumpsys display | grep -c 'fps=1[0-9][0-9]'" -AllowFail | Select-Object -First 1) -match '^[1-9]') {
+        Invoke-Adb shell settings put secure match_content_frame_rate 0 -AllowFail | Out-Null
+        Write-Ok '120 Hz in frontBlue, an even 60 Hz in console games'
+    }
 
     # From here on the installer taps through other apps' screens: the same layout on every handheld meanwhile.
     Set-TapScreen

@@ -22,6 +22,7 @@ public class LightsProvider extends ContentProvider {
         }
         if ("state".equals(method)) { Bundle b = new Bundle(Lights.state); b.putBoolean("ready", KeyService.running()); return b; }
         if ("resume".equals(method)) { KeyService.setResume(getContext(), extras != null && extras.getBoolean("on")); return new Bundle(); }
+        if ("hz".equals(method)) { KeyService.setSteady(arg); return new Bundle(); }
         return null;
     }
     @Override public boolean onCreate() { return true; }

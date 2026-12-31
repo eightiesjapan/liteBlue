@@ -481,7 +481,7 @@ GameCube and Wii games run in the official [Dolphin](https://dolphin-emu.org/) (
 **What the setup does:**
 
 - The [MaliSX2](https://github.com/bmdhacks/malisx2) graphics driver, the original resolution, no on-screen buttons.
-- **Hotkeys:** L3 + R1 = save, L3 + L1 = load, hold L3 + R2 = go fast. Home: tap = Dolphin's menu, double tap = back to frontBlue.
+- **Hotkeys:** L3 + R1 = save, L3 + L1 = load. There is no fast-forward button: GameCube and Wii games need the whole chip, and Dolphin takes long to get back to normal speed. Home: tap = Dolphin's menu, double tap = back to frontBlue.
 - **Wii games get their buttons by themselves**, from the game's own disc number (the file name doesn't matter):
 
   | Layout | Games |
