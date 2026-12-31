@@ -7,7 +7,7 @@ Everything in detail. Just want to install it? The [quick start](../README.md#qu
 > **Unofficial community project.** Not affiliated with, endorsed by, or supported by Anbernic.
 > Provided as-is, with **no warranty**. You use it at your own risk.
 >
-> Tested on our own RG406V, but every handheld is different. Something not right?
+> Tested on our own RG406V and RG477V, but every handheld is different. Something not right?
 > Run `report.bat` and open an issue with the file it makes.
 
 ## Contents
@@ -50,7 +50,8 @@ Everything in detail. Just want to install it? The [quick start](../README.md#qu
   auto-rotate back on, the helper app (see below) puts the landscape lock straight back.
 - **Hides the navigation bar**, so nothing covers your games (not even the thin white line of
   gesture navigation). Swipe up from the bottom edge of the screen and Back / Home / Recents appear
-  for a few seconds. This uses the firmware's own hideable navigation bar.
+  for a few seconds. This uses the firmware's own hideable navigation bar. (The RG477V's firmware doesn't have it:
+  there the bar stays, but you only see it in apps that aren't full screen, never in frontBlue or in games.)
 - **Skips the lock screen**, so the handheld boots and wakes straight into frontBlue
   (only if you haven't set a PIN or pattern).
 - **Switches off Anbernic's "App updates available" reminder** pop-up.
@@ -75,7 +76,7 @@ Everything in detail. Just want to install it? The [quick start](../README.md#qu
 - **Home button in other apps** (Chrome, Settings…): a tap works as usual (Back / the app's
   menu), and a **quick double tap** takes you straight back to frontBlue. Those apps go to the
   background rather than closing, just like pressing Home on a phone.
-- **RetroArch set up for the RG406V:** no on-screen touch controls, left stick also works as the
+- **RetroArch set up for your handheld:** no on-screen touch controls, left stick also works as the
   D-pad, fewer pop-up messages over games. The exact settings are in
   [`config/retroarch-defaults.cfg`](../config/retroarch-defaults.cfg); only those are changed.
 - **Hotkeys: hold L3 (press the left stick in) and press a second button.** You start with the
@@ -104,7 +105,7 @@ Everything in detail. Just want to install it? The [quick start](../README.md#qu
   (a message shows "State slot: 1"), so you can keep several saves of one game; L3 + D-pad left goes
   back. Quick Menu > Save State / Load State shows each slot with a small screenshot, and
   *Undo Load State* there takes you back if you loaded the wrong one.
-- **The right screen shape for each system:** the RG406V screen is 4:3, so TV and computer systems
+- **The right screen shape for each system:** the screen is 4:3, so TV and computer systems
   fill it: Amiga and C64 (crop the empty border, then 4:3), Atari ST (Mega STE with 4 MB, no border or status bar, 4:3), DOS (4:3 picture), PlayStation (4:3, black bars above and below removed), Saturn, SNES, NES,
   PC Engine, PC Engine CD, Master System and 32X are set to 4:3. Everything else keeps the shape its core gives: Game Boy / Color / Advance, Game Gear,
   Neo Geo Pocket, WonderSwan, Lynx, PSP (exactly 2 x 2 screen pixels for each PSP pixel) and DS keep their own shape, and arcade games keep theirs
@@ -125,7 +126,7 @@ Everything in detail. Just want to install it? The [quick start](../README.md#qu
   core (in `RetroArch/saves`) are not moved over: copy them next to the game if you need them.
   Without an `NDS` folder (or if the setup fails), DS games run in RetroArch's melonDS DS core as before.
   Added an `NDS` folder later? Run `install.bat` again and pick **Repair**: it sets melonDS up then.
-- **Buttons like on the original consoles:** each system's buttons are where they were on its own pad, as closely as the RG406V allows.
+- **Buttons like on the original consoles:** each system's buttons are where they were on its own pad, as closely as the handheld allows.
   NES, SNES, Game Boy, GBA and DS: every button is what is printed on it.
   PlayStation, PS2 and PSP: X (top) = Triangle, A (right) = Circle, B (bottom) = Cross, Y (left) = Square.
   Genesis, Sega CD, 32X and Saturn: Y, B, A = A, B, C (the bottom row, left to right) and L1, X, R1 = X, Y, Z (the top row). Saturn's L / R are L2 / R2.
@@ -151,7 +152,7 @@ Everything in detail. Just want to install it? The [quick start](../README.md#qu
   it goes: **Main screen** (a tile of its own, placed by its year) or **Android Games** (one system for all of them, always the first).
   **A** starts it. To change or remove it: **X** on its tile, or **Start** in the Android Games list.
 - **RetroArch cores ready to play:** 32 cores from a **tested core pack**: builds from the official
-  libretro buildbot (the same source as RetroArch's own Core Downloader), unmodified, tested together on the RG406V
+  libretro buildbot (the same source as RetroArch's own Core Downloader), unmodified, tested together on our own handhelds
   and frozen, so every new install gets the same ones (`CORES.txt` in the pack lists each core's licence and source code).
   If the pack can't be downloaded, the installer takes libretro's latest builds instead. Cores for NES, SNES, Game Boy (SameBoy), Game Boy Color, Game Boy Advance, N64, DS,
   Mega Drive / Master System / Game Gear / Sega CD, 32X, Saturn (Beetle Saturn), PlayStation, PSP,
@@ -196,14 +197,24 @@ app from its official source when you run it. The white system logos in
 | Handheld | Tested firmware |
 |---|---|
 | Anbernic RG406V | **V1.30** (Android 13) |
-| Anbernic RG476H, RG477V | planned. The installer already recognises them, but stops without changing anything |
+| Anbernic RG477V | **V1.39** (Android 14) |
+| Anbernic RG476H | planned. The installer already recognises it, but stops without changing anything |
 
-Older firmware (V1.29 and below): the installer stops and asks you to update to V1.30 first.
+Older firmware: the installer stops and asks you to update first.
 Newer firmware: the installer warns you and asks before continuing.
+
+### What is different on the RG477V
+
+- **Sharper 3D games:** PSP and PlayStation 2 in 2x, Dreamcast in 1280x960, GameCube and Wii in 2x (the two Super Mario Galaxy
+  games stay in the original resolution, so they keep full speed). Everything was tested at normal speed with some reserve left.
+- **120 Hz in frontBlue, 60 Hz in console games:** those games make 60 pictures a second, and on a 120 Hz screen some of them
+  come a little early or late. With 60 Hz they all come evenly. Arcade, computer and European (50 Hz) games stay at 120 Hz.
+- **Anbernic's own emulators are part of the firmware there,** so they are hidden instead of deleted. A factory reset brings them back.
+- **RetroArch** is the other official version (`com.retroarch`), because Anbernic's own copy can't be replaced.
 
 ## Before you start
 
-1. **Update the handheld** (the RG406V to V1.30) with the built-in system updater.
+1. **Update the handheld** (RG406V: V1.30, RG477V: V1.39) with the built-in system updater.
 2. **Back up** anything you care about on the internal storage (saves, BIOS files, configs).
 3. **Factory reset (strongly recommended):** Settings → System → Reset options → Erase all data.
    The installer works without a reset, but a clean device gives the cleanest result.
@@ -480,7 +491,7 @@ GameCube and Wii games run in the official [Dolphin](https://dolphin-emu.org/) (
 
 **What the setup does:**
 
-- The [MaliSX2](https://github.com/bmdhacks/malisx2) graphics driver, the original resolution, no on-screen buttons.
+- The [MaliSX2](https://github.com/bmdhacks/malisx2) graphics driver, the original resolution (RG477V: 2x), no on-screen buttons.
 - **Hotkeys:** L3 + R1 = save, L3 + L1 = load. There is no fast-forward button: GameCube and Wii games need the whole chip, and Dolphin takes long to get back to normal speed. Home: tap = Dolphin's menu, double tap = back to frontBlue.
 - **Wii games get their buttons by themselves**, from the game's own disc number (the file name doesn't matter):
 
