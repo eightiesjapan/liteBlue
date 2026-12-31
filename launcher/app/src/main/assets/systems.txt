@@ -27,7 +27,7 @@ DOS|dos|DOS|DOS|dosbox_pure|135|1981|DOS,msdos,MS-DOS,MS DOS,pc,DOSBox,PC DOS,IB
 C64|c64|Commodore 64|C64|vice_x64|66|1982|C64,Commodore 64,commodore64,CBM 64,Commodore C64,Commodore,CBM|bin,crt,d64,d6z,d71,d7z,d80,d81,d82,d8z,g41,g4z,g64,g6z,gz,lnx,p00,prg,t64,tap,x64,x6z,zip,7z,m3u
 AtariST|ast|Atari ST|AST|hatarib|42|1985|AtariST,ast,Atari ST,atari-st,Atari STE,Atari ST STE|dim,ipf,m3u,msa,st,stx,zip,7z,ctr,m3u8,zst,gz,acsi,ahd,vhd,scsi,shd,ide,gem
 Atari2600|2600|Atari 2600|A2600|stella|26|1977|Atari2600,2600,a2600,Atari 2600,ATARI,vcs,Atari 2600 VCS,Atari VCS,TWENTYSIXHUNDRED|a26,bin,zip,7z
-Atari800|atari800|Atari 800|A800|atari800|43|1979|Atari800,a800,atari8bit,atarixl,Atari 800,Atari 8-bit,Atari 5200,A5200,5200,Atari 800 XL,Atari XE,Atari XL XE,Atari 65XE,Atari 130XE,FIFTYTWOHUNDRED|atr,atx,bin,car,cas,cdm,com,rom,xex,xfd,zip,7z
+Atari800|atari800|Atari 800|A800|atari800|43|1979|Atari800,a800,atari8bit,atarixl,Atari 800,Atari 8-bit,Atari 5200,A5200,5200,Atari 800 XL,Atari XE,Atari XL XE,Atari 65XE,Atari 130XE,FIFTYTWOHUNDRED|a52,atr,atx,bin,car,cas,cdm,com,rom,xex,xfd,zip,7z
 PSP|psp|PlayStation Portable|PSP|ppsspp|61|2004|PSP,pspminis,PlayStation Portable,Sony PlayStation Portable,Sony PSP|cso,chd,elf,iso,pbp,prx
 GameGear|gg|Game Gear|GG|genesis_plus_gx|21|1990|GameGear,gg,Sega Game Gear|68k,bin,bms,chd,col,cue,gen,gg,iso,m3u,md,mdx,pco,rom,sg,sgd,smd,sms,zip,7z
 3DO|3do|3DO|3DO|opera|29|1993|3DO,3DO Interactive Multiplayer,Panasonic 3DO,3DO Interactive|bin,chd,cue,iso,zip,m3u
