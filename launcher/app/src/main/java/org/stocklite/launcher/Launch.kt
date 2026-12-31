@@ -32,6 +32,7 @@ object Launch {
     /** A on a game: looks for the BIOS it needs, then starts it. Without it a window says which file is missing ([BiosAsk]). */
     fun start(ctx: Context, sys: SystemDef, game: Game) {
         if (looking) return
+        game.app?.let { Own.start(ctx, it); return }
         val core = Cores.forLaunch(sys, game)
         // Without the liteBlue patch nobody knows which cores are there: RetroArch hangs when it is told to use one it doesn't have.
         if (!Setup.patched && core.isNotEmpty() && !core.startsWith("app:") && Cores.retroArch) {
@@ -78,6 +79,7 @@ object Launch {
             }
             with == Cores.MELON ->
                 Intent().setClassName("org.stocklite.helper", "org.stocklite.helper.MelonLaunchActivity").putExtra("path", game.path)
+            with.startsWith("app:") && !Cores.isThere(with) -> return "${Cores.name(with)} is not installed"
             with.startsWith("app:") -> Cores.appOf(sys, with)?.let { Cores.intent(it, game) } ?: return "No emulator for ${sys.name}"
             with.isNotEmpty() -> {
                 if (!has(RA)) return "RetroArch is not installed"

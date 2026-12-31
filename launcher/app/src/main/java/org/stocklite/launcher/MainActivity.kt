@@ -22,6 +22,7 @@ class MainActivity : ComponentActivity() {
         "lights" -> if (Setup.patched) lifecycleScope.launch { ScreenLights.liteBlue(this@MainActivity) }
     } }
 
+    private companion object { var only: java.lang.ref.WeakReference<MainActivity>? = null }
     private var askedForFiles = 0L
     private val files = androidx.compose.runtime.mutableStateOf(Environment.isExternalStorageManager())      // may frontBlue read the games?
     fun askForFiles() {
@@ -37,6 +38,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Android keeps a second frontBlue when an app opens it that way beside the one it runs as Home. Both would draw and answer: the newest one stays.
+        only?.get()?.takeIf { it !== this && !it.isFinishing }?.finishAndRemoveTask()
+        only = java.lang.ref.WeakReference(this)
         useTopRefreshRate()
         window.decorView.isSoundEffectsEnabled = false   // silent: no UI sounds anywhere
         window.insetsController?.let {
@@ -45,7 +49,7 @@ class MainActivity : ComponentActivity() {
         }
         // Everything the screens read is created here, before the first one is drawn. Created by a background thread at that very
         // moment it crashed the start now and then ("Reading a state that was created after the snapshot was taken").
-        early = arrayOf(Rest, Nav, Setup, Updates, Scan, First, Bios, BiosAsk, Cores, CorePick, Library, Apps, Themes, Pics, Scraper, Gallery, SysGallery, Edit, Picker, Crop)
+        early = arrayOf(Rest, Nav, Setup, Updates, Scan, First, Bios, BiosAsk, Cores, CorePick, Library, Apps, Themes, Pics, Scraper, Gallery, SysGallery, Edit, Picker, Crop, Emotion, LightAsk, AppFly, LightAhead, Own)
         val ui = androidx.compose.ui.platform.ComposeView(this)
         ui.setContent {
             val d = LocalDensity.current
@@ -72,7 +76,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        Rest.setFront(true)
+        touched(); Rest.setFront(true)
         Setup.look()
         Library.showPlayed()
         val had = files.value
@@ -114,20 +118,28 @@ class MainActivity : ComponentActivity() {
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {}
 
-    /** 120 Hz on panels that have it (RG476H / RG477V), 60 Hz on the RG406V. */
+    /**
+     * 120 Hz on panels that have it (RG476H / RG477V), 60 Hz on the RG406V. Nothing pressed for a while: the faster panels go down to 60 Hz as
+     * well (nothing at rest moves faster than that), and back up with the first press.
+     */
+    private var fast = 0; private var slow = 0; private var rate = 0
     private fun useTopRefreshRate() {
         val disp = display ?: return
         val now = disp.mode
-        val best = disp.supportedModes
-            .filter { it.physicalWidth == now.physicalWidth && it.physicalHeight == now.physicalHeight }
-            .maxByOrNull { it.refreshRate } ?: return
-        window.attributes = window.attributes.apply { preferredDisplayModeId = best.modeId }
+        val same = disp.supportedModes.filter { it.physicalWidth == now.physicalWidth && it.physicalHeight == now.physicalHeight }
+        fast = (same.maxByOrNull { it.refreshRate } ?: return).modeId
+        slow = same.filter { it.refreshRate > 59f }.minByOrNull { it.refreshRate }?.modeId ?: fast
+        setRate(fast)
+        if (slow != fast) window.decorView.post(calmDown)
     }
+    private fun setRate(m: Int) { if (m != rate) { rate = m; window.attributes = window.attributes.apply { preferredDisplayModeId = m } } }
+    private val calmDown = object : Runnable { override fun run() { if (Beat.calm(5000)) setRate(slow); if (!isDestroyed) window.decorView.postDelayed(this, 1000) } }
+    private fun touched() { Rest.touched(); if (rate == slow && fast != slow) setRate(fast) }
 
-    override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean { Rest.touched(); return super.dispatchTouchEvent(event) }
+    override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean { touched(); return super.dispatchTouchEvent(event) }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        Rest.touched()
+        touched()
         if (event.action != KeyEvent.ACTION_DOWN) {
             if (event.action == KeyEvent.ACTION_UP) Nav.onKeyUp(event.keyCode)
             return isOurKey(event.keyCode) || super.dispatchKeyEvent(event)

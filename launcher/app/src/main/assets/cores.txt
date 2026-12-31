@@ -4,6 +4,8 @@
 nes|nestopia fceumm quicknes|fixnes rustynes fbneo
 snes|snes9x2010 bsnes mednafen_supafaust mesen-s|snes9x2005_plus snes9x2005 snes9x2002 bsnes-jg bsnes_hd_beta bsnes_mercury_performance bsnes_mercury_balanced bsnes_mercury_accuracy bsnes2014_performance bsnes2014_balanced bsnes2014_accuracy bsnes_cplusplus98 mednafen_snes mesen2
 n64|parallel_n64|mupen64plus_next_gles2
+gc||dolphin
+wii||dolphin
 gb|gambatte mgba gearboy|tgbdual vbam mesen-s fixgb irogb skyemu boytacean mesen2 gba_ds
 gbc|sameboy mgba gearboy|tgbdual vbam mesen-s fixgb irogb boytacean mesen2 gba_ds
 gba|gpsp vbam vba_next|mednafen_gba meteor skyemu gba_ds mesen2

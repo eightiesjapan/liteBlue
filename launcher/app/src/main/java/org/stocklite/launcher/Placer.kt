@@ -83,7 +83,7 @@ object Placer {
     private var file: File? = null
     private var busy = false
     /** Hardware shows the machines, not these pictures. */
-    val themes = Theme.entries - Theme.Hardware
+    val themes = Theme.entries - Theme.Hardware - Theme.Emotion
 
     /** [spot] = x, y, zoom it starts with. */
     fun open(d: SystemDef, f: File, spot: List<Float>?) {

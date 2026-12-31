@@ -318,7 +318,7 @@ internal fun Titles(u: Units, systems: List<SystemEntry>, base: Int, artDir: Fil
                 logo?.let { Image(it, null, Modifier.size(u.dp(NAME_W), u.dp(NAME_H)), contentScale = ContentScale.Fit) }
             } else Box(Modifier.fillMaxWidth().height(u.dp(56f)), contentAlignment = Alignment.Center) { BasicText(name, style = style(u, s, FontWeight.SemiBold).copy(textAlign = TextAlign.Center, letterSpacing = (-0.03f).em, lineHeight = u.sp(50f)), maxLines = 1) }
             val bios = systems[Math.floorMod(i, n)].def.id in Bios.without
-            if (count || bios) BasicText(if (!count) "BIOS missing" else when (val g = systems[Math.floorMod(i, n)].games.size) { 0 -> "No games"; 1 -> "1 game"; else -> "$g games" } + if (bios) "  •  BIOS missing" else "", Modifier.padding(top = u.dp(6f)), style = style(u, 17f, color = Color(0xFFB6C4D6)).copy(letterSpacing = 0.12.em))
+            if (count || bios) BasicText(if (!count) "BIOS missing" else systems[Math.floorMod(i, n)].count + if (bios) "  •  BIOS missing" else "", Modifier.padding(top = u.dp(6f)), style = style(u, 17f, color = Color(0xFFB6C4D6)).copy(letterSpacing = 0.12.em))
         }
     }
     if (LocalLook.current.arrows == Arrows.On && n > 1) SideArrows(u, if (count) y + 41f else if (logos) y + 39f else y + 30f, 248f, gone)

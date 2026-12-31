@@ -103,12 +103,15 @@ fun App() {
                 // same spot on both, so entering a system only changes the picture and the writing around it.
                 val inGames = Nav.screen == Screen.Games
                 val enter by androidx.compose.animation.core.animateFloatAsState(if (inGames) 1f else 0f,
-                    look.enter, label = "enter")
+                    look.enter(inGames), label = "enter")
+                if (look.theme == Theme.Emotion) EmotionUnder(systems)
                 SystemsScreen(u, systems) { enter }
                 if (systems.isNotEmpty() && (inGames || enter > 0f)) Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { } }) {
                     GamesScreen(u, systems[Nav.sys.coerceIn(0, systems.size - 1)]) { enter }
                 }
-                Status(u)       // once, over both: it stays where it is while a game list opens
+                // Once, over both: it stays where it is while a game list opens. Emotion draws a clock of its own (not in Settings).
+                val plain by androidx.compose.animation.core.animateFloatAsState(if (emotionScreen) 0f else 1f, tween(200), label = "clock")
+                if (plain > 0f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = plain }) { Status(u) }
             }
         }
         Overlays(u)
@@ -137,15 +140,24 @@ fun Centered(u: Units, title: String, line: String) {
 
 // ---------------------------------------------------------------- top bar pieces
 
+/** The time, 12 or 24 hours as set in Android right now (asked every time: frontBlue keeps running while the user changes it). */
+internal fun clock(ctx: android.content.Context): String =
+    SimpleDateFormat(if (android.text.format.DateFormat.is24HourFormat(ctx)) "HH:mm" else "h:mm", Locale.getDefault()).format(Date())
+
 @Composable
 internal fun Status(u: Units) {
     val ctx = LocalContext.current
     var time by remember { mutableStateOf("") }
     var level by remember { mutableIntStateOf(-1) }
+    // Android says so when the clock, the time zone or 12 / 24 hours is changed.
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        val heard = object : android.content.BroadcastReceiver() { override fun onReceive(c: android.content.Context, i: android.content.Intent) { time = clock(ctx) } }
+        ctx.registerReceiver(heard, IntentFilter(Intent.ACTION_TIME_CHANGED).apply { addAction(Intent.ACTION_TIMEZONE_CHANGED) })
+        onDispose { ctx.unregisterReceiver(heard) }
+    }
     LaunchedEffect(Unit) {
-        val fmt = SimpleDateFormat(if (android.text.format.DateFormat.is24HourFormat(ctx)) "HH:mm" else "h:mm", Locale.getDefault())
         while (true) {
-            time = fmt.format(Date())
+            time = clock(ctx)
             val b = ctx.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
             if (b != null) {
                 val l = b.getIntExtra(BatteryManager.EXTRA_LEVEL, -1); val s = b.getIntExtra(BatteryManager.EXTRA_SCALE, 100)
@@ -225,16 +237,20 @@ fun SystemsScreen(u: Units, systems: List<SystemEntry>, zoom: () -> Float = { 0f
             when (tab) {
                 Tab.Recent -> RecentTab(u)
                 Tab.Faves -> FavesTab(u)
-                Tab.Apps -> AppsTab(u)
+                Tab.Apps -> if (LocalLook.current.theme == Theme.Emotion) EmotionApps(u) else AppsTab(u)
                 Tab.Settings -> SettingsTab(u)
                 // No games at all (none yet, or the card is out): the other tabs still work.
                 Tab.Systems -> if (systems.isEmpty()) Centered(u, "No games yet", if (Setup.patched) "Put them in the ROMs folder on your SD card. They show up here by themselves." else "Settings > Games and emulators finds them.")
                     else SystemsStage(u, systems, v, touch = true, zoom = zoom) { Nav.sys = it }
             }
         }
+        // Portal, Time machine, Emotion: the game list lies over this screen without a background of its own, so the tab name has to step aside.
+        val joined = LocalLook.current.joined
         // No tab bar: the current tab's name sits bottom right (L1/R1 or a tap switch it).
         // Only the name: a count (Faves 12 / 140) made the corner too long with the dots (user).
-        if (!Nav.details) TabCorner(u, Nav.tab, Modifier.pointerInput(Unit) { detectTapGestures { Nav.turnTab(1) } })
+        // Emotion: no names on the screen; a finger down there still turns the page.
+        if (emotionScreen) Box(Modifier.align(Alignment.BottomEnd).size(u.dp(300f), u.dp(80f)).pointerInput(Unit) { detectTapGestures { Nav.turnTab(1) } })
+        else if (!Nav.details) TabCorner(u, Nav.tab, Modifier.graphicsLayer { alpha = if (joined) 1f - step01(0f, 0.25f, zoom()) else 1f }.pointerInput(Unit) { detectTapGestures { Nav.turnTab(1) } })
     }
 }
 
@@ -250,6 +266,7 @@ internal fun SystemsStage(u: Units, systems: List<SystemEntry>, v: Int, touch: B
     if (look.theme == Theme.Tiles) { TilesStage(u, systems, v, touch, artDir, zoom, go); return }
     if (look.theme == Theme.Blades) { BladesStage(u, systems, v, touch, artDir, zoom, go); return }
     if (look.theme == Theme.Portal) { PortalStage(u, systems, v, touch, artDir, zoom, go); return }
+    if (look.theme == Theme.Emotion) { EmotionStage(u, systems, v, touch, artDir, zoom, go); return }
     if (look.theme == Theme.Time) { TimeStage(u, systems, v, touch, artDir, zoom, go); return }
     if (look.cards) { Carousel(u, systems, v, touch, artDir, zoom, go); return }
     val logoDir = remember { artDir?.parentFile?.let { File(it, "logos") } }
@@ -404,7 +421,7 @@ internal class GameInfo(val name: String?, val year: String?, val genre: String?
                        val developer: String?, val publisher: String?, val rating: Float?, val description: String?)
 
 internal fun infoOf(mediaRoot: File?, e: SystemEntry, g: Game): GameInfo? = try {
-    val f = File(File(File(mediaRoot ?: throw java.io.IOException(), e.def.id), "info"), File(g.path).nameWithoutExtension + ".json")
+    val f = File(File(File(mediaRoot ?: throw java.io.IOException(), e.def.media), "info"), artBase(g.path) + ".json")
     if (!f.isFile) null else Art.readInfo(f).let { o ->
         fun t(k: String) = o.optString(k).takeIf { it.isNotBlank() }
         GameInfo(t("name"), t("year"), t("genre"), t("players"), t("developer"), t("publisher"), t("rating")?.toFloatOrNull(), t("description"))
@@ -412,10 +429,10 @@ internal fun infoOf(mediaRoot: File?, e: SystemEntry, g: Game): GameInfo? = try 
 } catch (e: Exception) { null }
 
 internal fun filesOf(mediaRoot: File?, e: SystemEntry, g: Game): GameFiles {
-    val base = File(g.path).nameWithoutExtension
-    val m = mediaRoot?.let { File(it, e.def.id) }
+    val base = artBase(g.path)
+    val m = mediaRoot?.let { File(it, e.def.media) }
     return GameFiles(
-        Pics.find(m?.let { File(it, "fanarts") }, base),       // none: plain dark grey, never the system's picture
+        Pics.find(m?.let { File(it, "fanarts") }, base) ?: g.app?.let { Pics.find(mediaRoot?.parentFile?.let { f -> File(f, "art/systems") }, "x-$it") },      // an app: its icon in front of its colours       // none: plain dark grey, never the system's picture
         Pics.find(m?.let { File(it, "box2d") }, base),
         m?.let { File(File(it, "videos"), "$base.mp4") }?.takeIf { it.isFile },
     )
@@ -685,14 +702,14 @@ internal fun Star(m: Modifier) = Canvas(m) {
 @Composable
 private fun FavesTab(u: Units) {
     val items = Library.faveItems
-    if (items.isEmpty()) Centered(u, "No faves yet", "Press Y on a game to add it here.") else ManySystems(u, items, Tab.Faves) { Nav.fave }
+    if (items.isEmpty()) if (LocalLook.current.theme == Theme.Emotion) EmotionEmpty("No favourites yet") else Centered(u, "No faves yet", "Press Y on a game to add it here.") else ManySystems(u, items, Tab.Faves) { Nav.fave }
 }
 
 /** The last played games, newest first. Another order = built anew, so nothing runs across the screen. */
 @Composable
 private fun RecentTab(u: Units) {
     val items = Library.recentItems
-    if (items.isEmpty()) Centered(u, "Nothing played yet", "Games you play show up here.") else key(Library.recent) { ManySystems(u, items, Tab.Recent) { Nav.recent } }
+    if (items.isEmpty()) if (LocalLook.current.theme == Theme.Emotion) EmotionEmpty("Nothing played yet") else Centered(u, "Nothing played yet", "Games you play show up here.") else key(Library.recent) { ManySystems(u, items, Tab.Recent) { Nav.recent } }
 }
 
 /** A list of games of many systems (Recent, Faves). */
@@ -702,7 +719,7 @@ private fun ManySystems(u: Units, items: List<Pair<SystemEntry, Game>>, tab: Tab
     // liteBlue has its own page for them; the other themes show them in the game list style the user chose.
     if (LocalLook.current.cards) {
         FaveList(u, games, { items[it.coerceIn(0, items.size - 1)].first }, focus)
-        if ((LocalLook.current.list == GameStyle.Tiles || LocalLook.current.list.slanted || LocalLook.current.list.deep) && !Nav.details) Box(Modifier.fillMaxSize()) { TabMark(u, 40f, 26f, clock = tab == Tab.Recent) }
+        if (LocalLook.current.theme != Theme.Emotion && (LocalLook.current.list == GameStyle.Tiles || LocalLook.current.list.slanted || LocalLook.current.list.deep) && !Nav.details) Box(Modifier.fillMaxSize()) { TabMark(u, 40f, 26f, clock = tab == Tab.Recent) }
     }
     else GameBrowser(u, games, { items[it].first }, focus, { items[it].first.def.name }, corner = false)
 }
@@ -827,7 +844,7 @@ private fun SettingsTab(u: Units) {
             }
             row(Nav.Row.Artwork, "Artwork", if (st.running) "Downloading  •  ${st.done} of ${st.total} games" else "Covers, backgrounds and videos for your games", "A  Open",
                 fill = if (st.running) st.part else null)
-            row(Nav.Row.Themes, "Themes", "${Themes.theme.label}  •  ${Themes.look().corners.label}  •  ${if (Themes.look().cards && !Themes.theme.ownBack) Themes.look().back.label + "  •  " else ""}${motionLabel(Themes.theme, Themes.look().motion)}", "A  Open")
+            row(Nav.Row.Themes, "Themes", if (Themes.theme == Theme.Emotion) "Emotion" else "${Themes.theme.label}  •  ${Themes.look().corners.label}  •  ${if (Themes.look().cards && !Themes.theme.ownBack) Themes.look().back.label + "  •  " else ""}${motionLabel(Themes.theme, Themes.look().motion)}", "A  Open")
             row(Nav.Row.Lights, "Screen and lights", "Screen brightness, stick lights and their colours", "A  Open")
             row(Nav.Row.Setup, "Games and emulators", "Your games folders, RetroArch's cores, BIOS files, Home screen", "A  Open")
             row(Nav.Row.RetroArch, "RetroArch settings", "Retro look, fast-forward, carry on where you left off", "A  Open")
@@ -1039,13 +1056,14 @@ private fun CreditsPage(u: Units) {
             head("System logos")
             line("With respect and thanks to the companies, teams and artists who created these logos and the machines behind them. The logos belong to their owners. We only made white versions of them, most of them from public domain files on Wikimedia Commons.")
             line("FinalBurn Neo logo by the FBNeo team.")
+            line("The Android robot is modified from work created and shared by Google and used according to terms described in the Creative Commons 3.0 Attribution License.")
             line("liteBlue is a free fan project, made for fun and never for profit.")
             head("Game art, videos and details")
             line("ScreenScraper (screenscraper.fr) and its contributors, downloaded with your own account.")
             head("Arcade game lists")
             line("The public game lists of FinalBurn Neo, MAME 2003, MAME 2003-Plus and MAME 2010, by their teams and libretro.")
             head("Font")
-            line("Selawik, SIL Open Font License 1.1.")
+            line("Selawik, and Arimo by The Arimo Project Authors in the theme Emotion. Both SIL Open Font License 1.1.")
             head("Games and systems")
             line("All game and system names are trademarks of their owners. frontBlue is not affiliated with any of them.")
             Box(Modifier.size(u.dp(1f), u.dp(24f)))

@@ -13,13 +13,13 @@ object Sniff {
     // Endings that belong to one system only.
     val SURE = listOf("nes" to "nes fds", "snes" to "sfc smc", "n64" to "z64 n64 v64", "gb" to "gb", "gbc" to "gbc", "gba" to "gba", "ds" to "nds", "sms" to "sms",
         "gg" to "gg", "md" to "smd gen", "32x" to "32x", "dc" to "gdi cdi", "pce" to "pce", "ngpc" to "ngp ngc", "2600" to "a26", "c64" to "d64 t64 g64", "amiga" to "adf", "atari800" to "xex atr",
-        "psp" to "cso")
+        "psp" to "cso", "gc" to "gcm", "wii" to "wbfs")
         .flatMap { (id, e) -> e.split(' ').map { it to id } }.toMap()
     private const val DISC_MIN = 8L shl 20            // smaller .bin / .img files are no discs
 
     /** Could it be a game, by its name? (Asked before a file is touched: a card with PC games has tens of thousands of others.) */
     fun maybe(name: String) = name.substringAfterLast('.', "").lowercase(Locale.ROOT).let { it in SURE || it in LOOK }
-    private val LOOK = setOf("zip", "cue", "m3u", "iso", "bin", "img")
+    private val LOOK = setOf("zip", "cue", "m3u", "iso", "bin", "img", "rvz", "wia", "gcz", "ciso")
 
     /** The system's id, or null. [f] = the file itself, or the list of a disc (.cue, .m3u). */
     fun system(f: File): String? {
@@ -29,6 +29,7 @@ object Sniff {
             "zip" -> zip(f)
             "cue" -> pointed(f, "cue")?.let { disc(it) }
             "m3u" -> pointed(f, "m3u")?.let { system(it) }
+            "rvz", "wia", "gcz", "ciso" -> nintendo(f)
             "iso", "bin", "img" -> if (f.length() >= DISC_MIN) disc(f) else null
             else -> null
         }
@@ -48,7 +49,19 @@ object Sniff {
         } }?.let { File(list.parentFile, File(it.replace('\\', '/')).name) }?.takeIf { it.isFile && it.path != list.path }
     }.getOrNull()
 
+    /** GameCube and Wii discs: a number of their own in the first bytes, in packed files behind the header. */
+    private fun nintendo(f: File): String? = runCatching {
+        val b = ByteArray(0x8020); val n = RandomAccessFile(f, "r").use { it.read(b) }
+        fun word(at: Int) = if (at + 4 <= n) (b[at].toInt() and 255 shl 24) or (b[at + 1].toInt() and 255 shl 16) or (b[at + 2].toInt() and 255 shl 8) or (b[at + 3].toInt() and 255) else 0
+        when (word(0)) {
+            0x52565A01, 0x57494101 -> when (word(0x48)) { 1 -> "gc"; 2 -> "wii"; else -> null }          // RVZ, WIA
+            0x01C00BB1 -> if (b[4].toInt() == 0) "gc" else "wii"                                         // GCZ
+            else -> (if (word(0) == 0x4349534F) 0x8000 else 0).let { o -> if (word(o + 0x18) == 0x5D1C9EA3) "wii" else if (word(o + 0x1C) == 0xC2339F3D.toInt()) "gc" else null }
+        }
+    }.getOrNull()
+
     private fun disc(f: File): String? = runCatching {
+        nintendo(f)?.let { return it }
         val b = ByteArray(minOf(f.length(), 2L shl 20).toInt())
         RandomAccessFile(f, "r").use { it.readFully(b) }
         fun text(at: Int, n: Int) = if (at + n <= b.size) String(b, at, n, Charsets.ISO_8859_1) else ""

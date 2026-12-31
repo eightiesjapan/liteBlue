@@ -1,0 +1,2 @@
+Wii games: .rvz .wbfs .iso .wia .wad
+Emulator: the Dolphin app (frontBlue starts it). No BIOS needed.

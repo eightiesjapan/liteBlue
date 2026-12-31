@@ -7,7 +7,7 @@ Everything in detail. Just want to install it? The [quick start](../README.md#qu
 > **Unofficial community project.** Not affiliated with, endorsed by, or supported by Anbernic.
 > Provided as-is, with **no warranty**. You use it at your own risk.
 >
-> **This is a beta:** it works, but so far it has mostly been tested on one RG406V. Something not right?
+> Tested on our own RG406V, but every handheld is different. Something not right?
 > Run `report.bat` and open an issue with the file it makes.
 
 ## Contents
@@ -15,7 +15,7 @@ Everything in detail. Just want to install it? The [quick start](../README.md#qu
 [What it does](#what-it-does) · [Supported handhelds](#supported-handhelds) · [Before you start](#before-you-start) ·
 [Your games folder and BIOS](#your-games-folder) · [Install](#install) · [Update and repair](#updating-liteblue) ·
 [Going back to stock](#going-back-to-stock) · [RG406V recovery image](#rg406v-stock-v130-recovery-image) · [Backing up saves](#backing-up-your-saves) ·
-[Good to know](#good-to-know) · [frontBlue](#frontblue-the-launcher) · [The helper app](#about-liteblue-helper) ·
+[Good to know](#good-to-know) · [Dolphin](#dolphin-gamecube-and-wii) · [frontBlue](#frontblue-the-launcher) · [The helper app](#about-liteblue-helper) ·
 [Troubleshooting](#troubleshooting) · [Known issues](#known-issues) · [Credits](#system-pictures-and-logos)
 
 ## What it does
@@ -29,12 +29,13 @@ Everything in detail. Just want to install it? The [quick start](../README.md#qu
   - [RetroArch](https://www.retroarch.com/) 1.22.2 (64-bit, official libretro stable build): always this
     tested version, because the installer sets it up for you and a newer version could change things. It
     gets bumped once a new version has been tested. You can still update it yourself afterwards.
-  - [ARMSX2](https://github.com/ARMSX2/ARMSX2) PS2 emulator (3.0.6, the version we tested)
+  - [ARMSX2](https://github.com/ARMSX2/ARMSX2) PS2 emulator (3.1, the version we tested)
     with bigger on-screen messages and, when a PS2 BIOS is in your games folder, the
-    [MaliSX2](https://github.com/bmdhacks/malisx2) GPU driver (0.8.0, from its official release) already installed and selected,
+    [MaliSX2](https://github.com/bmdhacks/malisx2) GPU driver (0.8.1, from its official release) already installed and selected,
     and the buttons where a real PS2 pad has them
   - [melonDS](https://github.com/rafaelvcaetano/melonDS-android) DS emulator (2.0.1, the version we tested),
     set up for you: see *Nintendo DS* below
+  - [Dolphin](https://dolphin-emu.org/) for GameCube and Wii (2612, the version we tested), set up for you: see *Dolphin (GameCube and Wii)* below
   - [Material Files](https://github.com/zhanghai/MaterialFiles) file manager (1.7.5, the version we tested), instead of Files by
     Google: copies keep running in the background, with their progress in the notification shade.
     The installer gives it file access, so it opens straight into your files.
@@ -68,6 +69,7 @@ Everything in detail. Just want to install it? The [quick start](../README.md#qu
 - **Home button in ARMSX2 (PS2):** a tap opens ARMSX2's in-game menu; a **quick double tap** closes
   the game the clean way (the helper presses *Close* in that menu, so the memory card is saved) and
   takes you back to frontBlue (or to ARMSX2's own library, if you started the game there).
+- **Home button in Dolphin (GameCube, Wii):** a tap opens Dolphin's menu; a **quick double tap** closes the game and brings you back.
 - **Home button in melonDS (DS):** a tap opens melonDS's pause menu (save / load state, reset); a
   **quick double tap** closes the game (the helper presses *Exit* in that menu) and takes you back to frontBlue.
 - **Home button in other apps** (Chrome, Settings…): a tap works as usual (Back / the app's
@@ -122,7 +124,7 @@ Everything in detail. Just want to install it? The [quick start](../README.md#qu
   is off. Saves are `.sav` files next to your games (`ROMs/NDS`). Saves made with RetroArch's DS
   core (in `RetroArch/saves`) are not moved over: copy them next to the game if you need them.
   Without an `NDS` folder (or if the setup fails), DS games run in RetroArch's melonDS DS core as before.
-  Added an `NDS` folder later? Run `install.bat` again (Update): it sets melonDS up then.
+  Added an `NDS` folder later? Run `install.bat` again and pick **Repair**: it sets melonDS up then.
 - **Buttons like on the original consoles:** each system's buttons are where they were on its own pad, as closely as the RG406V allows.
   NES, SNES, Game Boy, GBA and DS: every button is what is printed on it.
   PlayStation, PS2 and PSP: X (top) = Triangle, A (right) = Circle, B (bottom) = Cross, Y (left) = Square.
@@ -143,6 +145,11 @@ Everything in detail. Just want to install it? The [quick start](../README.md#qu
 - **Amiga (PUAE), Commodore 64 (VICE x64) and Nintendo DS (melonDS DS): the left stick always works.** PUAE would normally use the
   stick as a mouse, so for these it is set to *Left Analog (Forced)* (Quick Menu > Controls > Port 1 Controls > Analog to Digital Type).
   Dreamcast (Flycast) uses *Left Analog*: the stick is a real analog stick in games that read it, and the D-pad in games that don't.
+- **GameCube and Wii run in Dolphin**, all set up, with buttons that fit each Wii game. See [Dolphin (GameCube and Wii)](#dolphin-gamecube-and-wii).
+- **Your Android games next to the consoles:** press **X** on a game in the **Apps** tab and pick *Add to Systems*. frontBlue looks up its
+  release year, artwork, cover and video on ScreenScraper (needs Wi-Fi and your sign-in, else set the year and a picture yourself). Then choose where
+  it goes: **Main screen** (a tile of its own, placed by its year) or **Android Games** (one system for all of them, always the first).
+  **A** starts it. To change or remove it: **X** on its tile, or **Start** in the Android Games list.
 - **RetroArch cores ready to play:** 32 cores from a **tested core pack**: builds from the official
   libretro buildbot (the same source as RetroArch's own Core Downloader), unmodified, tested together on the RG406V
   and frozen, so every new install gets the same ones (`CORES.txt` in the pack lists each core's licence and source code).
@@ -216,7 +223,7 @@ with a folder for every system the installer sets up, plus `BIOS`:
 
 ```
 ROMs/
-  NES  SNES  N64  MasterSystem  MegaDrive  MegaCD  32X  Saturn  Dreamcast  PS1  PS2
+  NES  SNES  N64  GameCube  Wii  MasterSystem  MegaDrive  MegaCD  32X  Saturn  Dreamcast  PS1  PS2
   PCEngine  PCEngineCD  3DO  Atari2600
   GB  GBC  GBA  NDS  PSP  GameGear  NGPC
   FBNeo  Model2  MAME
@@ -270,7 +277,7 @@ folder and the card back in the handheld: the system appears by itself. Take all
 a black screen. Systems that can't start any game yet say "BIOS missing" under their name. Put the file in `ROMs/BIOS` and start the game
 again: frontBlue copies it to RetroArch by itself (MAME games want it next to the game). This works for games played by RetroArch;
 emulator apps like DuckStation ask for their own BIOS.
-PS2 is the exception: added its BIOS after installing? Run the installer again, it copies it into ARMSX2.
+PS2 is the exception: added its BIOS after installing? Run the installer again and pick **Repair**, it copies it into ARMSX2.
 
 ## Install
 
@@ -322,13 +329,15 @@ control the handheld. You only need it on again to re-run the installer after a 
 Download the newer liteBlue, plug the handheld in and run `install.bat` again, the same way as the first time.
 The installer sees that liteBlue is already there and **updates** it instead of installing from scratch:
 
-- apps are updated in place (only those with a newer tested version), so their data and settings stay;
+- apps are updated in place (only those with a newer tested version, only those are downloaded), so their data and settings stay. An app you
+  updated yourself to a newer version stays as it is;
 - new liteBlue settings are added, but nothing you changed yourself is set back;
 - your games, saves, save states, BIOS files and game art are never touched, and neither are system pictures you chose yourself;
 - an earlier liteBlue that used NeoStation switches to our own launcher. NeoStation stays installed with its
   data; don't need it? Uninstall it in Settings > Apps.
 
-It also looks on GitHub for a newer liteBlue. Nothing newer? It tells you you've got the latest version, and Enter quits.
+It also looks on GitHub for a newer liteBlue. **Update** is only offered when the installer is newer than what's on your handheld. Already
+on the latest version? It says so, and Repair and Fix Redream are still there.
 
 When a new liteBlue is out, frontBlue says so in its Settings (it looks on GitHub about once a day and sends nothing about you).
 You always update from the PC, so frontBlue, the helper, the cores and the settings stay a tested set.
@@ -338,7 +347,7 @@ After a factory reset the handheld is stock again, and the installer does a norm
 ### Repair
 
 Messed up RetroArch's settings, or the handheld stopped starting in frontBlue? Run `install.bat` again and pick
-**2 Repair**. It:
+**Repair**. It:
 
 - puts liteBlue's RetroArch settings back (video driver, Home button, hotkeys, controller profile, per-system
   screens and buttons), even where you changed them; your other RetroArch settings stay;
@@ -356,7 +365,7 @@ The RG406V tells apps that its triggers are analogue, but they are plain buttons
 Play Store) waits for the analogue ones, so L2 and R2 do nothing there. The fix takes a few seconds:
 
 1. Install Redream and open it once.
-2. Save your game, plug the handheld in, run `install.bat` again and pick **3 Fix Redream**.
+2. Save your game, plug the handheld in, run `install.bat` again and pick **Fix Redream**.
 
 It only sets Redream's two triggers to the L2 and R2 buttons and changes nothing else. Reinstalled Redream? Run it once more.
 
@@ -424,16 +433,54 @@ Before a factory reset (or before installing), copy your data to your PC:
 - **Anbernic app updates:** don't use *Check RG Home* in Control Center → Device → System →
   Updates. It would reinstall the launcher this patch removed. Updates for Anbernic's
   *Settings* and *Keymap* apps are fine.
-- **System (firmware) updates:** fine to install. Run the installer again afterwards (with
+- **System (firmware) updates:** fine to install. Run the installer again and pick **Repair** afterwards (with
   USB debugging on), since an update can bring preinstalled apps back.
 - **Installing and removing Android apps:** apps you install (Play Store, sideloaded ports) appear in
-  frontBlue's **Apps** tab by themselves. Press **X** on an app (or hold your finger on it) for *App info* and *Uninstall*.
+  frontBlue's **Apps** tab by themselves. Press **X** on an app (or hold your finger on it) for *Add to Systems*, *App info* and *Uninstall*.
 - **Side button:** press it to open Control Center, press again to close it. Inside the
   Device page, the first press steps back to the panel and the second closes it. Hold it for a second to close all background
   apps; hold it and press volume up / down for the screen brightness.
 - **Stock launcher:** it stays installed in the background, because Android's Recents screen
   needs it, but frontBlue is your Home screen. If the helper app can't be installed, the installer
   disables the stock launcher instead, so the side button can't switch Home away from frontBlue.
+
+## Dolphin (GameCube and Wii)
+
+GameCube and Wii games run in the official [Dolphin](https://dolphin-emu.org/) (version 2612). Put them in `ROMs/GameCube` and `ROMs/Wii`
+(folders called *Gamecube*, *Nintendo Wii* and so on work too). No BIOS file is needed. Light games run well, heavy ones can be slow.
+
+| | What the installer does |
+|---|---|
+| **New install** (freshly reset handheld) | Installs Dolphin, all set up. The old Dolphin that came with the handheld is replaced. |
+| **Update, no Dolphin there** | Asks. **Enter** = installed, all set up (recommended). `n` = skipped; pick **Repair** later if you change your mind. |
+| **Update, Dolphin is there** | Leaves it exactly as it is, with your settings and saves. frontBlue starts your games in it. |
+
+**You have Dolphin but want liteBlue's setup?** Uninstall Dolphin first, then run the installer (Update, or Repair if you are up to date).
+**Uninstalling Dolphin deletes its memory cards, Wii saves and save states**, so first copy these folders to your PC:
+`Android/data/org.dolphinemu.dolphinemu/files/` **GC**, **Wii** and **StateSaves**. Afterwards copy them back to the same place.
+
+**What the setup does:**
+
+- The [MaliSX2](https://github.com/bmdhacks/malisx2) graphics driver, the original resolution, no on-screen buttons.
+- **Hotkeys:** L3 + R1 = save, L3 + L1 = load, hold L3 + R2 = go fast. Home: tap = Dolphin's menu, double tap = back to frontBlue.
+- **Wii games get their buttons by themselves**, from the game's own disc number (the file name doesn't matter):
+
+  | Layout | Games |
+  |---|---|
+  | Remote + Nunchuk | every game not listed below |
+  | Remote held sideways | New Super Mario Bros. Wii, Donkey Kong Country Returns, Kirby, Super Paper Mario... |
+  | GameCube pad | Mario Kart Wii, Super Smash Bros. Brawl |
+  | Classic Controller | Xenoblade Chronicles, Monster Hunter Tri, The Last Story, GoldenEye 007, Resident Evil 4... |
+  | Super Mario Galaxy | Super Mario Galaxy 1 and 2 |
+  | Shooters | Call of Duty, Red Steel 1 and 2, The Conduit, Medal of Honor... |
+  | Metroid Prime | Metroid Prime 3, the Trilogy and the New Play Control games |
+
+  All of them are drawn in frontBlue > Settings > **Controls**, on the pages after *Wii*. The pointer is the right stick, or **drag it with your
+  finger** anywhere on the screen. Another layout for one game: in Dolphin, hold the game > *Edit Game Settings* > *Wii Input*.
+- **Smooth sound in Super Mario Galaxy 1 and 2:** Dolphin's *VBI Skip* is on for these two. If another heavy game crackles, you can try it for
+  that game too (hold the game > *Edit Game Settings* > *Graphics Settings* > *Hacks*), but some games freeze with it (Xenoblade Chronicles does).
+
+Prefer another build of Dolphin? Install it, press **X** on GameCube or Wii in frontBlue and pick it.
 
 ## frontBlue, the launcher
 
@@ -452,16 +499,17 @@ frontBlue is the name of our launcher, liteBlue is the whole patch around it. Op
 | Select | straight to Settings; on Settings press it again for the systems |
 | Start on a game | change its art, name and texts; in Recent also: remove it from that list (the game and its saves stay) |
 
-**Themes:** Settings > Themes has ten: **Tiles** (one wide picture, the others as tall cards beside it; frontBlue starts with this one),
+**Themes:** Settings > Themes has eleven: **Tiles** (one wide picture, the others as tall cards beside it; frontBlue starts with this one),
 **Blades** (slanted pictures side by side on deep blue, the chosen one opens in the middle),
 **Portal** (a gate of light shows the system; open it and its games circle the gate),
+**Emotion** (soft light in the dark; every game you start grows a tower, higher the more you play it; it has its own clock and battery and no options),
 **Bubbles** (six glass bubbles a page that drift together in 3D; swipe up or down, or L2 / R2, for the next page, tap a bubble to open it, hold and move a finger to tilt one),
 **Time machine** (fly through the years, from the newest system to the oldest; at the end, one more press races you back to the start),
 **3D Boxes** (real cases standing on dark glass; hold Up / Down or drag a finger to turn the one in front), **Panorama** (full-screen pictures),
 **Orbit** (all systems on a turning ring), **Rail** (a row of cards with a big one in the middle) and **Hardware** (the names on the left,
 a photo of the real machine on the right).
-Each theme has its own options: six designs for the clock and the screen name, and the animation (full, fade, or none).
-All but Portal, Time machine, Panorama and Blades also have backgrounds (among them the moving **Liquid light**, **Aurora** and **Blue ribbon**, and a **Glass floor**),
+Each theme but Emotion has its own options: six designs for the clock and the screen name, and the animation (full, fade, or none).
+All but Portal, Emotion, Time machine, Panorama and Blades also have backgrounds (among them the moving **Liquid light**, **Aurora** and **Blue ribbon**, and a **Glass floor**),
 the system name as text or white logo, and arrows on or off. Moving backgrounds and bubbles keep going while frontBlue
 is on screen and stop when the screen goes off or a game starts (saves battery). In Tiles, a small pile of cards under
 the last cover means the system has more games than the row shows. In a theme's options and game list, a live sample
@@ -557,7 +605,7 @@ What it does, and nothing else:
   close itself (the same thing that happens when a launcher starts a new game). In-game saves
   are written by RetroArch on its own schedule; a save made in the last few seconds before
   closing could be missed, the same as when you swipe RetroArch away in recent apps.
-- When you double-tap Home in **ARMSX2** or **melonDS**, it looks for *Close* (ARMSX2's in-game menu) or *Exit* (melonDS's pause
+- When you double-tap Home in **ARMSX2**, **melonDS** or **Dolphin**, it looks for *Close* (ARMSX2's in-game menu) or *Exit* (melonDS's pause
   menu) and presses it for you, so the game closes the clean way.
 - **DS games:** it passes the game you picked in frontBlue on to melonDS.
 - It **keeps the screen locked in landscape.** The stock firmware sometimes switches auto-rotate
@@ -598,7 +646,7 @@ You can switch it off in Settings → Accessibility; a factory reset removes it 
 - **Don't touch the handheld** while its screen moves by itself near the end; a tap in the
   wrong place can make one of those steps fail.
 - **The handheld doesn't start in frontBlue any more** (it shows Android's own home screen):
-  run `install.bat` again and pick **2 Repair**. It makes frontBlue the Home screen again.
+  run `install.bat` again and pick **Repair**. It makes frontBlue the Home screen again.
 - **Something went wrong and you want stock back:** factory reset (see "Going back to stock").
 
 ## Known issues
@@ -609,12 +657,14 @@ You can switch it off in Settings → Accessibility; a factory reset removes it 
 - **Box art and videos need Wi-Fi:** frontBlue and your games work fine without Wi-Fi, but box art,
   backgrounds and videos come from ScreenScraper (free account needed). Connect Wi-Fi and use
   Settings > Artwork for the full look.
+- **A Wii game now and then takes up to a minute to close:** that's Dolphin itself. frontBlue comes back after 3 seconds anyway, and
+  Dolphin finishes in the background. If the next Wii or GameCube game doesn't start right away, wait a moment and try again.
 - **Double-tap Home doesn't save RetroArch settings:** it closes RetroArch quickly, without saving.
   To keep a setting you changed, quit with *Quit RetroArch* from RetroArch's own menu (or use
   *Save Current Configuration* / *Save Core Overrides*). Your game saves are not affected.
 - **ARMSX2 asks about a "GPU driver":** only when you open ARMSX2 itself while online, once per ARMSX2
-  version, never when you start a game from frontBlue. Tap **Not now**: the installer already put in the
-  MaliSX2 driver we tested.
+  version, never when you start a game from frontBlue. On a new install tap **Not now**: the driver we tested is already
+  in. If you updated from liteBlue 0.9, tap **Download and install** to get MaliSX2 0.8.1.
 - **Some Sega Model 2 games need an extra file:** games like Daytona USA need `model1io.zip` in
   `ROMs/BIOS/fbneo/` (see the BIOS table). Not every Model 2 game runs yet.
 
@@ -660,6 +710,8 @@ Vulkan.
   them. The logos are trademarks of their owners. We only made white versions of them
   ([`config/system-logos/`](../config/system-logos/)), most of them from public domain files on
   [Wikimedia Commons](https://commons.wikimedia.org/). FinalBurn Neo logo by the FBNeo team.
+  The Android robot is modified from work created and shared by Google and used according to terms described in the
+  [Creative Commons 3.0 Attribution License](https://creativecommons.org/licenses/by/3.0/).
 - liteBlue is a free fan project, made for fun and never for profit.
 
 ## Thanks

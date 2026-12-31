@@ -125,6 +125,12 @@ object Cores {
         if (a.how.startsWith("data=")) i.data = uri ?: Uri.fromFile(f)
         else i.putExtra(a.how.removePrefix("extra:").substringBeforeLast('='), uri?.toString() ?: f.path)
         if (a.how.endsWith("=own")) i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        if ("keep" in a.options) {
+            // Dolphin hands the address on to a second page and closes the first, and Android's permission would end with that one.
+            val all = game.discs.ifEmpty { listOf(game.path) }.map { androidx.core.content.FileProvider.getUriForFile(app, "${app.packageName}.files", java.io.File(it)) }
+            for (u in all) app.grantUriPermission(a.pkg, u, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            if (all.size > 1) i.clipData = android.content.ClipData.newRawUri("", all[0]).apply { all.drop(1).forEach { addItem(android.content.ClipData.Item(it)) } }
+        }
         for (o in a.options) if (o.startsWith("set:")) i.putExtra(o.substring(4).substringBefore('='), o.endsWith("=true"))
         if ("clear" in a.options) i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         return i
@@ -162,7 +168,9 @@ object Cores {
     /** The melonDS app plays DS games only where the installer has set it up. */
     private fun melon() = has("me.magnum.melonds") && has("org.stocklite.helper") && Launch.global(app, "liteblue_melon") == "1"
 
-    fun standard(d: SystemDef): String = if (Setup.patched) (when { d.id == "ps2" -> ARMSX2; d.id == "ds" && melon() -> MELON; else -> d.core }) else best(d)
+    /** Systems only an app plays (Dolphin): the first one on the list that is on this handheld. */
+    private fun appOnly(d: SystemDef) = (appsFor(d).firstOrNull { has(it.pkg) }?.id ?: d.core)
+    fun standard(d: SystemDef): String = if (d.core.startsWith("app:")) appOnly(d) else if (Setup.patched) (when { d.id == "ps2" -> ARMSX2; d.id == "ds" && melon() -> MELON; else -> d.core }) else best(d)
     /**
      * Without the patch: the best of what is on this handheld. An app the user installed themselves for a system comes first (that is why they got it),
      * then RetroArch, then an app that came with the handheld (those are usually old and never set up).
@@ -306,6 +314,8 @@ object CorePick {
     private var looks = 0
 
     fun open(d: SystemDef, g: Game? = null) {
+        d.app?.let { Own.edit(it); return }          // an app of the user's: its name, year and picture
+        if (d.id == OwnApp.GROUP) { Nav.message = "These start by themselves. Start on a game: change it"; return }
         result = null; busy = false
         start(d, g)
     }
@@ -378,6 +388,9 @@ object CorePick {
         at = if (r.problems.isEmpty()) 0 else r.plays.size
     }
 
+    /** Not a core or an app: a row that does or says something else. */
+    fun special(e: Cores.Entry) = e.id == ASK || e.id == CHECK || e.id == Cores.SAME || e.id.startsWith(NOTE) || e.id.startsWith(GAME)
+
     fun use(act: Activity, i: Int) {
         val d = def ?: return
         val e = rows.getOrNull(i) ?: return
@@ -437,6 +450,12 @@ object CorePick {
 
     fun onKey(act: Activity, code: Int, repeat: Int) {
         val n = rows.size
+        // Emotion's dark choice only stops at what can be chosen.
+        if (emotionScreen && n > 0 && (code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN)) {
+            val by = if (code == KeyEvent.KEYCODE_DPAD_UP) -1 else 1; var i = at + by
+            while (true) { if (i !in 0 until n) { if (repeat > 0) return; i = Math.floorMod(i, n) }; if (rows[i].ready || i == at) break; i += by }
+            at = i; return
+        }
         when (code) {
             KeyEvent.KEYCODE_DPAD_UP -> if (at > 0) at-- else if (repeat == 0 && n > 0) at = n - 1
             KeyEvent.KEYCODE_DPAD_DOWN -> if (at < n - 1) at++ else if (repeat == 0) at = 0
@@ -499,6 +518,39 @@ private fun CoreRow(u: Units, e: Cores.Entry, focus: Boolean, used: Boolean, las
         }
         if (used) Box(Modifier.align(Alignment.CenterEnd).offset(x = u.dp(-18f)).size(u.dp(84f), u.dp(30f)).clip(RoundedCornerShape(u.dp(15f))).background(C.blue), contentAlignment = Alignment.Center) {
             BasicText("In use", style = style(u, 16f, FontWeight.Bold))
+        }
+    }
+}
+
+/** X on an app, in the style of the pop-up with the cores (Emotion has its own dark one). */
+@Composable
+internal fun AskPopup(u: Units) {
+    val look = LocalLook.current
+    val open = LightAsk.title != null
+    val p by animateFloatAsState(if (open) 1f else 0f, if (look.motion == Motion.None) snap() else tween(if (open) 240 else 160, easing = FastOutSlowInEasing), label = "ask")
+    if (!open && p == 0f) return
+    Box(Modifier.fillMaxSize().graphicsLayer { alpha = p }.background(Color(0xB3080A0E)).pointerInput(Unit) { detectTapGestures { LightAsk.close() } }, contentAlignment = Alignment.Center) {
+        val shape = RoundedCornerShape(u.dp(20f))
+        Column(Modifier.width(u.dp(620f)).graphicsLayer { if (look.full) { val s = 0.94f + 0.06f * p; scaleX = s; scaleY = s } }
+            .clip(shape).background(C.bar).border(u.dp(1f), C.divider, shape).pointerInput(Unit) { detectTapGestures { } }
+            .padding(horizontal = u.dp(28f), vertical = u.dp(24f))) {
+            Box(Modifier.fillMaxWidth().padding(bottom = u.dp(18f))) {
+                LightAsk.icon?.let { androidx.compose.foundation.Image(it, null, Modifier.align(Alignment.CenterStart).size(u.dp(56f))) }
+                Column(Modifier.padding(start = u.dp(if (LightAsk.icon != null) 74f else 0f))) {
+                    BasicText(LightAsk.shown.uppercase(), style = style(u, 18f, color = C.text2), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    BasicText(LightAsk.ask, Modifier.padding(top = u.dp(4f)), style = style(u, 28f, FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            LightAsk.rows.forEachIndexed { i, r ->
+                val focus = i == LightAsk.at; val round = RoundedCornerShape(u.dp(12f))
+                Column(Modifier.padding(bottom = u.dp(if (i == LightAsk.rows.size - 1) 0f else ROW_GAP)).fillMaxWidth().height(u.dp(ROW_H)).clip(round).background(if (focus) C.focus else C.panel)
+                    .then(if (focus) Modifier.border(u.dp(2f), C.blue, round) else Modifier).pointerInput(i) { detectTapGestures { LightAsk.use(i) } }
+                    .padding(horizontal = u.dp(22f)), verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center) {
+                    BasicText(r.name, style = style(u, 22f, FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    BasicText(r.line, Modifier.padding(top = u.dp(1f)), style = style(u, 16f, color = C.text2), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+            BasicText("A  Choose     B  Close", Modifier.padding(top = u.dp(18f)), style = style(u, 20f))
         }
     }
 }

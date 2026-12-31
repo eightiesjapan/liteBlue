@@ -1,0 +1,2 @@
+GameCube games: .rvz .iso .gcm .gcz .ciso .wia (several discs: "Game (Disc 1).iso", "Game (Disc 2).iso")
+Emulator: the Dolphin app (frontBlue starts it). No BIOS needed.

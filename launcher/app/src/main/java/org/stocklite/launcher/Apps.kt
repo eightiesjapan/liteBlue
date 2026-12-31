@@ -78,6 +78,7 @@ object Apps {
         icons.keys.retainAll { it.substringBefore('/') in seen }
         list = out.sortedBy { it.label.lowercase() }
         ready = true
+        Own.check()
         Log.i("LiteBlue", "apps: ${out.size} in ${(System.nanoTime() - t0) / 1_000_000} ms")
     }
 
@@ -97,11 +98,13 @@ object Apps {
     )
 
     /** X, or a finger held on an app. */
-    fun menu(act: Activity, a: AppEntry) = ask(act, a.label, listOfNotNull(
-        "Open" to { launch(act, a)?.let { Nav.message = it }; Unit },
-        "App info" to { open(act, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, uri(a))) },
-        if (a.system) null else "Uninstall" to { uninstall(act, a) },
-    ))
+    fun menu(act: Activity, a: AppEntry) { val here = Own.has(a.component.packageName)
+        LightAsk.open(a.label, if (emotionScreen) aboutApp(act, a) else "What would you like to do?", listOfNotNull(
+            Ask("Open", "Start the app") { if (emotionScreen) AppFly.open(a) else launch(act, a)?.let { Nav.message = it } },
+            if (here) Ask("Change it in Systems", "Its name, year, picture and place") { Own.add(act, a) } else Ask("Add to Systems", "Show it next to your consoles, with a picture") { Own.add(act, a) },
+            Ask("App info", "Android's page: storage, permissions, notifications") { open(act, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, uri(a))) },
+            if (a.system) null else Ask("Uninstall", "Android asks you first") { uninstall(act, a) },
+        ), a.icon) }
 
     private fun uri(a: AppEntry) = Uri.fromParts("package", a.component.packageName, null)
     private fun open(act: Activity, i: Intent) { try { act.startActivity(i) } catch (e: Exception) { Nav.message = "Android could not open that" } }

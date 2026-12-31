@@ -33,6 +33,11 @@ public class KeyService extends AccessibilityService {
     private static final String ARMSX2_PKG = "com.armsx2";
     private volatile boolean armsx2MenuAtTap;
     private volatile boolean melonPausedAtTap;
+    /** Dolphin (GameCube, Wii) and the apps made from it. */
+    private static final java.util.Set<String> DOLPHINS = new java.util.HashSet<>(java.util.Arrays.asList("org.dolphinemu.dolphinemu", "org.dolphinemu.handheld",
+            "org.dolphinemu.mmjr", "org.mm.jr", "org.mm.j", "org.shiiion.primehack", "org.dolphin.ishiirukadark", "com.joeyos.dolphinemu"));
+    private volatile boolean dolphinMenuAtTap;
+    private static final int DOLPHIN_PATIENCE_MS = 3000;
     private static final String[] ARMSX2_TABS = { "Game", "Display", "Fixes", "Speed", "Controls", "Features", "RetroAchievements", /* before 3.0.6: */ "In-game menu", "Renderer", "Advanced", "Performance", "Settings" };
     private static final String[] ARMSX2_MENU_ROWS = { "Close", "Resume", "Fast-Forward", "Restart", "Swap Disc", "Load / Manage Saves" };
     private static final String LAUNCHER_PKG = "com.android.launcher3";   // stock launcher = Recents screen
@@ -93,14 +98,24 @@ public class KeyService extends AccessibilityService {
         worker.post(rotationFix);
     }
 
+    /** Landscape as a rotation: 0 on panels that are wide by themselves (RG476H, RG477V), 1 on the RG406V's tall one. */
+    private int landscape() {
+        android.view.Display d = getSystemService(android.hardware.display.DisplayManager.class)
+                .getDisplay(android.view.Display.DEFAULT_DISPLAY);
+        if (d == null) return 1;
+        android.view.Display.Mode m = d.getMode();     // always the panel's own shape, however it is turned now
+        return m.getPhysicalWidth() >= m.getPhysicalHeight() ? 0 : 1;
+    }
+
     private void enforceLandscape() {
         try {
             android.content.ContentResolver cr = getContentResolver();
             int acc = android.provider.Settings.System.getInt(cr, android.provider.Settings.System.ACCELEROMETER_ROTATION, 1);
             int rot = android.provider.Settings.System.getInt(cr, android.provider.Settings.System.USER_ROTATION, 0);
-            if (acc == 0 && rot == 1) return;
+            int land = landscape();
+            if (acc == 0 && rot == land) return;
             android.provider.Settings.System.putInt(cr, android.provider.Settings.System.ACCELEROMETER_ROTATION, 0);
-            android.provider.Settings.System.putInt(cr, android.provider.Settings.System.USER_ROTATION, 1);
+            android.provider.Settings.System.putInt(cr, android.provider.Settings.System.USER_ROTATION, land);
             android.util.Log.i("StockOSLiteBlueHelper", "rotation guard: was auto=" + acc + " rotation=" + rot
                     + ", landscape lock restored");
         } catch (Exception e) {
@@ -549,6 +564,10 @@ public class KeyService extends AccessibilityService {
                         // returns to liteBlue by itself).
                         android.util.Log.w("StockOSLiteBlueHelper", "Home double-tapped in melonDS: closing the game");
                         worker.post(this::closeMelonDsGame);
+                    } else if (DOLPHINS.contains(app)) {
+                        // Dolphin: press "Exit Emulation" in its own menu (a game started by liteBlue then returns to liteBlue by itself).
+                        android.util.Log.w("StockOSLiteBlueHelper", "Home double-tapped in Dolphin: closing the game");
+                        worker.post(() -> closeDolphinGame(app));
                     } else if (ARMSX2_PKG.equals(app)) {
                         // ARMSX2: press "Close" in its own in-game menu (saves the memory card; a game started by
                         // liteBlue then returns to liteBlue by itself).
@@ -565,6 +584,11 @@ public class KeyService extends AccessibilityService {
                     // First tap in melonDS: note whether its pause menu is open now (this tap then closes it).
                     melonPausedAtTap = false;
                     worker.post(() -> melonPausedAtTap = melonPauseMenu() != null);
+                }
+                if (DOLPHINS.contains(app)) {
+                    // First tap in Dolphin: note whether its menu is open now (this tap then closes it).
+                    dolphinMenuAtTap = false;
+                    worker.post(() -> dolphinMenuAtTap = dolphinExit(app) != null);
                 }
                 if (ARMSX2_PKG.equals(app)) {
                     // First tap in ARMSX2: note whether its menu is open now (this tap then closes it), so a
@@ -703,6 +727,53 @@ public class KeyService extends AccessibilityService {
             if (exit != null && exactText(root, "Save state") != null) return exit;
         }
         return null;
+    }
+
+    /**
+     * Runs on the worker thread. Closes the running GameCube / Wii game with Dolphin's own menu: the first Home tap opened it
+     * (Home = Back); this presses "Exit Emulation". No game running (Dolphin's own game list): back to the Home app.
+     */
+    private void closeDolphinGame(String pkg) {
+        if (dolphinMenuAtTap) { dolphinMenuAtTap = false; SystemClock.sleep(150); performGlobalAction(GLOBAL_ACTION_BACK); }
+        boolean backTried = false;
+        for (int waited = 0; waited <= 2000; waited += 50) {
+            AccessibilityNodeInfo exit = dolphinExit(pkg);
+            if (exit != null && exit.performAction(AccessibilityNodeInfo.ACTION_CLICK)) {
+                android.util.Log.w("StockOSLiteBlueHelper", "Dolphin: pressed Exit Emulation (after " + waited + " ms)");
+                // Wii games now and then keep Dolphin waiting for its own one-minute clock while it closes (Dolphin 2612). It finishes by
+                // itself, so don't leave the player with a frozen picture: back to the Home app.
+                for (int gone = 0; gone < DOLPHIN_PATIENCE_MS; gone += 200) { SystemClock.sleep(200); if (!isActiveWindowOf(pkg)) return; }
+                android.util.Log.w("StockOSLiteBlueHelper", "Dolphin: still closing, back to the Home app");
+                performGlobalAction(GLOBAL_ACTION_HOME);
+                toast("Dolphin is still closing, it can take a minute");
+                return;
+            }
+            if (!backTried && waited >= 800 && isActiveWindowOf(pkg)) { backTried = true; performGlobalAction(GLOBAL_ACTION_BACK); }
+            SystemClock.sleep(50);
+        }
+        android.util.Log.w("StockOSLiteBlueHelper", "Dolphin: Exit not found, back to the Home app. Seen: " + describeWindows());
+        performGlobalAction(GLOBAL_ACTION_HOME);
+    }
+
+    /** Dolphin's "Exit Emulation" button when its in-game menu is on screen, or null. Found by its inner name, so the language doesn't matter. */
+    private AccessibilityNodeInfo dolphinExit(String pkg) {
+        List<AccessibilityWindowInfo> ws;
+        try { ws = getWindows(); } catch (RuntimeException e) { return null; }
+        for (AccessibilityWindowInfo w : ws) {
+            AccessibilityNodeInfo root = w.getRoot();
+            if (root == null || root.getPackageName() == null || !pkg.contentEquals(root.getPackageName())) continue;
+            for (String p : new String[] { pkg, "org.dolphinemu.dolphinemu" })
+                for (AccessibilityNodeInfo n : root.findAccessibilityNodeInfosByViewId(p + ":id/menu_exit")) if (n.isVisibleToUser() && n.isClickable()) return n;
+        }
+        return null;
+    }
+
+    /** Test hook (WallpaperReceiver mode=dolphinclose). */
+    static boolean testCloseDolphin() {
+        KeyService s = instance;
+        if (s == null || s.worker == null) return false;
+        s.worker.post(() -> s.closeDolphinGame("org.dolphinemu.dolphinemu"));
+        return true;
     }
 
     /**

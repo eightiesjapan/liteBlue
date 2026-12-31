@@ -76,7 +76,7 @@ internal class ListOf(val games: List<Game>, val entryOf: (Int) -> SystemEntry, 
 private val spots = ConcurrentHashMap<String, Float>()
 
 /** The most detailed and colourful part of a picture (0..1, 0..1): what a narrow cut of it should show. */
-private fun subject(b: Bitmap): Pair<Float, Float> {
+internal fun subject(b: Bitmap): Pair<Float, Float> {
     val w = 64; val h = 36
     val s = Bitmap.createScaledBitmap(b, w, h, true).let { if (it.config == Bitmap.Config.HARDWARE) it.copy(Bitmap.Config.ARGB_8888, false) else it }
     val px = IntArray(w * h); s.getPixels(px, 0, w, 0, 0, w, h)

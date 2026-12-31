@@ -72,6 +72,7 @@ REMOVE org.easyrpg.player /system/preloadapp/easyrpg/easyrpg.apk Emulator: EasyR
 REMOVE org.mupen64plusae.v3.fzurita.pro /system/preloadapp/N64/N64.apk Emulator: Mupen64Plus FZ (N64)
 REMOVE org.openbor.engine /system/preloadapp/OpenBOR/OpenBOR.apk Emulator: OpenBOR
 REMOVE org.ppsspp.ppsspp /system/preloadapp/PSP/PSP.apk Emulator: PPSSPP (PSP)
+REMOVE org.vita3k.emulator /system/preloadapp/Vita3k/Vita3k.apk Emulator: Vita3K (PS Vita; RG476H)
 REMOVE xyz.aethersx2.android /system/preloadapp/Aethersx2/Aethersx2.apk Emulator: AetherSX2 (PS2, abandoned)
 
 # Stock launcher: ONLY disabled as a fallback when liteBlue Helper is not running.

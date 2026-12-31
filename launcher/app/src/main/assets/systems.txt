@@ -2,6 +2,8 @@
 NES|nes|Nintendo Entertainment System|NES|mesen|3|1983|NES,Nintendo Entertainment System,Nintendo,famicom,fds,NES Famicom,Famicom Disk System,Family Computer,Nintendo NES,FC|bin,fds,nes,nsf,qd,rom,unf,unif,zip,7z
 SNES|snes|Super Nintendo|SNES|snes9x|4|1990|SNES,snesna,Super Nintendo,Super Nintendo Entertainment System,sufami,sfc,superfamicom,Super NES,SNES Super Famicom,Nintendo SNES,Super Nintendo Super Famicom,Satellaview|bml,bs,bsx,dx2,fig,gb,gbc,gd3,gd7,rom,sfc,smc,st,swc,zip,7z
 N64|n64|Nintendo 64|N64|mupen64plus_next_gles3|14|1996|N64,Nintendo 64,n64dd,64dd|bin,d64,n64,ndd,u1,v64,z64,zip,7z
+GameCube|gc|GameCube|GameCube|app:org.dolphinemu.dolphinemu|13|2001|GameCube,gc,ngc,gcn,Nintendo GameCube,Game Cube,Nintendo GC,GameCube NGC,Dolphin GameCube|iso,rvz,gcm,gcz,wia,ciso,tgc,dol,elf,m3u
+Wii|wii|Wii|Wii|app:org.dolphinemu.dolphinemu|16|2006|Wii,Nintendo Wii,WiiWare,wbfs,Wii WBFS,Dolphin Wii|iso,rvz,gcz,wbfs,wia,ciso,wad,dol,elf,m3u
 GB|gb|Game Boy|GB|sameboy|9|1989|GB,Game Boy,Nintendo Game Boy,gameboy,sgb,Game Boy Classic,GB Classic,DMG|bin,cgb,dmg,gb,gbc,gbs,rom,sgb,zip,7z
 GBC|gbc|Game Boy Color|GBC|gambatte|10|1998|GBC,Game Boy Color,Nintendo Game Boy Color,Game Boy Colour,GB Color,GB Colour|bin,cgb,dmg,gb,gbc,gbs,rom,sgb,zip,7z
 GBA|gba|Game Boy Advance|GBA|mgba|12|2001|GBA,Game Boy Advance,Nintendo Game Boy Advance,GB Advance,Game Boy Advanced|agb,bin,cgb,dmg,gb,gba,gbc,gbz,sgb,zip,7z

@@ -4,9 +4,12 @@
 # Artwork: SteamGridDB (steamgriddb.com) community artists, Nintendo DS from ScreenScraper (screenscraper.fr). Logos: config/system-logos,
 # white versions made for liteBlue; FinalBurn Neo logo by the FBNeo team.
 # id | name (shown only if there is no logo) | game | artwork link | artist | crop (0 = left edge, 1 = right edge) | logo (file name in config/system-logos) | extra crop options
+android | Android Games | Blasphemous | https://cdn2.steamgriddb.com/hero/f774dc34da98293195042d26bceb6b3c.jpg | FrickinBrian | 0.83 | android
 nes | NES | Castlevania | https://cdn2.steamgriddb.com/hero/8497c3b1d034ce7aaf059804b5c88db6.jpg | Bun | 0.4 | nes
 snes | Super Nintendo | EarthBound | https://cdn2.steamgriddb.com/hero/a5c6c7d0988d5f1f646af2402ab4c5fb.png | I_LIKE_SONIC | 0.4 | snes
 n64 | Nintendo 64 | GoldenEye 007 | https://cdn2.steamgriddb.com/hero/f0b61533e010f0b14f8ea2f3f357d8d9.png | nschlichtmann | 0.231 | n64 | fit=0.68 | edges=mirror
+gc | GameCube | The Legend of Zelda: The Wind Waker | https://cdn2.steamgriddb.com/hero/3afa7b5aa70fc9e1f9e1464cc636e5bd.png | nschlichtmann | 0.478 | gc
+wii | Wii | Super Mario Galaxy | https://cdn2.steamgriddb.com/hero/5e9fb672ee46be628a141b594d7c6f3e.png | Matias11D | 0.841 | wii
 gb | Game Boy | Pokémon Red Version | https://cdn2.steamgriddb.com/hero/f012a420c4576f5de7c6c258c5c95213.jpg | smileinium | 0.86 | gb
 gbc | Game Boy Color | The Legend of Zelda: Oracle of Ages | https://cdn2.steamgriddb.com/hero/530ac99d68d3b582bb8e2b99519c73be.png | Alexios | 0.0 | gbc
 gba | Game Boy Advance | The Legend of Zelda: The Minish Cap | https://cdn2.steamgriddb.com/hero/2da010b6685a71a0118389b8f4b1ecde.png | Mellushii | 0.52 | gba

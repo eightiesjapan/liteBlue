@@ -57,11 +57,11 @@ object SysGallery {
         def = d; focus = "now"; loaded = null; games = emptyList(); busy = false
         Scraper.forgetSystemOffers()
         Scraper.loadSystemOffers(ctx, d)
-        val dir = File(File(ctx.getExternalFilesDir("media"), d.id), Art.BACK)
+        val dir = File(File(ctx.getExternalFilesDir("media"), d.media), Art.BACK)
         val all = Library.systems.firstOrNull { it.def.id == d.id }?.games ?: emptyList()
         Thread {
             // Real artwork only: a small one is a screenshot of the game, too rough to fill the screen.
-            val l = all.mapNotNull { g -> Pics.find(dir, File(g.path).nameWithoutExtension)?.takeIf { wide(it) }?.let { Local(g, it) } }
+            val l = all.mapNotNull { g -> Pics.find(dir, artBase(g.path))?.takeIf { wide(it) }?.let { Local(g, it) } }
             Art.onMain { if (def == d) games = l }
         }.start()
     }
@@ -72,7 +72,7 @@ object SysGallery {
     fun tiles(ctx: Context, d: SystemDef): List<Tile> = buildList {
         val dir = SystemPic.dir(ctx); val own = Art.isOwn(dir, d.id)
         Art.system(dir, d.id)?.let { add(Tile("now", "What you have now", if (own) "Your choice" else "frontBlue's picture", Gallery.Tile(it, null))) }
-        if (own) Pics.find(dir, d.id)?.let { add(Tile("ours", "frontBlue's picture", "The original", Gallery.Tile(it, null, now = false))) }
+        if (own) Pics.find(dir, d.id)?.let { add(Tile("ours", if (d.app != null) "The app's icon" else "frontBlue's picture", "The original", Gallery.Tile(it, null, now = false))) }
         val o = Scraper.sysOffers
         for (x in o.found) add(Tile(x.key, x.title, x.from, Gallery.Tile(null, x)))
         for (g in games) add(Tile(g.file.path, g.game.name, "Your game's background", Gallery.Tile(g.file, null, now = false), g.game))
@@ -173,7 +173,7 @@ internal fun SysGalleryPage(u: Units) {
     Row(Modifier.offset(u.dp(60f), u.dp(662f)), horizontalArrangement = Arrangement.spacedBy(u.dp(34f))) {
         BasicText(a, style = style(u, 19f, color = C.text2))
         BasicText("X  Search a game", Modifier.clickable(interactionSource = null, indication = null) { Scraper.systemSearchDialog(ctx as Activity, d) }, style = style(u, 19f, color = C.text2))
-        if (tiles.any { it.key == "ours" }) BasicText("Y  frontBlue's picture", Modifier.clickable(interactionSource = null, indication = null) { SystemPic.askOurs(ctx as Activity, d, all = false) }, style = style(u, 19f, color = C.text2))
+        if (tiles.any { it.key == "ours" }) BasicText(if (d.app != null) "Y  The app's icon" else "Y  frontBlue's picture", Modifier.clickable(interactionSource = null, indication = null) { SystemPic.askOurs(ctx as Activity, d, all = false) }, style = style(u, 19f, color = C.text2))
         BasicText("B  Back", style = style(u, 19f, color = C.text2))
     }
 }

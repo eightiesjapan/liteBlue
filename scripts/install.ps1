@@ -19,7 +19,7 @@ function Test-Apk($path, [long]$expectedSize) {
 
 function Get-Apk($id) {
     # 1) Offline: user-provided APK in apks\
-    $patterns = @{ retroarch = 'RetroArch*.apk'; launcher = 'liteBlue-frontBlue-*.apk'; armsx2 = 'ARMSX2*.apk'; melonds = 'melonDS*.apk'; files = 'MaterialFiles*.apk'; helper = 'liteBlue-helper-*.apk' }
+    $patterns = @{ retroarch = 'RetroArch*.apk'; launcher = 'liteBlue-frontBlue-*.apk'; armsx2 = 'ARMSX2*.apk'; melonds = 'melonDS*.apk'; dolphin = 'Dolphin*.apk'; files = 'MaterialFiles*.apk'; helper = 'liteBlue-helper-*.apk' }
     $local = Get-ChildItem -Path $LocalApkDir -Filter $patterns[$id] -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($local -and (Test-Apk $local.FullName 0)) { Write-Ok "$id : using local file apks\$($local.Name)"; return $local.FullName }
     if ($id -eq 'helper' -and (Test-Path $HelperDevBuild)) { Write-Ok 'helper: using the local build'; return $HelperDevBuild }
@@ -57,6 +57,7 @@ try {
     $script:Adb = Find-Adb
     Wait-ForDevice
     Restore-UsbAppCheck   # in case an earlier run was cut off while it was paused
+    Reset-TapScreen       # the same for the screen layout
 
     # 1. Device + firmware check
     Write-Step 'Checking device'
@@ -65,7 +66,11 @@ try {
     $device = Get-ConnectedDevice
     if (-not $device) { throw "liteBlue doesn't know this handheld (found '$model'). Right now it works on the Anbernic RG406V. Nothing was changed." }
     Write-Ok "Anbernic $($device.Name) detected"
-    if (-not $device.Ready) { throw "liteBlue isn't ready for the $($device.Name) yet. Nothing was changed." }
+    if (-not $device.Ready) {
+        Write-DeviceName $device.Name "IS CONNECTED (firmware $fw)"
+        Write-Host ''
+        throw "liteBlue isn't ready for the $($device.Name) yet. Nothing was changed."
+    }
     # Older than V1.30 (RG406V): refuse. Those builds lack Anbernic's Control Center (side button), and a later
     # update to 1.30 would bring back apps that take the Home screen from liteBlue.
     if ($device.MinFw -and $fw -match '^V(\d+)\.(\d+)') {
@@ -90,31 +95,30 @@ try {
     if ($update) {
         $Steps = 5   # getting ready, update/repair, downloading, updating/repairing, done
         Write-Banner (++$b) $Steps 'update or repair'
-        $from = if ($state.Version) { "liteBlue $($state.Version)" } else { 'An earlier liteBlue test version' }
-        Write-Host ''
-        Write-Host "    Anbernic $($device.Name) detected (firmware $fw)." -ForegroundColor Cyan
-        Write-Host "    $from found on it." -ForegroundColor Cyan
+        $from = if ($state.Version) { "liteBlue $($state.Version)" } else { 'an earlier liteBlue test version' }
+        Write-DeviceName $device.Name "IS CONNECTED (firmware $fw, $from is on it)"
         $news = Get-VersionNews $state.Version (Get-NewestLiteBlue)
-        if ($news.Text) { Add-Time $news.Text; Write-Host "    $($news.Text)" -ForegroundColor Cyan }
+        if ($news.Text) { Add-Time $news.Text; Write-NewsBox $news.Text }
         Write-Host '    Your games, saves and game art stay either way. (Clean start: factory reset first.)' -ForegroundColor DarkCyan
-        # Already up to date (or a newer liteBlue is there to download first): Enter = Quit.
-        $upd = switch ($news.State) {
-            'same'  { 'Update anyway (adds what is missing, keeps the settings you changed)' }
-            'ahead' { "Install $PatchLabel over it (older, not recommended)" }
-            default { "Update to $PatchLabel (keeps the settings you changed)" }
-        }
-        if ($news.State -eq 'newer' -and $state.Version -eq $PatchVersion) { $upd = 'Update anyway with this older installer (adds what is missing, keeps the settings you changed)' }
-        $pick = Read-Choice 'What should the installer do?' @(
-            $upd,
-            'Repair (RetroArch back to liteBlue''s settings, missing apps and cores back, frontBlue as Home)',
-            "Fix Redream (installed it, but L2 / R2 don't work?)`nOnly fixes the triggers. Save your game first: Redream gets closed.",
-            'Quit') $(if ($news.State -eq 'old') { 1 } else { 4 })
-        if ($pick -eq 4) { throw 'Cancelled - nothing was changed.' }
-        if ($pick -eq 3) { Add-Time 'mode: Redream fix'; Invoke-RedreamFix $installed; return }   # only this, no restart
-        $repair = ($pick -eq 2)
+        # Update is only offered when this installer is newer than the liteBlue on the handheld (user, 2026-12-28).
+        $menu = @(Get-RerunMenu $state.Version)
+        $default = if ($menu[0].Id -eq 'update' -and $news.State -eq 'old') { 1 } else { $menu.Count }   # otherwise Enter = Quit
+        $pick = $menu[(Read-Choice 'What should the installer do?' @($menu | ForEach-Object { $_.Text }) $default) - 1].Id
+        if ($pick -eq 'quit') { throw 'Cancelled - nothing was changed.' }
+        if ($pick -eq 'redream') { Add-Time 'mode: Redream fix'; Invoke-RedreamFix $installed; return }   # only this, no restart
+        $repair = ($pick -eq 'repair')
         if ($repair) { Add-Time 'mode: repair' }
     }
     $tweak = $update -and -not $repair   # keep the user's own changes (update only)
+    # Dolphin (GameCube, Wii). Fresh install: comes with it. Update / Repair: offered when there is none; one that is there is left alone.
+    $wantDolphin = -not (Test-OwnDolphin $installed $update)
+    if ($update -and $wantDolphin) {
+        Write-Host ''
+        Write-Host '    GameCube and Wii games run in Dolphin, and there is no Dolphin on your handheld yet.'
+        Write-Host '    liteBlue installs it with the graphics driver, hotkeys and buttons for each game.'
+        $wantDolphin = Confirm-YesNo 'Install Dolphin, all set up? (recommended)' 'n for no'
+        if (-not $wantDolphin) { Write-Info2 'Dolphin was skipped. Changed your mind? Run the installer again and pick Repair.' }
+    }
 
     # 2. Fresh-reset check: third-party apps the user installed themselves
     $own = @(Invoke-Adb shell pm list packages -3 -f --user 0 | Where-Object { $_ -match '^package:/data/app/' } |
@@ -135,19 +139,18 @@ try {
         # The main thing first: what liteBlue does, and the one "go" question. Extras come after.
         Write-Banner (++$b) $Steps 'what liteBlue does'
         Show-Notes
+        Write-DeviceName $device.Name "IS CONNECTED (firmware $fw)"
         $rm = @($apps.Remove | Where-Object { $installed -contains $_.Package })
         $emus = @($rm | Where-Object { $_.Description -like 'Emulator:*' }).Count
         Write-Host ''
-        Write-Host "    Anbernic $($device.Name) detected (firmware $fw). This is what it will get:" -ForegroundColor Cyan
-        Write-Host ''
         Write-Host "    Removes:  $emus old preinstalled emulators + $($rm.Count - $emus) unused apps (list: apps.txt)"
         Write-Host "    Installs: frontBlue (game launcher, your Home screen), RetroArch with $(@(Get-RetroArchCoreNames).Count) cores,"
-        Write-Host '              ARMSX2 (PS2), melonDS (DS), Material Files, side button helper'
+        Write-Host '              ARMSX2 (PS2), melonDS (DS), Dolphin (GameCube, Wii), Material Files, side button helper'
         Write-Host '    Sets up:  controls, hotkeys and screens per system, system pictures, dark mode,'
         Write-Host '              hidden navigation bar, side button = Control Center'
         Write-Host ''
         Write-Host '    Takes a few minutes. Back to stock any time: factory reset.' -ForegroundColor DarkCyan
-        if (-not (Confirm-YesNo 'Install liteBlue?')) { throw 'Cancelled - nothing was changed.' }
+        if (-not (Confirm-YesNo "Would you like to go ahead and install liteBlue on this $($device.Name)?")) { throw 'Cancelled - nothing was changed.' }
         Write-Banner (++$b) $Steps 'your choices'
         # Pixel perfect or retro look (shaders)
         $retroLook = Read-RetroLook
@@ -159,8 +162,15 @@ try {
     # RetroArch + liteBlue are required; ARMSX2 is installed by default but skipped (warning) if unavailable.
     Write-Banner (++$b) $Steps 'downloading (on this computer)'
     Write-Step 'Downloading apps and cores'
+    $order = @('retroarch', 'launcher', 'armsx2', 'melonds', 'dolphin', 'files', 'helper')
+    $pkgOf = @{ retroarch = $RaPkg; launcher = $LauncherPkg; armsx2 = 'com.armsx2'; melonds = $MelonPkg; dolphin = $DolphinPkg; files = $FilesPkg; helper = $HelperPkg }
+    $nameOf = @{ retroarch = 'RetroArch'; launcher = 'frontBlue'; armsx2 = 'ARMSX2'; melonds = 'melonDS'; dolphin = 'Dolphin'; files = 'Material Files'; helper = 'side button helper' }
+    # Update: apps that are there in the tested version or a newer one are not downloaded and not touched.
+    $ready = @(if ($update) { $order | Where-Object { $Pinned[$_] -and (Test-VersionReady (Get-AppVersion $pkgOf[$_]) $Pinned[$_].Version) } })
     $apk = @{}
-    $apk.retroarch = Get-Apk 'retroarch'
+    foreach ($id in $ready) { if ($id -ne 'dolphin') { $apk[$id] = 'installed'; Write-Ok "$($nameOf[$id]): already there" } }
+    if ($update -and (Test-OwnDolphin $installed $true)) { Write-Ok 'Dolphin: already there, it stays exactly as you set it up' }
+    if (-not $apk.retroarch) { $apk.retroarch = Get-Apk 'retroarch' }
     $apk.launcher = Get-Apk 'launcher'
     # System pictures for this handheld's screen. Update: only when this patch has newer ones.
     $picPack = $PicturePacks[$device.Pictures].File
@@ -172,14 +182,19 @@ try {
         if ($picDir) { Write-Ok "System pictures for the $($device.Name) ready ($($device.Pictures))" }
         else { Write-Warn2 'The system pictures could not be downloaded: frontBlue shows plain backgrounds. Run the installer again later and pick Repair.' }
     }
-    try { $apk.armsx2 = Get-Apk 'armsx2' }
+    try { if (-not $apk.armsx2) { $apk.armsx2 = Get-Apk 'armsx2' } }
     catch { Write-Warn2 "ARMSX2 could not be downloaded ($($_.Exception.Message)). It will be skipped." }
-    try { $apk.melonds = Get-Apk 'melonds' }
+    try { if (-not $apk.melonds) { $apk.melonds = Get-Apk 'melonds' } }
     catch { Write-Warn2 "melonDS could not be downloaded ($($_.Exception.Message)). DS games run in RetroArch instead." }
+    # Dolphin: never replaces or changes one that is there ($wantDolphin, see above).
+    if ($wantDolphin) {
+        try { $apk.dolphin = Get-Apk 'dolphin' }
+        catch { Write-Warn2 "Dolphin could not be downloaded ($($_.Exception.Message)). For GameCube and Wii install it yourself: dolphin-emu.org." }
+    }
     if ($retroLook) {
         foreach ($sp in Get-SlangShaders $systems) { Write-Ok "Shader ready: $(Split-Path $sp -Leaf)" }
     }
-    try { $apk.files = Get-Apk 'files' }
+    try { if (-not $apk.files) { $apk.files = Get-Apk 'files' } }
     catch { Write-Warn2 "Material Files could not be downloaded ($($_.Exception.Message)). Files by Google is kept." }
     try { $apk.helper = Get-Apk 'helper' }
     catch { Write-Warn2 "liteBlue Helper (side button) could not be downloaded ($($_.Exception.Message)). The side button will simply do nothing." }
@@ -209,6 +224,7 @@ try {
         $mali = Get-MaliSX2
         if ($mali) { Write-Ok "MaliSX2 $($MaliSX2.Version) GPU driver for ARMSX2 ready" }
     }
+    $dolphinMali = if ($apk.dolphin) { if ($mali) { $mali } else { Get-MaliSX2 } }
 
     # 5. Install / update (the "go" was given on the 'what liteBlue does' or 'update' screen)
     if (-not $update) { Write-Banner (++$b) $Steps 'installing (hands off the handheld)' }
@@ -217,15 +233,10 @@ try {
     Show-Notes
     # Apps to install: on an update only those not there yet or in another version (our helper: always,
     # it is small and keeps no data). Updating in place keeps each app's data and settings.
-    $order = @('retroarch', 'launcher', 'armsx2', 'melonds', 'files', 'helper')
-    $pkgOf = @{ retroarch = $RaPkg; launcher = $LauncherPkg; armsx2 = 'com.armsx2'; melonds = $MelonPkg; files = $FilesPkg; helper = $HelperPkg }
-    $nameOf = @{ retroarch = 'RetroArch'; launcher = 'frontBlue'; armsx2 = 'ARMSX2'; melonds = 'melonDS'; files = 'Material Files'; helper = 'side button helper' }
-    $toInstall = @($order | Where-Object { $apk[$_] })
-    if ($update) {
-        $toInstall = @($toInstall | Where-Object { -not $Pinned[$_] -or -not ((Get-AppVersion $pkgOf[$_]) -match ('^' + [regex]::Escape($Pinned[$_].Version) + '(_|$)')) })   # RetroArch says 1.22.2_GIT
-    }
+    $toInstall = @($order | Where-Object { $apk[$_] -and $ready -notcontains $_ })
     # An update removes nothing: an app on the list that is there again was put back by the user (e.g. from the Play Store).
     $toRemove = if ($update) { @() } else { @($apps.Remove | Where-Object { $installed -contains $_.Package }) }
+    if (-not $wantDolphin) { $toRemove = @($toRemove | Where-Object { $_.Package -ne $DolphinPkg }) }
     # Repair: only the stock apps that take the Home screen from liteBlue, if a firmware update brought them back.
     if ($repair) { $toRemove = @($apps.Remove | Where-Object { $HomeThieves -contains $_.Package -and $installed -contains $_.Package }) }
     # Files by Google is only replaced when the Files shortcut is there to take its place.
@@ -342,6 +353,8 @@ try {
         Write-Step 'Enabling the side button helper'
         # Rotation guard: lets the helper put the landscape lock back if the firmware resets it
         Invoke-Adb shell appops set $HelperPkg WRITE_SETTINGS allow -AllowFail | Out-Null
+        # Without this Android hides the helper's short messages ("Background apps closed").
+        Invoke-Adb shell pm grant $HelperPkg android.permission.POST_NOTIFICATIONS -AllowFail | Out-Null
         $cur = (Invoke-Adb shell settings get secure enabled_accessibility_services -AllowFail | Select-Object -First 1)
         $list = @(("$cur" -split ':') | Where-Object { $_ -and $_ -ne 'null' -and $_ -ne $HelperService })
         $list += $HelperService
@@ -397,14 +410,16 @@ try {
     Invoke-Adb shell settings put system screen_off_timeout 600000 -AllowFail | Out-Null
     Write-Ok 'Screen timeout: 10 minutes'
     }
-    # Auto-rotate off, locked to landscape (the panel is natively portrait: rotation 1 = landscape)
-    Invoke-Adb shell settings put system user_rotation 1 -AllowFail | Out-Null
+    # Auto-rotate off, locked to landscape (which rotation that is depends on the panel)
+    Invoke-Adb shell settings put system user_rotation (Get-LandscapeRotation) -AllowFail | Out-Null
     Invoke-Adb shell settings put system accelerometer_rotation 0 -AllowFail | Out-Null
     # No "fixed to user rotation": with it fixed-landscape apps run in a small window. The
     # helper's rotation guard keeps the lock above in place.
     Invoke-Adb shell wm fixed-to-user-rotation default -AllowFail | Out-Null
     Write-Ok 'Screen locked to landscape (no auto-rotate)'
 
+    # From here on the installer taps through other apps' screens: the same layout on every handheld meanwhile.
+    Set-TapScreen
     if (-not $update) {
     # 9a. No lock screen: boot and wake straight into liteBlue (also needed for 9b's screen automation).
     #     Only when the user has no PIN/pattern set; a secure lock is never touched.
@@ -441,10 +456,10 @@ try {
     if ($apk.retroarch -and $raInstalled) {
         Write-Step 'Setting up RetroArch'
         $skip = @()
-        if (Install-RetroArchProfiles -AddOnly:$tweak) { Write-Ok 'RG406V controller profile added to RetroArch' }
+        if (Install-RetroArchProfiles -AddOnly:$tweak) { Write-Ok 'Controller profile added to RetroArch' }
         else {
             $skip = $RaHotkeyKeys
-            Write-Warn2 'Could not add the RG406V controller profile to RetroArch, so the L3 hotkeys are left out (save / load from the menu instead).'
+            Write-Warn2 'Could not add the controller profile to RetroArch, so the L3 hotkeys are left out (save / load from the menu instead).'
         }
         # A new install starts with the answers given here, not with what an older frontBlue left behind.
         if (-not $update) { Invoke-Adb shell "rm -f $RaChoices; rm -rf $RecordDir/frontblue" -AllowFail | Out-Null }
@@ -550,6 +565,20 @@ try {
         }
     } elseif ($update -and $melonDone -and (Get-InstalledPackages) -contains $MelonPkg) { $melonOk = $true }
 
+    # 10b3. Dolphin (GameCube, Wii): only the one just installed ($apk.dolphin = there was none before).
+    #       frontBlue hands it each game itself, so it needs no games folder.
+    if ($apk.dolphin -and ((Get-InstalledPackages) -contains $DolphinPkg)) {
+        Write-Step 'Setting up Dolphin (GameCube, Wii)'
+        $df = @(Set-Dolphin $dolphinMali)
+        if ($df -notcontains 'settings') { Invoke-Adb shell settings put global liteblue_dolphin 1 -AllowFail | Out-Null }
+        if (-not $df) { Write-Ok "Dolphin: buttons, hotkeys, original resolution, MaliSX2 $($MaliSX2.Version) GPU driver" }
+        elseif ($df -contains 'settings') { Write-Warn2 'Could not set Dolphin up. GameCube and Wii games still start: set the buttons in Dolphin > Settings > GameCube Input / Wii Input.' }
+        else {
+            if ($df -contains 'GPU driver') { Write-Warn2 'Dolphin works, but without the faster GPU driver (Dolphin > Settings > Graphics Settings > GPU Driver).' }
+            if ($df -contains 'Wii button layouts') { Write-Warn2 'Dolphin works, but every Wii game gets the same buttons (the layouts for single games could not be copied).' }
+        }
+    }
+
     # 10c. liteBlue finds the ROMs folder by itself (SD card or internal storage): just say what is in it.
     $linked = [bool]$roms; $coresOk = [bool]$coresOk
     if ($lbInstalled -and $roms) {
@@ -568,6 +597,7 @@ try {
         if (Set-DefaultLights) { Write-Ok 'Stick lights: liteBlue (change them in frontBlue: Settings > Screen and lights)' }
         else { Write-Info2 'The stick lights kept their old pattern. In frontBlue: Settings > Screen and lights > Pattern > liteBlue.' }
     }
+    Reset-TapScreen
     # 11. Snappier and quieter: shorter animations, apps compiled ahead of time, no background scanning, no vibration
     Write-Step 'Making it snappier'
     if (-not $update) {
@@ -597,13 +627,16 @@ try {
     # without that, and settings written just before (the version marker) were lost.
     Invoke-Adb shell 'svc power reboot || reboot' -AllowFail | Out-Null
     $cleaned = Remove-Downloads
-    Write-Finished $false $log $cleaned $linked $(if ($repair) { 'repair' } elseif ($update) { 'update' } else { 'install' })
+    # An update from before 1.0: tell people where the new systems' games go (their ROMs folder has no such folders yet).
+    $newSystems = $update -and -not $repair -and (-not $state.Version -or $state.Version -like '0.*')
+    Write-Finished $false $log $cleaned $linked -newSystems $newSystems -mode $(if ($repair) { 'repair' } elseif ($update) { 'update' } else { 'install' })
 }
 catch {
     Write-Err $_.Exception.Message
 }
 finally {
     try { if ($script:UsbCheckPaused) { Restore-UsbAppCheck } } catch { }
+    try { if ($script:TapScreen) { Reset-TapScreen } } catch { }
     try { if ($script:Busy) { & $script:Adb shell settings delete global liteblue_busy 2>$null | Out-Null } } catch { }
     # Our own copy of adb (tools\) keeps running in the background and would lock the folder: stop it,
     # so the user can delete the whole patch folder afterwards. A system-wide adb is left alone.

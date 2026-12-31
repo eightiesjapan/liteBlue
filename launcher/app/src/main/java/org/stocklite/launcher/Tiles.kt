@@ -271,8 +271,8 @@ private fun SystemInfo(u: Units, e: SystemEntry, front: Boolean, full: Boolean, 
         alpha = ease(((0.48f - abs(d())) / 0.48f).coerceIn(0f, 1f)) * gone(); if (full) translationX = d() * u.px(90f)
     }) {
         BasicText(e.def.name, style = style(u, 32f, FontWeight.Bold), maxLines = 1)
-        val count = when (val c = e.games.size) { 0 -> "No games"; 1 -> "1 game"; else -> "$c games" }
-        BasicText("${e.def.year}  •  $count" + if (e.def.id in Bios.without) "  •  BIOS missing" else "", Modifier.offset(y = u.dp(42f)), style = style(u, 19f, color = Color(0xFFC3CFDE)))
+        val count = e.count
+        BasicText(e.def.since() + count + if (e.def.id in Bios.without) "  •  BIOS missing" else "", Modifier.offset(y = u.dp(42f)), style = style(u, 19f, color = Color(0xFFC3CFDE)))
         strip?.let { Image(it, null, Modifier.offset(y = u.dp(82f - PILE * PILE_Y)).size(u.dp(712f), u.dp(104f + PILE * PILE_Y)).graphicsLayer { alpha = show; if (full) translationY = (1f - show) * u.px(26f) }, contentScale = ContentScale.FillBounds) }
     }
 }

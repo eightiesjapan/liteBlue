@@ -61,7 +61,8 @@ object Nav {
     fun current(): SystemEntry? = Library.systems.getOrNull(sys)
 
     /** Open the game list of system [i] (also used by touch). */
-    fun open(i: Int) { openSystem(i); page = 0; jump = null; details = false; screen = Screen.Games }
+    fun open(i: Int) { Library.systems.getOrNull(i)?.def?.app?.let { Own.start(it); return }          // an app of the user's just starts
+        openSystem(i); page = 0; jump = null; details = false; screen = Screen.Games }
 
     private fun openSystem(i: Int) {
         val list = Library.systems
@@ -128,10 +129,10 @@ object Nav {
         if (sys >= n) sys = (n - 1).coerceAtLeast(0)
         // Start on a game (list, Faves, details): its art page.
         if (code == KeyEvent.KEYCODE_BUTTON_START && repeat == 0) {
-            if (screen == Screen.Games) current()?.let { s -> s.games.getOrNull(game)?.let { Edit.open(s, it) } }
-            else if (tab == Tab.Faves) Library.faveItems.getOrNull(fave)?.let { Edit.open(it.first, it.second) }
+            if (screen == Screen.Games) current()?.let { s -> s.games.getOrNull(game)?.let { g -> g.app?.let { Own.edit(it) } ?: Edit.open(s, g) } }
+            else if (tab == Tab.Faves) Library.faveItems.getOrNull(fave)?.let { (s, g) -> g.app?.let { Own.edit(it) } ?: Edit.open(s, g) }
             else if (tab == Tab.Recent) Library.recentItems.getOrNull(recent)?.let { (s, g) ->
-                (ctx as? android.app.Activity)?.let { ask(it, g.name, listOf("Change its art" to { Edit.open(s, g) },
+                (ctx as? android.app.Activity)?.let { ask(it, g.name, listOf("Change its art" to { g.app?.let { Own.edit(it) } ?: Edit.open(s, g) },
                     "Remove from Recent" to { details = false; Library.forgetRecent(g.path); message = "Removed from Recent" })) }
             }
             return true
@@ -196,7 +197,7 @@ object Nav {
                         code == KeyEvent.KEYCODE_BUTTON_Y -> if (repeat == 0) {
                             message = if (Library.toggleFave(items[tabAt].second.path)) "Added to Faves" else "Removed from Faves"
                         }
-                        key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_DPAD_DOWN -> { if (repeat == 0) page = 1 - page }
+                        key == KeyEvent.KEYCODE_DPAD_UP || key == KeyEvent.KEYCODE_DPAD_DOWN -> { if (repeat == 0 && Themes.theme != Theme.Emotion) page = 1 - page }
                         else -> return false
                     }
                 }
@@ -205,7 +206,13 @@ object Nav {
                     if (apps.isEmpty()) return isA(code) || code in KeyEvent.KEYCODE_DPAD_UP..KeyEvent.KEYCODE_DPAD_RIGHT
                     val c = APP_COLS
                     app = app.coerceIn(0, apps.size - 1)
+                    val light = Themes.theme == Theme.Emotion
                     when {
+                        // Emotion: one app at a time, like its games.
+                        light && AppFly.app != null -> {}
+                        light && (code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_BUTTON_L2) -> if (moveOk(repeat)) app = Math.floorMod(app - 1, apps.size)
+                        light && (code == KeyEvent.KEYCODE_DPAD_RIGHT || code == KeyEvent.KEYCODE_DPAD_DOWN || code == KeyEvent.KEYCODE_BUTTON_R2) -> if (moveOk(repeat)) app = Math.floorMod(app + 1, apps.size)
+                        light && isA(code) -> if (repeat == 0) AppFly.open(apps[app])
                         code == KeyEvent.KEYCODE_DPAD_LEFT -> app = if (app > 0) app - 1 else apps.size - 1
                         code == KeyEvent.KEYCODE_DPAD_RIGHT -> app = if (app < apps.size - 1) app + 1 else 0
                         code == KeyEvent.KEYCODE_DPAD_UP -> app = if (app >= c) app - c else if (repeat == 0) {
@@ -247,15 +254,15 @@ object Nav {
                     }
                 }
                 tab == Tab.Settings && settingsPage == 5 -> {                   // system pictures: A = change
-                    val c = SystemPic.COLS
-                    val count = Library.systems.size
+                    val c = SystemPic.COLS; val pics = SystemPic.list()
+                    val count = pics.size
                     when {
                         code == KeyEvent.KEYCODE_DPAD_LEFT -> if (sysPic > 0) sysPic--
                         code == KeyEvent.KEYCODE_DPAD_RIGHT -> if (sysPic < count - 1) sysPic++
                         code == KeyEvent.KEYCODE_DPAD_UP -> if (sysPic >= c) sysPic -= c
                         code == KeyEvent.KEYCODE_DPAD_DOWN -> sysPic = if (sysPic + c < count) sysPic + c else if (sysPic / c < (count - 1) / c) count - 1 else sysPic
-                        isA(code) -> if (repeat == 0) (ctx as? android.app.Activity)?.let { a -> Library.systems.getOrNull(sysPic)?.let { SystemPic.change(a, it.def) } }
-                        code == KeyEvent.KEYCODE_BUTTON_Y -> if (repeat == 0) (ctx as? android.app.Activity)?.let { a -> Library.systems.getOrNull(sysPic)?.let { SystemPic.askOurs(a, it.def, all = true) } }
+                        isA(code) -> if (repeat == 0) (ctx as? android.app.Activity)?.let { a -> pics.getOrNull(sysPic)?.let { SystemPic.change(a, it.def) } }
+                        code == KeyEvent.KEYCODE_BUTTON_Y -> if (repeat == 0) (ctx as? android.app.Activity)?.let { a -> pics.getOrNull(sysPic)?.let { SystemPic.askOurs(a, it.def, all = true) } }
                         else -> return false
                     }
                 }
@@ -272,7 +279,7 @@ object Nav {
                 tab == Tab.Settings && settingsPage == 6 -> when {              // Themes: left/right = theme, down = its options
                     code == KeyEvent.KEYCODE_DPAD_LEFT -> if (themeRow == 0 && moveOk(repeat)) themeAt = Math.floorMod(themeAt - 1, Theme.entries.size)
                     code == KeyEvent.KEYCODE_DPAD_RIGHT -> if (themeRow == 0 && moveOk(repeat)) themeAt = Math.floorMod(themeAt + 1, Theme.entries.size)
-                    code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN -> if (repeat == 0) { themeRow = Math.floorMod(themeRow + (if (code == KeyEvent.KEYCODE_DPAD_UP) -1 else 1), if (Themes.look().cards) 3 else 2); if (themeRow == 0) themeAt = Themes.theme.ordinal }
+                    code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN -> if (repeat == 0) { themeRow = Math.floorMod(themeRow + (if (code == KeyEvent.KEYCODE_DPAD_UP) -1 else 1), if (Themes.theme == Theme.Emotion) 1 else if (Themes.look().cards) 3 else 2); if (themeRow == 0) themeAt = Themes.theme.ordinal }
                     isA(code) -> if (repeat == 0) { if (themeRow == 1) openThemeOptions() else if (themeRow == 2) openListOptions() else Themes.use(Theme.entries[themeAt]) }
                     else -> return false
                 }
@@ -334,11 +341,11 @@ object Nav {
                     // Left/right move through the games like the systems screen (wraps); up = video, down = cover.
                     KeyEvent.KEYCODE_DPAD_LEFT -> if (moveOk(repeat)) game = if (game > 0) game - 1 else games.size - 1
                     KeyEvent.KEYCODE_DPAD_RIGHT -> if (moveOk(repeat)) game = if (game < games.size - 1) game + 1 else 0
-                    KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> if (repeat == 0) page = 1 - page   // either way: video <-> cover
+                    KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> if (repeat == 0 && Themes.theme != Theme.Emotion) page = 1 - page   // either way: video <-> cover
                     KeyEvent.KEYCODE_BUTTON_L1 -> { game = letterJump(games, game, -1); jump = letter(games[game]) to ++jumps }
                     KeyEvent.KEYCODE_BUTTON_R1 -> { game = letterJump(games, game, +1); jump = letter(games[game]) to ++jumps }
-                    KeyEvent.KEYCODE_BUTTON_L2 -> if (sys > 0) { rememberGame(); openSystem(sys - 1) }
-                    KeyEvent.KEYCODE_BUTTON_R2 -> if (sys < n - 1) { rememberGame(); openSystem(sys + 1) }
+                    KeyEvent.KEYCODE_BUTTON_L2 -> (sys - 1 downTo 0).firstOrNull { Library.systems[it].def.app == null }?.let { rememberGame(); openSystem(it) }
+                    KeyEvent.KEYCODE_BUTTON_R2 -> (sys + 1 until n).firstOrNull { Library.systems[it].def.app == null }?.let { rememberGame(); openSystem(it) }
                     KeyEvent.KEYCODE_BUTTON_Y -> if (repeat == 0) {
                         val on = Library.toggleFave(games[game].path)
                         message = if (on) "Added to Faves" else "Removed from Faves"
@@ -432,7 +439,7 @@ object Nav {
         if (!sega && Themes.rows().getOrNull(i) is Sega) { sampleOpen = false; sampleGame = 0; sampleSys = Library.systems.indexOfFirst { it.def.id == "md" }.coerceAtLeast(0) }
     }
     /** The samples start here: the first system that has games. */
-    fun firstSystem() = Library.systems.indexOfFirst { it.games.isNotEmpty() }.coerceAtLeast(0)
+    fun firstSystem() = Library.systems.indexOfFirst { it.games.isNotEmpty() && it.def.app == null && it.def.id != OwnApp.GROUP }.coerceAtLeast(0)
 
     /** The game list of the theme in use; the sample starts with the first system that has games. */
     fun openListOptions() { listAt = Themes.look().list.ordinal; sampleSystem(0); sampleOpen = true; settingsPage = 8 }
@@ -460,7 +467,7 @@ object Nav {
             ArtRow.New -> Scraper.getNew(act)
             ArtRow.Fix -> { missing = 0; listSystem = null; settingsPage = 4 }
             ArtRow.Clear -> Scraper.clearDialog(act)
-            ArtRow.Systems -> { sysPic = sys; settingsPage = 5 }
+            ArtRow.Systems -> { sysPic = SystemPic.list().indexOfFirst { it.def.id == Library.systems.getOrNull(sys)?.def?.id }.coerceAtLeast(0); settingsPage = 5 }
             ArtRow.Games -> { sysRow = 0; settingsPage = 3 }
         }
     }

@@ -308,7 +308,7 @@ object Scraper {
             val unknown = lines(File(dir, ".notfound")).toHashSet()
             val noVideo = lines(File(dir, ".novideo")).toHashSet()
             val mine = e.games.map { g ->
-                val b = File(g.path).nameWithoutExtension
+                val b = artBase(g.path)
                 Item(e.def, g, b, b in covers, b in backs, b in videos, if (b in unknown) 2 else if (b in info) 1 else 0, b in noVideo)
             }
             h += Have(e.def.id, e.def.name, mine.size, mine.count { it.back }, mine.count { it.cover }, mine.count { it.video })
@@ -441,7 +441,7 @@ object Scraper {
             var why: String? = null
             val all = try {
                 // Same system first; nothing there: the same game on any other system.
-                find(u, p, text, m.def.ssid).ifEmpty { find(u, p, text, null) }
+                (if (m.def.ssid.isEmpty()) emptyList() else find(u, p, text, m.def.ssid)).ifEmpty { find(u, p, text, null) }
             } catch (e: Stop) { why = e.message; emptyList() }
             catch (e: java.net.UnknownHostException) { why = "No internet - connect to Wi-Fi first"; emptyList() }
             catch (e: Exception) { Log.w(TAG, "search: ${e.javaClass.simpleName}"); why = "ScreenScraper didn't answer - try again"; emptyList() }
@@ -485,12 +485,12 @@ object Scraper {
         forgetOffers()
         pics.set(0); vids.set(0)
         Thread {
-            val dir = File(root, m.def.id)
+            val dir = File(root, m.def.media)
             val msg = try {
                 // The user says which game it is: earlier downloads are replaced, the user's own pictures stay.
                 val need = listOf("fanart" to Art.BACK, "box-2D" to Art.COVER, "video" to Art.VIDEO).filter { !Art.own(dir, it.second, m.base) }.map { it.first }
                 val job = Job(m.def, m.game, dir, m.base, need, hit.id)
-                val jeu = lookUp(m.def, m.game, hit.id, u, p) ?: hit.jeu
+                val jeu = (if (m.game.app != null) null else lookUp(m.def, m.game, hit.id, u, p)) ?: hit.jeu
                 // Some entries have next to nothing: then the same game on other systems helps out.
                 val same = if (kinds(jeu).containsAll(need)) emptyList() else try { find(u, p, hit.name, null).filter { it.id != hit.id && it.names.any { n -> n in hit.names } } }
                     catch (e: Stop) { throw e } catch (e: Exception) { Log.w(TAG, "same game: ${e.javaClass.simpleName}"); emptyList() }
@@ -562,7 +562,7 @@ object Scraper {
             u == null || p == null || !signedIn -> "Sign in to see ScreenScraper's (Settings > Artwork)"
             status.running -> "Wait until the download is finished"
             !online(ctx) -> "No internet - connect to Wi-Fi first"
-            m.def.ssid.isEmpty() -> "ScreenScraper doesn't have this system"
+            m.def.ssid.isEmpty() && m.game.app == null -> "ScreenScraper doesn't have this system"
             else -> null
         }
         if (why != null) { offers = Offers(m.game.path, note = why); return }
@@ -575,13 +575,14 @@ object Scraper {
             var note: String? = null
             try {
                 galleryDir(app).deleteRecursively()
-                val dir = File(app.getExternalFilesDir("media"), m.def.id)
-                val jeu = lookUp(m.def, m.game, ids(dir)[m.base], u!!, p!!)
+                val dir = File(app.getExternalFilesDir("media"), m.def.media)
+                // An app: there is no system to ask about, every game of its name counts.
+                val jeu = if (m.game.app != null) null else lookUp(m.def, m.game, ids(dir)[m.base], u!!, p!!)
                 if (jeu != null) { all += offersOf(jeu, m.def.name, seen); show(loading = true) }
                 // The same game on other systems: often has another picture, and nearly always another video.
                 val names = (jeu?.let { texts(it, "noms").map { n -> Art.plain(n.optString("text")) } } ?: emptyList()).ifEmpty { listOf(plain(m.game.name)) }
                 val same = names.map { bare(it) }.toSet()
-                val (code, body) = get("$API/jeuRecherche.php?" + query(auth(u, p) + ("recherche" to names.first())))
+                val (code, body) = get("$API/jeuRecherche.php?" + query(auth(u!!, p!!) + ("recherche" to names.first())))
                 if (code == 200) {
                     val found = JSONObject(body).getJSONObject("response").optJSONArray("jeux")
                     val others = (0 until (found?.length() ?: 0)).mapNotNull { found!!.optJSONObject(it) }.filter { j ->
@@ -664,16 +665,20 @@ object Scraper {
 
     fun forgetSystemOffers() { sysRun++; sysOffers = SysOffers() }
 
+    /** The user's apps and Android Games: no system of ScreenScraper's, their artwork is searched on all of them. */
+    private val SystemDef.free get() = app != null || id == OwnApp.GROUP
     private fun whyNot(ctx: Context, def: SystemDef) = when {
         user == null || prefs.getString("pass", null) == null || !signedIn -> "Sign in to ScreenScraper for more"
         status.running -> "A download is running"
         !online(ctx) -> "Connect to Wi-Fi for more"
-        def.ssid.isEmpty() -> "ScreenScraper doesn't have this system"
+        def.ssid.isEmpty() && !def.free -> "ScreenScraper doesn't have this system"
         else -> null
     }
 
     /** ScreenScraper's pictures of the system itself; with [text]: the artwork of any game of that name on this system. */
     fun loadSystemOffers(ctx: Context, def: SystemDef, text: String? = null) {
+        if (def.app != null && text == null) { loadSystemOffers(ctx, def, def.name); return }          // an app: artwork of its name, on any system
+        if (def.free && text == null) { sysOffers = SysOffers(def.id, false, note = whyNot(ctx, def)?.takeIf { !signedIn }); return }      // Android Games: only what is searched for
         val was = sysOffers.takeIf { it.id == def.id } ?: SysOffers(def.id)
         val why = whyNot(ctx, def)
         if (why != null) { sysOffers = SysOffers(def.id, false, was.list, was.found, why); return }
@@ -689,7 +694,7 @@ object Scraper {
                     galleryDir(app).deleteRecursively()
                     list = systemOffers(systemMedias(u, p)[def.ssid])
                 } else {
-                    val (code, body) = get("$API/jeuRecherche.php?" + query(auth(u, p) + ("systemeid" to def.ssid) + ("recherche" to text)))
+                    val (code, body) = get("$API/jeuRecherche.php?" + query(auth(u, p) + (if (!def.free) listOf("systemeid" to def.ssid) else emptyList()) + ("recherche" to text)))
                     if (code != 404) check(code)
                     val a = if (code == 404) null else JSONObject(body).getJSONObject("response").optJSONArray("jeux")
                     val seen = HashSet<String>()
@@ -737,9 +742,9 @@ object Scraper {
      * gives back [f] (offline, signed out, nothing bigger, or the game's artwork is another picture). Not on the main thread.
      */
     fun bigger(ctx: Context, def: SystemDef, game: Game, f: File): File {
-        if (whyNot(ctx, def) != null) return f
+        if (def.free || whyNot(ctx, def) != null) return f
         return try {
-            val base = File(game.path).nameWithoutExtension
+            val base = artBase(game.path)
             val dir = File(ctx.getExternalFilesDir("media"), def.id)
             if (Art.own(dir, Art.BACK, base)) return f
             val md = lookUp(def, game, ids(dir)[base], user!!, prefs.getString("pass", null)!!)?.optJSONArray("medias")?.let { best(it, "fanart") } ?: return f
@@ -748,6 +753,53 @@ object Scraper {
             val to = File(galleryDir(ctx), "game-${Integer.toHexString(game.path.hashCode())}.$ext")
             if ((to.isFile || download(md.getString("url") + "&maxwidth=1920", to)) && Art.same(f, to)) to else f
         } catch (e: Exception) { Log.w(TAG, "bigger: ${e.javaClass.simpleName}"); f }
+    }
+
+    /**
+     * An app of the user's (Own.kt), by its name on any system: the release year (the earliest one) and a picture for its tile; its cover and
+     * details are kept for Recent and Faves. [typed] = the user wrote the name: if it isn't clear, they are asked which game it is.
+     */
+    fun forApp(act: Activity, def: SystemDef, typed: Boolean, done: (year: Int?, pic: File?, note: String?) -> Unit) {
+        whyNot(act, def)?.let { done(null, null, it); return }
+        val u = user!!; val p = prefs.getString("pass", null)!!; val app = act.applicationContext
+        fun take(l: List<Hit>) = Thread {
+            var pic: File? = null
+            // The first year of all its releases: ports come later.
+            val year = l.flatMap { texts(it.jeu, "dates") }.mapNotNull { it.optString("text").take(4).toIntOrNull() }.filter { it in 1970..2100 }.minOrNull()
+            val best = l.sortedByDescending { it.score }; val medias = best.mapNotNull { it.jeu.optJSONArray("medias") }
+            val note = try {
+                val dir = File(app.getExternalFilesDir("media"), def.media); val base = def.app!!
+                saveInfo(best[0].jeu, Art.infoFile(dir, base), best.map { it.jeu })
+                fun get(type: String, size: String, to: (String) -> File): File? = medias.firstNotNullOfOrNull { best(it, type) }?.let { m ->
+                    val ext = m.optString("format", "jpg").lowercase(); if (ext !in setOf("jpg", "jpeg", "png", "webp")) null else to(ext).takeIf { download(m.getString("url") + size, it) } }
+                pic = get("fanart", "&maxwidth=1920") { File(galleryDir(app), "${def.id}.$it") }
+                pic?.let { Art.place(dir, Art.BACK, base, it) }
+                get("box-2D", "&maxheight=720") { File(File(dir, Art.COVER), "$base.$it") }?.let { Art.dropOthers(it) }
+                if (pic == null) "No artwork of it on ScreenScraper" else null
+            } catch (e: Stop) { e.message } catch (e: Exception) { Log.w(TAG, "app: ${e.javaClass.simpleName}"); "ScreenScraper didn't answer" }
+            Log.i(TAG, "app ${def.app}: ${l.size} entries, year $year, picture ${pic != null}")
+            Art.changed(null); Art.onMain { done(year, pic, note) }
+            // Its video comes last: nobody has to wait for it.
+            if (wantVideos) runCatching {
+                val dir = File(app.getExternalFilesDir("media"), def.media); val base = def.app!!
+                val j = Job(def, Game(OwnApp.PRE + base, def.name, ""), dir, base, listOf("video"), null)
+                if (medias.any { getVideo(j, it) }) { Art.onMain { Own.late(base) }; Art.changed(null) }
+            }.onFailure { Log.w(TAG, "app video: ${it.javaClass.simpleName}") }
+        }.start()
+        Thread {
+            var why: String? = null
+            val all = try { find(u, p, def.name, null) } catch (e: Stop) { why = e.message; emptyList() }
+                catch (e: Exception) { Log.w(TAG, "app: ${e.javaClass.simpleName}"); why = "ScreenScraper didn't answer"; emptyList() }
+            val same = all.filter { bare(def.name) in it.names }
+            Art.onMain {
+                val names = all.groupBy { bare(it.name) }.values.toList()
+                if (same.isNotEmpty()) take(same)
+                else if (names.isEmpty() || !typed || act.isFinishing) done(null, null, why ?: "ScreenScraper doesn't know this name. Change it, or pick the year and the picture yourself.")
+                else AlertDialog.Builder(act, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Which game is it?")
+                    .setItems(names.map { l -> listOfNotNull(l[0].name, l.mapNotNull { it.year }.minOrNull()).joinToString("  •  ") }.toTypedArray()) { _, i -> take(names[i]) }
+                    .setNegativeButton("None of them") { _, _ -> done(null, null, null) }.setOnCancelListener { done(null, null, null) }.show().focusFirst()
+            }
+        }.start()
     }
 
     /** Type a game's name: its artwork joins the strip. */
@@ -762,7 +814,7 @@ object Scraper {
         fun go() { val t = name.text.toString().trim(); if (t.isNotEmpty()) loadSystemOffers(act, def, t) }
         val box = LinearLayout(act).apply { setPadding(pad, pad / 2, pad, 0); orientation = LinearLayout.VERTICAL; addView(name) }
         val dlg = AlertDialog.Builder(act, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Artwork of which ${def.name} game?").setView(box)
+            .setTitle(if (def.free) "Search artwork by name" else "Artwork of which ${def.name} game?").setView(box)
             .setPositiveButton("Search") { _, _ -> go() }.setNegativeButton("Cancel", null).create()
         name.setOnEditorActionListener { _, id, e ->
             if (id == EditorInfo.IME_ACTION_SEARCH || e?.action == android.view.KeyEvent.ACTION_DOWN) { dlg.dismiss(); go() }
@@ -785,7 +837,7 @@ object Scraper {
             val notFound = lines(File(dir, ".notfound")).toHashSet()
             val ids = ids(dir)
             for (g in e.games) {
-                val base = File(g.path).nameWithoutExtension
+                val base = artBase(g.path)
                 // New games: never asked for. Otherwise all incomplete ones, also the unknown (ScreenScraper grows all the time).
                 val asked = base in notFound || Art.hasInfo(dir, base)
                 if (sc == Scope.New && asked) continue
@@ -879,7 +931,7 @@ object Scraper {
         if (quotaLeft <= 0) throw Stop("Daily ScreenScraper limit reached - try again tomorrow")
         val f = File(game.path)
         // A game picked by hand is asked for by its number, everything else by file name, size and checksum.
-        val q = auth(u, p) + if (gameId != null) listOf("systemeid" to def.ssid, "gameid" to gameId) else mutableListOf("systemeid" to def.ssid, "romtype" to "rom", "romnom" to f.name).apply {
+        val q = auth(u, p) + if (gameId != null) listOf("systemeid" to def.ssid, "gameid" to gameId) else mutableListOf("systemeid" to def.ssid, "romtype" to "rom", "romnom" to if (Library.numbered(f)) "${game.name}.${f.extension}" else f.name).apply {
             if (def.id in ARCADE) add("romtaille" to f.length().toString())
             else fingerprint(f)?.let { (crc, size) -> if (crc != null) add("crc" to crc); add("romtaille" to size.toString()) }
         }

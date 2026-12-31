@@ -1,6 +1,7 @@
 package org.stocklite.launcher
 
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.withLock
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.BlurMaskFilter
@@ -224,7 +225,7 @@ private fun Row(u: Units, e: SystemEntry, n: Int, logoDir: File?, curved: Boolea
                 else BasicText(e.def.name, style = style(u, size, FontWeight.SemiBold, ink, shadow = look.corners == Corners.NoBox).copy(letterSpacing = (-0.02f).em), maxLines = 1, softWrap = false)
             }
         }
-        val count = when (val g = e.games.size) { 0 -> "No games"; 1 -> "1 game"; else -> "$g games" } + if (e.def.id in Bios.without) "  •  BIOS missing" else ""
+        val count = e.count + if (e.def.id in Bios.without) "  •  BIOS missing" else ""
         BasicText(count, Modifier.align(Alignment.BottomStart).offset(x = u.dp(2f), y = u.dp(-13f)).graphicsLayer { alpha = ((0.5f - abs(d())) * 2f).coerceIn(0f, 1f) },
             style = style(u, 18f, color = if (light) Color(0xFF3A4454) else Color(0xFFDCE5F1), shadow = look.corners == Corners.NoBox), maxLines = 1, softWrap = false)
     }
@@ -309,7 +310,7 @@ internal fun Ribbon(u: Units) {
     val ctx = LocalContext.current
     val moving = LocalLook.current.motion != Motion.None
     val pic by rememberMade("ribbon") { _ -> paintRibbon(BitmapFactory.decodeResource(ctx.resources, R.drawable.blue_ribbon, BitmapFactory.Options().apply { inScaled = false; inMutable = true })) }
-    val clock = rememberDrift(moving)
+    val clock = rememberDrift(moving, fine = false)
     val b = pic ?: return
     Box(Modifier.fillMaxSize().clipToBounds()) {
         Canvas(Modifier.offset(y = u.dp(SCREEN_H * RIBBON_TOP)).size(u.dp(SCREEN_W), u.dp(SCREEN_H * RIBBON_H)).graphicsLayer {
@@ -336,28 +337,45 @@ internal object Rest {
     fun due() = !front
 }
 
-/** The clock for everything that drifts slowly. 60 steps a second are plenty for that, also on a 120 Hz screen. At rest (see [Rest]) it slows down, stops and costs nothing. */
-@Composable
-internal fun rememberDrift(moving: Boolean): androidx.compose.runtime.LongState {
-    val clock = remember { mutableLongStateOf(System.nanoTime()) }
-    LaunchedEffect(moving) {
-        if (!moving) return@LaunchedEffect
+/**
+ * The clock for everything that drifts slowly: ONE for the whole app. (Every page and background used to have its own; on a 120 Hz screen two of
+ * them could take turns, and the screen was drawn twice as often as needed.) 60 steps a second while something is being pressed, 30 once
+ * everything stands still ([Beat.calm]): the bubbles' page then moves less than one dot per step. Only the soft ribbon moving: 20, like the Aurora.
+ * Not in front (see [Rest]) it slows down, stops and costs nothing.
+ */
+internal object Drift {
+    val clock = mutableLongStateOf(System.nanoTime())
+    private val turn = kotlinx.coroutines.sync.Mutex()
+    /** How many things on the screen need the finer steps at rest (the bubbles' page). */
+    @Volatile var fine = 0
+    /** Whoever comes first keeps the time for all; when it goes, the next one takes over. */
+    suspend fun run() = turn.withLock {
         var pace = 1f
         while (true) {
             var before = withFrameNanos { it }
-            while (pace > 0f || !Rest.due()) withFrameNanos { now ->
-                val dt = now - before
-                if (dt > 14_000_000L) {
-                    before = now
-                    val s = minOf(dt, 50_000_000L)
-                    pace = (if (Rest.due()) pace - s / 4e9f else pace + s / 0.8e9f).coerceIn(0f, 1f)      // 4 s to come to rest, 0.8 s to get going
-                    clock.longValue += (s * (pace * pace * (3f - 2f * pace))).toLong()
+            while (pace > 0f || !Rest.due()) {
+                val soft = fine == 0 && Beat.calm()
+                if (Beat.calm()) kotlinx.coroutines.delay(if (soft) 43L else Beat.NAP)
+                withFrameNanos { now ->
+                    val dt = now - before
+                    if (dt > (if (soft && Beat.calm()) 46_000_000L else Beat.step())) {
+                        before = now
+                        val s = minOf(dt, 50_000_000L)
+                        pace = (if (Rest.due()) pace - s / 4e9f else pace + s / 0.8e9f).coerceIn(0f, 1f)      // 4 s to come to rest, 0.8 s to get going
+                        clock.longValue += (s * (pace * pace * (3f - 2f * pace))).toLong()
+                    }
                 }
             }
             androidx.compose.runtime.snapshotFlow { Rest.last.longValue }.first { !Rest.due() }
         }
     }
-    return clock
+}
+
+@Composable
+internal fun rememberDrift(moving: Boolean, fine: Boolean = true): androidx.compose.runtime.LongState {
+    if (moving && fine) androidx.compose.runtime.DisposableEffect(Unit) { Drift.fine++; onDispose { Drift.fine-- } }
+    LaunchedEffect(moving) { if (moving) Drift.run() }
+    return Drift.clock
 }
 
 /** Puts the page's darker top and bottom into the ribbon itself: the screen then blends one picture instead of two. */

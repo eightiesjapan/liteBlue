@@ -3,6 +3,7 @@
 #   saf  = Android's shared-folder address: the app must have been given the system's ROMs folder once, in the app itself
 #   own  = liteBlue shares just this one file;  path = the plain file path
 #   data=... or extra:<name>=...;  clear = start fresh, set:<name>=false = a switch,  offer = show it also when it isn't installed
+#   keep = the app may read the shared file until the handheld restarts (Dolphin opens it again later); all discs of a game are handed over
 psp|org.ppsspp.ppsspp/.PpssppActivity|PPSSPP|VIEW,DEFAULT|data=saf|offer
 psp|org.ppsspp.ppssppgold/org.ppsspp.ppsspp.PpssppActivity|PPSSPP Gold|VIEW,DEFAULT|data=saf|
 dc|com.flycast.emulator/.MainActivity|Flycast|VIEW|data=saf|offer
@@ -18,6 +19,14 @@ sat|com.explusalpha.SaturnEmu/com.imagine.BaseActivity|Saturn.emu||data=saf|
 n64|com.joeysretro.joey64/.MainActivity|Joey64|VIEW|data=own|offer
 n64|org.mupen64plusae.v3.fzurita/paulscode.android.mupen64plusae.SplashActivity|M64Plus FZ|VIEW|data=saf|offer
 n64|org.mupen64plusae.v3.fzurita.pro/paulscode.android.mupen64plusae.SplashActivity|M64Plus FZ Pro|VIEW|data=saf|
+gc,wii|org.dolphinemu.dolphinemu/.ui.main.MainActivity|Dolphin|VIEW|data=own|clear keep offer
+gc,wii|org.dolphinemu.handheld/org.dolphinemu.dolphinemu.ui.main.MainActivity|Dolphin Handheld|VIEW|data=own|clear keep
+gc,wii|org.dolphinemu.mmjr/org.dolphinemu.dolphinemu.ui.main.MainActivity|Dolphin MMJR2|VIEW|data=own|clear keep
+gc,wii|org.mm.jr/org.dolphinemu.dolphinemu.ui.main.MainActivity|Dolphin MMJR|VIEW|data=own|clear keep
+gc,wii|org.mm.j/org.dolphinemu.dolphinemu.ui.main.MainActivity|Dolphin MMJ|VIEW|data=own|clear keep
+gc,wii|org.shiiion.primehack/org.dolphinemu.dolphinemu.ui.main.MainActivity|PrimeHack|VIEW|data=own|clear keep
+gc,wii|org.dolphin.ishiirukadark/org.dolphinemu.dolphinemu.ui.main.MainActivity|Dolphin Ishiiruka|VIEW|data=own|clear keep
+gc,wii|com.joeyos.dolphinemu/org.dolphinemu.dolphinemu.ui.main.MainActivity|Dolphin CS|VIEW|data=own|clear keep
 ds|me.magnum.melonds/.ui.emulator.EmulatorActivity|melonDS|me.magnum.melonds.LAUNCH_ROM|extra:uri=saf|
 ds|me.magnum.melondualds/me.magnum.melonds.ui.emulator.EmulatorActivity|WatermelonDS|me.magnum.melonds.LAUNCH_ROM|extra:uri=saf|
 ds|com.dsemu.drastic/.DraSticActivity|DraStic||data=saf|clear

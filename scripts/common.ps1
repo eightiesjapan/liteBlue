@@ -14,14 +14,14 @@ $LogDir      = Join-Path $Root 'logs'
 #   Pictures  which system-picture pack fits its screen (1.5 x the screen, see $PicturePacks)
 $Devices = @{
     RG406V = [pscustomobject]@{ Name = 'RG406V'; Ready = $true;  MinFw = '1.30'; TestedFw = @('V1.30'); Pictures = '1440x1080' }
-    RG476H = [pscustomobject]@{ Name = 'RG476H'; Ready = $false; MinFw = $null;  TestedFw = @();        Pictures = '1920x1440' }
+    RG476H = [pscustomobject]@{ Name = 'RG476H'; Ready = $false; MinFw = '1.53'; TestedFw = @('V1.53'); Pictures = '1920x1440' }
     RG477V = [pscustomobject]@{ Name = 'RG477V'; Ready = $false; MinFw = $null;  TestedFw = @();        Pictures = '1920x1440' }
 }
 $UserAgent   = 'liteBlue-installer'
 # This patch's version. Written to the handheld at the end of every install, so a later run of a newer
 # installer knows liteBlue is there and updates it instead of installing from scratch.
-$PatchVersion = '0.9.0'      # three numbers, the same as the GitHub tag (v0.9.0): versions are compared by it
-$PatchLabel   = '0.9 beta'   # how people see it
+$PatchVersion = '1.0.0'      # three numbers, the same as the GitHub tag (v1.0.0): versions are compared by it
+$PatchLabel   = '1.0'   # how people see it
 
 # Our own side-button helper app (source in helper/). Set $HelperRepo to 'owner/repo' once
 # the GitHub repository exists; until then a local build in helper/ or apks\ is used.
@@ -54,9 +54,9 @@ $Pinned = @{
     retroarch = [pscustomobject]@{ Version = '1.22.2'; File = 'RetroArch_aarch64_1.22.2.apk'
         Url = 'https://buildbot.libretro.com/stable/1.22.2/android/RetroArch_aarch64.apk'
         Sha256 = '7BD5D208DFE93CC8E2EA6C04608948CE1A045980F160A58CA2D0993AA20AD213' }
-    armsx2 = [pscustomobject]@{ Version = '3.0.6'; File = 'ARMSX2_3.0.6.apk'
-        Url = 'https://github.com/ARMSX2/ARMSX2/releases/download/3.0.6/ARMSX2-3.0.6-a13-armv8.2-sdk33.apk'
-        Sha256 = '873B3BA1E7A2B1B836772F89C31B9EB0461C2A10CD6960610FB130EBC1D73ECD' }
+    armsx2 = [pscustomobject]@{ Version = '3.1'; File = 'ARMSX2_3.1.apk'
+        Url = 'https://github.com/ARMSX2/ARMSX2/releases/download/3.1/ARMSX2-3.1-a13-armv8.2-sdk33.apk'
+        Sha256 = 'A0124B2FA749733D0AE0CADB65B44941F052795413C18D9F7CE31AD2943C3DBB' }
     files = [pscustomobject]@{ Version = '1.7.5'; File = 'MaterialFiles_1.7.5.apk'
         Url = 'https://github.com/zhanghai/MaterialFiles/releases/download/v1.7.5/app-release-universal.apk'
         Sha256 = 'F2E7F028FBDDF51D7EE90ACE27A1AE4B247511E12514D1DEF6C9E52435FEAC40' }
@@ -65,6 +65,11 @@ $Pinned = @{
     melonds = [pscustomobject]@{ Version = '2.0.1'; File = 'melonDS_2.0.1.apk'
         Url = 'https://github.com/rafaelvcaetano/melonDS-android/releases/download/2.0.1/app-gitHub-prod-release.apk'
         Sha256 = '646EB4564C71B0817ACE6474E92C169DA16630D58826C43E0FE648896311EC94' }
+    # Dolphin (dolphin-emu.org, GPL-2.0-or-later): GameCube and Wii. Only installed when no Dolphin is
+    # there (an update asks first), one that is there is never touched. Pinned because the installer drives its screens for the GPU driver.
+    dolphin = [pscustomobject]@{ Version = '2612'; File = 'Dolphin_2612.apk'
+        Url = 'https://dl.dolphin-emu.org/releases/2612/dolphin-2612.apk'
+        Sha256 = 'A9011900CD96FFE9A5ECA65382EF3E7B0346AB963C1A334AB4B4B4B73FAC83A7' }
 }
 
 # Everything of ours that the installer fetches (launcher, helper, core pack, system pictures) sits in a GitHub release
@@ -73,10 +78,10 @@ $Pinned = @{
 $OurFiles = 'https://github.com/eightiesjapan/liteBlue/releases/download/installer-files/'
 # Our launcher and helper: exactly the builds this installer was tested with. Always installed, also by an update.
 $OurApps = @{
-    helper    = [pscustomobject]@{ Version = '0.25.1'; File = 'liteBlue-helper-0.25.1.apk'; Url = "${OurFiles}liteBlue-helper-0.25.1.apk"
-        Sha256 = 'D7EBF0A1776850C2F4E6C457C1295A37807192A06E430FCEED1D683AF0766180' }
-    launcher  = [pscustomobject]@{ Version = '0.9.0'; File = 'liteBlue-frontBlue-0.9.0.apk'; Url = "${OurFiles}liteBlue-frontBlue-0.9.0.apk"
-        Sha256 = '9D4154311D8B7D5AFB9DB58DA1D7B34577BD048F52DA899201F638C39B3388AC' }
+    helper    = [pscustomobject]@{ Version = '0.27.0'; File = 'liteBlue-helper-0.27.0.apk'; Url = "${OurFiles}liteBlue-helper-0.27.0.apk"
+        Sha256 = 'E3A56BB91F7C0D77BC4A6C31DED5FE0C972CFB53B5CAAD0071CC8C01EACD56E3' }
+    launcher  = [pscustomobject]@{ Version = '1.0.0'; File = 'liteBlue-frontBlue-1.0.0.apk'; Url = "${OurFiles}liteBlue-frontBlue-1.0.0.apk"
+        Sha256 = '4ACE5F45D3B92153F134E47384A2777065387697B811A1909A0CC5D154F48D3B' }
 }
 
 # RetroArch cores: a pack of builds that were tested together on the RG406V (released with this patch,
@@ -88,10 +93,10 @@ $CorePack = [pscustomobject]@{ Date = '2026-12-25'; File = 'liteBlue-cores-2026-
 # liteBlue's system pictures (<system id>.jpg, hardware/<id>.png = machine photos for the Hardware theme, CREDITS.txt): one pack per screen size, from our own release.
 # Only the one that fits the connected handheld ($Devices) is downloaded.
 $PicturePacks = @{
-    '1440x1080' = [pscustomobject]@{ File = 'liteBlue-pictures-2026-12-23-1440x1080.zip'
-        Sha256 = '9AC6A3FB8BFC58FB9FDA5633C5966522073247865AE84B5447D2F7141541E22E' }
-    '1920x1440' = [pscustomobject]@{ File = 'liteBlue-pictures-2026-12-23-1920x1440.zip'
-        Sha256 = '1D0BA0EADB8DD3885AB5C3C5D8BCBEAF8329E810B2725CEAC976777146E42276' }
+    '1440x1080' = [pscustomobject]@{ File = 'liteBlue-pictures-2026-12-30-1440x1080.zip'
+        Sha256 = 'ED70FD5F1FB6E5C561DE149CCDAE692B714D2EB577EF8A7DDEBCDA91F1C4E361' }
+    '1920x1440' = [pscustomobject]@{ File = 'liteBlue-pictures-2026-12-30-1920x1440.zip'
+        Sha256 = '8F1718BDE437EE31B4B1494D27F442499ED5791048C8C82598A2DE92A3A22CD2' }
 }
 $PictureUrl = $OurFiles
 # Atari ST: hatariB (github.com/bbbradsmith/hatariB, GPL-2.0) under its own name, so RetroArch's own Hatari
@@ -132,6 +137,27 @@ $BannerLogo = @'
     | | | ||  __/ |_) | | |_| |  __/
     |_|_|\__\___|____/|_|\__,_|\___|
 '@
+
+# Big letters for the name of the handheld (only the ones needed), 5 lines each.
+$BigLetters = @{
+    'R' = '##### ', '##  ##', '##### ', '## ## ', '##  ##'; 'G' = ' #####', '##    ', '## ###', '##  ##', ' #####'
+    'V' = '##  ##', '##  ##', '##  ##', ' #### ', '  ##  '; 'H' = '##  ##', '##  ##', '######', '##  ##', '##  ##'
+    '0' = ' #### ', '##  ##', '##  ##', '##  ##', ' #### '; '4' = '##  ##', '##  ##', '######', '    ##', '    ##'
+    '6' = ' #### ', '##    ', '##### ', '##  ##', ' #### '; '7' = '######', '    ##', '   ## ', '  ##  ', '  ##  '
+}
+
+function Write-DeviceName([string]$name, [string]$below) {
+    # The handheld that was found, in big letters, so nobody installs on the wrong one.
+    Add-Time "handheld: $name $below"
+    $block = "$([char]0x2588)"
+    Write-Host ''
+    foreach ($row in 0..4) {
+        $l = foreach ($ch in $name.ToCharArray()) { $g = $BigLetters["$ch"]; if ($g) { $g[$row] } else { ' ' * 6 } }
+        Write-Host ('    ' + (($l -join '  ') -replace '#', $block)) -ForegroundColor White
+    }
+    Write-Host ''
+    Write-Host "    $below" -ForegroundColor Cyan
+}
 
 function Read-Answer([string]$prompt) {
     # Read-Host that keeps the thinking time apart, so the last screen shows how long the work itself took.
@@ -213,7 +239,7 @@ function Remove-Downloads {
     try { Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction Stop; return $true } catch { return $false }
 }
 
-function Write-Finished([bool]$restarted, [string]$log, [bool]$cleaned = $false, [bool]$linked = $false, [string]$mode = 'install') {
+function Write-Finished([bool]$restarted, [string]$log, [bool]$cleaned = $false, [bool]$linked = $false, [string]$mode = 'install', [bool]$newSystems = $false) {
     # The last screen: big FINISHED, everything that needs a hand, then what to do next.
     try { Clear-Host } catch { }
     Write-Host ''
@@ -242,6 +268,12 @@ function Write-Finished([bool]$restarted, [string]$log, [bool]$cleaned = $false,
     foreach ($n in $infos) { Write-Host "      $n" -ForegroundColor Cyan }
     if (-not $linked) { Write-Host '      - No ROMs folder found: copy the ROMs folder to the top of your SD card, frontBlue finds it.' }
     Write-Host ''
+    if ($newSystems) {
+        Write-Host '    New: GameCube and Wii. In the ROMs folder on your SD card, make two folders called'
+        Write-Host '    GameCube and Wii, copy your games in, and they show up in frontBlue.'
+        Write-Host '    Wii buttons for each game: frontBlue > Settings > Controls.'
+        Write-Host ''
+    }
     Write-Host '    Home:         tap = menu, double-tap = close the game' -ForegroundColor Cyan
     Write-Host '    Side button:  press = Control Center, hold = close apps, + volume = brightness' -ForegroundColor Cyan
     Write-Host ''
@@ -318,9 +350,17 @@ function Wait-Reconnected {
     Write-Host '    [!]  The handheld was disconnected (loose cable?).' -ForegroundColor Red
     Write-Host '         Plug it back in. The installer carries on by itself once it is back,' -ForegroundColor Red
     Write-Host '         from the step it was on. Please don''t touch the handheld''s screen meanwhile.' -ForegroundColor Red
-    $askedAuth = $false
+    $askedAuth = $false; $saidOther = $false
     while ($true) {
         Start-Sleep -Seconds 2
+        # Another handheld on the cable? It is never touched (see ANDROID_SERIAL): say so and keep waiting for the right one.
+        if (-not $saidOther -and $script:DeviceSerial) {
+            $there = @(& $script:Adb devices 2>$null | Where-Object { $_ -match "`t(device|unauthorized)\s*$" } | ForEach-Object { "$_".Split("`t")[0] })
+            if ($there.Count -and $there -notcontains $script:DeviceSerial) {
+                Write-Host '         This is a different handheld. Please plug in the one the install started with.' -ForegroundColor Red
+                $saidOther = $true
+            }
+        }
         $state = & $script:Adb get-state 2>&1 | Select-Object -First 1
         if ("$state" -match 'unauthorized' -and -not $askedAuth) {
             Write-Host '         On the handheld, accept "Allow USB debugging?" (tick "Always allow").' -ForegroundColor Red
@@ -345,7 +385,10 @@ function Wait-ForDevice {
         $ready = @($lines | Where-Object { $_ -match "`tdevice$" })
         $unauth = @($lines | Where-Object { $_ -match "`tunauthorized$" })
         if ($ready.Count -gt 1) { throw 'More than one Android device is connected. Unplug the others and run again.' }
-        if ($ready.Count -eq 1) { $sn = $ready[0].Split("`t")[0]; Write-Ok ("Connected (serial ends in ...{0})" -f $sn.Substring([Math]::Max(0, $sn.Length - 4))); return }
+        if ($ready.Count -eq 1) { $sn = $ready[0].Split("`t")[0]; $script:DeviceSerial = $sn
+            $env:ANDROID_SERIAL = $sn   # from now on adb talks to exactly this handheld, even if another one is plugged in later
+            Write-Ok ("Connected (serial ends in ...{0})" -f $sn.Substring([Math]::Max(0, $sn.Length - 4))); return
+        }
         if ($i -eq 0) {
             if ($unauth.Count) { Write-Host '    On the handheld: tick "Always allow", then tap Allow.' }
             else { Write-Host '    Plug in the handheld (USB debugging on).' }
@@ -458,6 +501,9 @@ function Disable-UpdateReminder {
     $result = $false; $expandTries = 0; $misses = 0
     for ($round = 0; $round -lt 12; $round++) {
         $nodes = @(Get-UiNodes | Where-Object { $_.Y -gt 0 })
+        # The Device page lies on top of the side panel, and the panel's own switches can be at the same height
+        # behind it: once the page is there, only look at what comes after its title.
+        for ($i = $nodes.Count - 1; $i -ge 0; $i--) { if ($nodes[$i].Id -like '*tv_page_title') { $nodes = @($nodes[$i..($nodes.Count - 1)]); break } }
         $title = $nodes | Where-Object { $_.Text -eq 'Update Reminder' } | Select-Object -First 1
         if ($ok = $nodes | Where-Object { $_.Text -eq 'GOT IT' -or $_.Text -eq 'Got it' } | Select-Object -First 1) {
             # Android's one-off "Viewing full screen" tip covers the screen: dismiss it
@@ -465,7 +511,11 @@ function Disable-UpdateReminder {
         }
         elseif ($title) {
             $sw = $nodes | Where-Object { $_.Id -like '*switch_toggle' -and $_.Bottom -ge $title.Top -and $_.Top -le $title.Bottom } | Select-Object -First 1
-            if (-not $sw) { break }
+            if (-not $sw) {
+                # The row is half below the screen: move the page up a little.
+                if (++$misses -ge 4) { break }
+                Invoke-Adb shell input swipe 300 500 300 300 300 -AllowFail | Out-Null; Wait-Ui 700; continue
+            }
             if (-not $sw.Checked) { $result = $true; break }
             Invoke-Adb shell input tap ([int]$sw.X) ([int]$sw.Y) -AllowFail | Out-Null
         }
@@ -493,6 +543,7 @@ function Disable-UpdateReminder {
         Wait-Ui 700
     }
     Invoke-Adb shell input keyevent KEYCODE_HOME -AllowFail | Out-Null
+    if (-not $result) { Write-Host "      (update reminder: $((@($nodes | Where-Object { $_.Text } | Select-Object -First 30 -ExpandProperty Text)) -join ' | '))" }
     return $result
 }
 
@@ -1476,9 +1527,9 @@ function Set-LiteBlueBusy([bool]$on) {
 # MaliSX2: the Vulkan driver for Mali GPUs (github.com/bmdhacks/malisx2) that ARMSX2 offers in its own setup (Mali-G57 is
 # supported). Downloaded on this PC from the official release, checked against its published SHA-256; ARMSX2 installs it
 # itself from the zip (drivers live in ARMSX2's private folder, which the installer can't write).
-$MaliSX2 = [pscustomobject]@{ Version = '0.8.0'; File = 'malisx2-0.8.0-84810ddf7f.zip'
-    Url = 'https://github.com/bmdhacks/malisx2/releases/download/v0.8.0/malisx2-0.8.0-84810ddf7f.zip'
-    Sha256 = '4E5C3F5B6BD645CE06ECCAEE2028599F10BDD48ABFCD76B1741BD5987797DA5D' }
+$MaliSX2 = [pscustomobject]@{ Version = '0.8.1'; File = 'malisx2-0.8.1-62af14b8d4.zip'
+    Url = 'https://github.com/bmdhacks/malisx2/releases/download/v0.8.1/malisx2-0.8.1-62af14b8d4.zip'
+    Sha256 = 'B06476A8E5802908BF6844B11E2687BF39176C235499B8EAD5E065541F092124' }
 
 function Get-MaliSX2 {
     # Downloads the MaliSX2 driver zip (pinned + checked). Returns its path, or $null.
@@ -1693,38 +1744,12 @@ function Set-MelonLayout {
     Invoke-UiNodeTap $l 1000
     if (-not (Wait-UiNode 'Default' $null $null 3000)) { return $false }
     if (-not (Get-UiNode (Get-UiNodes) $MelonLayoutName)) {
-        $new = Get-UiNode (Get-UiNodes) $null $null 'New layout'
-        if (-not $new) { return $false }
-        Invoke-UiNodeTap $new 1800
-        # The editor is a drawing (no readable items), but its side panel is readable. Default layout on the
-        # 960x720 screen: top screen at the left, bottom screen at the top right.
-        Invoke-Adb shell input tap 780 150 -AllowFail | Out-Null; Wait-Ui 800
-        $del = Wait-UiNode 'DELETE' 'button_delete_button' $null 2000
-        if (-not $del -or (Get-UiNode (Get-UiNodes) $null 'text_width').Text -eq '960') { return $false }
-        Invoke-UiNodeTap $del 800
-        Invoke-Adb shell input tap 300 250 -AllowFail | Out-Null; Wait-Ui 800
-        if (-not (Wait-UiNode $null 'text_width' $null 2000)) { return $false }
-        Invoke-Adb shell input swipe 500 394 958 394 400 -AllowFail | Out-Null; Wait-Ui 800
-        $ui = Get-UiNodes
-        if ((Get-UiNode $ui $null 'text_width').Text -ne '960' -or (Get-UiNode $ui $null 'text_height').Text -ne '720') { return $false }
-        Invoke-Adb shell input tap 134 660 -AllowFail | Out-Null; Wait-Ui 500     # Center horizontally
-        Invoke-Adb shell input tap 387 660 -AllowFail | Out-Null; Wait-Ui 500     # Center vertically
-        Invoke-Adb shell input tap 924 323 -AllowFail | Out-Null; Wait-Ui 800     # close the panel
-        Invoke-Adb shell input keyevent KEYCODE_BACK -AllowFail | Out-Null
-        $save = Wait-UiNode 'Save and exit' $null $null 3000
-        if (-not $save) { return $false }
-        Invoke-UiNodeTap $save 1000
-        $name = Wait-UiNode 'My Layout' $null $null 3000
-        if (-not $name) { return $false }
-        Invoke-UiNodeTap $name 400
-        Invoke-Adb shell input keyevent KEYCODE_MOVE_END -AllowFail | Out-Null
-        Invoke-Adb shell input keyevent 67 67 67 67 67 67 67 67 67 67 67 67 -AllowFail | Out-Null
-        Invoke-Adb shell input text $MelonLayoutName -AllowFail | Out-Null
-        Wait-Ui 400
-        if (-not (Get-UiNode (Get-UiNodes) $MelonLayoutName)) { return $false }
-        $ok = Get-UiNode (Get-UiNodes) 'OK'
-        if (-not $ok) { return $false }
-        Invoke-UiNodeTap $ok 1200
+        # melonDS uses a layout only on a screen of exactly the size it was made for. On the bigger handhelds the rest of the
+        # setup runs at 960x720 (Set-TapScreen), so the editor gets the real screen: everything looks the same there, only bigger.
+        $big = [bool]$script:TapScreen
+        if ($big) { Set-EditorScreen }
+        try { $made = New-MelonLayout } finally { if ($big) { Set-TapScreen } }
+        if (-not $made) { return $false }
     }
     $row = Wait-UiNode $MelonLayoutName $null $null 3000
     if (-not $row) { return $false }
@@ -1732,6 +1757,46 @@ function Set-MelonLayout {
     Wait-Ui 600
     # The radio button isn't readable: its colour says whether it is picked (red when picked, grey when not).
     return (Test-ScreenPixel 42 ([int]$row.Y) { param($c) $c.R -gt 150 -and $c.G -lt 120 })
+}
+
+function New-MelonLayout {
+    # The layout itself, from the list of layouts and back to it. The places below are for a 960x720 screen; $k = how much bigger this one is.
+    $k = 1.0; $w = 960; $h = 720
+    if ($script:EditorScreen) { $w, $h = $script:EditorScreen; $k = $w / 960.0 }
+    function Send-Tap([double]$x, [double]$y) { Invoke-Adb shell input tap ([int]($x * $k)) ([int]($y * $k)) -AllowFail | Out-Null }
+    $new = Wait-UiNode $null $null 'New layout' 4000
+    if (-not $new) { return $false }
+    Invoke-UiNodeTap $new 1800
+    # The editor is a drawing (no readable items), but its side panel is readable. Default layout on the
+    # 960x720 screen: top screen at the left, bottom screen at the top right.
+    Send-Tap 780 150; Wait-Ui 800
+    $del = Wait-UiNode 'DELETE' 'button_delete_button' $null 2000
+    if (-not $del -or (Get-UiNode (Get-UiNodes) $null 'text_width').Text -eq "$w") { return $false }
+    Invoke-UiNodeTap $del 800
+    Send-Tap 300 250; Wait-Ui 800
+    if (-not (Wait-UiNode $null 'text_width' $null 2000)) { return $false }
+    Invoke-Adb shell input swipe ([int](500 * $k)) ([int](394 * $k)) ($w - 2) ([int](394 * $k)) 400 -AllowFail | Out-Null; Wait-Ui 800
+    $ui = Get-UiNodes
+    if ((Get-UiNode $ui $null 'text_width').Text -ne "$w" -or (Get-UiNode $ui $null 'text_height').Text -ne "$h") { return $false }
+    Send-Tap 134 660; Wait-Ui 500     # Center horizontally
+    Send-Tap 387 660; Wait-Ui 500     # Center vertically
+    Send-Tap 924 323; Wait-Ui 800     # close the panel
+    Invoke-Adb shell input keyevent KEYCODE_BACK -AllowFail | Out-Null
+    $save = Wait-UiNode 'Save and exit' $null $null 3000
+    if (-not $save) { return $false }
+    Invoke-UiNodeTap $save 1000
+    $name = Wait-UiNode 'My Layout' $null $null 3000
+    if (-not $name) { return $false }
+    Invoke-UiNodeTap $name 400
+    Invoke-Adb shell input keyevent KEYCODE_MOVE_END -AllowFail | Out-Null
+    Invoke-Adb shell input keyevent 67 67 67 67 67 67 67 67 67 67 67 67 -AllowFail | Out-Null
+    Invoke-Adb shell input text $MelonLayoutName -AllowFail | Out-Null
+    Wait-Ui 400
+    if (-not (Get-UiNode (Get-UiNodes) $MelonLayoutName)) { return $false }
+    $ok = Get-UiNode (Get-UiNodes) 'OK'
+    if (-not $ok) { return $false }
+    Invoke-UiNodeTap $ok 1200
+    return $true
 }
 
 function Get-MelonScreenText {
@@ -1794,10 +1859,102 @@ function Set-MelonDS($roms, [string]$dsFolder, [bool]$retroLook) {
     return $failed
 }
 
+# ---------------------------------------------------------------- Dolphin (GameCube, Wii)
+# Fresh installs only. An update or a repair never touches a Dolphin that is there: its settings, driver and saves are the user's.
+$DolphinPkg = 'org.dolphinemu.dolphinemu'
+$DolphinCfg = "/sdcard/Android/data/$DolphinPkg/files/Config"
+
+function Set-DolphinLayouts {
+    # Button layouts for kinds of Wii games (Profiles) and which game gets which (GameSettings, next to Config).
+    Invoke-Adb shell "rm -rf /data/local/tmp/lb-dolphin; mkdir -p /data/local/tmp/lb-dolphin" -AllowFail | Out-Null
+    foreach ($d in 'Profiles', 'GameSettings') { Invoke-Adb push (Join-Path $Root "config/dolphin/$d") /data/local/tmp/lb-dolphin/ -AllowFail | Out-Null }
+    $want = @(Get-ChildItem (Join-Path $Root 'config/dolphin/Profiles'), (Join-Path $Root 'config/dolphin/GameSettings') -Recurse -File).Count
+    $n = Invoke-Adb shell "cd /data/local/tmp/lb-dolphin; F=/sdcard/Android/data/$DolphinPkg/files; mkdir -p `$F/Config/Profiles/Wiimote `$F/GameSettings; chmod 777 `$F/Config/Profiles `$F/Config/Profiles/Wiimote 2>/dev/null; for f in Profiles/Wiimote/*.ini GameSettings/*.ini; do case `$f in Profiles*) t=`$F/Config/`$f;; *) t=`$F/`$f;; esac; cp `$f `$t; chmod 666 `$t 2>/dev/null; cmp -s `$f `$t && echo done; done; cd /; rm -rf /data/local/tmp/lb-dolphin" -AllowFail
+    return (@($n | Where-Object { $_ -match 'done' }).Count -eq $want)
+}
+
+function Set-Dolphin($maliZip) {
+    # Dolphin freshly installed: our settings (buttons, hotkeys, Vulkan, native resolution) and the MaliSX2 GPU driver.
+    # Returns the list of steps that failed (empty = all done).
+    Invoke-Adb shell input keyevent KEYCODE_WAKEUP -AllowFail | Out-Null
+    Invoke-Adb shell wm dismiss-keyguard -AllowFail | Out-Null
+    # Its first start makes its folders. Our settings also answer its one question (sending usage data: no).
+    Invoke-Adb shell monkey -p $DolphinPkg -c android.intent.category.LAUNCHER 1 -AllowFail | Out-Null
+    for ($i = 0; $i -lt 30; $i++) {
+        Start-Sleep -Milliseconds 500
+        if ((Invoke-Adb shell "ls -d $DolphinCfg 2>/dev/null" -AllowFail) -match 'Config') { break }
+    }
+    Start-Sleep -Milliseconds 1500
+    Invoke-Adb shell am force-stop $DolphinPkg -AllowFail | Out-Null
+    $files = @(Get-ChildItem (Join-Path $Root 'config/dolphin') -Filter *.ini)
+    foreach ($f in $files) { Invoke-Adb push $f.FullName "/data/local/tmp/lb-$($f.Name)" -AllowFail | Out-Null }
+    $n = Invoke-Adb shell "mkdir -p $DolphinCfg; for f in /data/local/tmp/lb-*.ini; do n=`$(basename `$f); t=$DolphinCfg/`${n#lb-}; cp `$f `$t; chmod 666 `$t 2>/dev/null; cmp -s `$f `$t && echo done; rm -f `$f; done" -AllowFail
+    if (@($n | Where-Object { $_ -match 'done' }).Count -ne $files.Count) { return @('settings') }
+    $bad = @()
+    if (-not (Set-DolphinLayouts)) { $bad += 'Wii button layouts' }
+    if (-not $maliZip -or -not (Install-DolphinDriver $maliZip)) { $bad += 'GPU driver' }
+    return $bad
+}
+
+function Install-DolphinDriver($zip) {
+    # Dolphin keeps its GPU drivers in its private data: installed the way a person would, through its own screens
+    # (Settings > Graphics Settings > GPU Driver > Install driver > the zip in Android's file picker).
+    $dir = '/sdcard/0-liteBlue'; $name = Split-Path $zip -Leaf
+    Invoke-Adb shell mkdir -p $dir -AllowFail | Out-Null
+    Invoke-Adb push $zip "$dir/$name" -AllowFail | Out-Null
+    try {
+        for ($try = 1; $try -le 2; $try++) {
+            $at = Invoke-DolphinDriverSteps $name
+            Start-Sleep -Milliseconds 500
+            if (-not $at -and (Invoke-Adb shell "grep DriverLibName $DolphinCfg/GFX.ini" -AllowFail) -match 'malisx2') { return $true }
+            Write-Host "      (Dolphin driver, try $try stopped at: $at; screen: $((@(Get-UiNodes | Where-Object { $_.Text } | Select-Object -First 14 -ExpandProperty Text)) -join ' | '))"
+        }
+        return $false
+    } finally {
+        Invoke-Adb shell am force-stop $DolphinPkg -AllowFail | Out-Null
+        Invoke-Adb shell "rm -f '$dir/$name'; rmdir $dir" -AllowFail | Out-Null
+    }
+}
+
+function Invoke-DolphinDriverSteps([string]$name) {
+    # '' = done, else the step that didn't work.
+    Invoke-Adb shell "am force-stop $DolphinPkg; am force-stop com.android.documentsui" -AllowFail | Out-Null
+    Invoke-Adb shell monkey -p $DolphinPkg -c android.intent.category.LAUNCHER 1 -AllowFail | Out-Null
+    $n = Wait-UiNode $null $null 'Settings' 10000; if (-not $n) { return 'start' }
+    Invoke-UiNodeTap $n 1000
+    $n = Wait-UiNode 'Graphics Settings'; if (-not $n) { return 'settings' }
+    Invoke-UiNodeTap $n 1000
+    if (-not (Wait-UiNode 'Video Backend')) { return 'graphics settings' }
+    $n = Find-UiNodeScrolling 'GPU Driver' $null 5; if (-not $n) { return 'GPU driver row' }
+    Invoke-UiNodeTap $n 1000
+    $n = Wait-UiNode 'Install driver'; if (-not $n) { return 'install button' }
+    Invoke-UiNodeTap $n 1500
+    $n = Wait-UiNode $null $null 'Show roots' 6000; if (-not $n) { return 'file picker' }
+    Invoke-UiNodeTap $n
+    $dev = "$(Invoke-Adb shell settings get global device_name -AllowFail | Select-Object -First 1)".Trim()
+    $n = Wait-UiNode $dev 'title'; if (-not $n) { return 'internal storage' }
+    Invoke-UiNodeTap $n 1000
+    $n = Wait-UiNode '0-liteBlue' 'title' $null 3000; if (-not $n) { $n = Find-UiNodeScrolling '0-liteBlue' 'title' 6 }
+    if (-not $n) { return 'folder' }
+    Invoke-UiNodeTap $n 1000
+    # In the picture view a file's name lies below the screen: the list view shows it.
+    $n = Get-UiNode (Get-UiNodes) $null $null 'List view'; if ($n) { Invoke-UiNodeTap $n 800 }
+    $n = Wait-UiNode $name 'title'; if (-not $n) { return 'driver file' }
+    Invoke-UiNodeTap $n 1500
+    # A message, or the list again with the driver in it: Dolphin writes the choice into its settings when they are left.
+    for ($i = 0; $i -lt 20; $i++) {
+        if ((Invoke-Adb shell "grep DriverLibName $DolphinCfg/GFX.ini" -AllowFail) -match 'malisx2') { return '' }
+        if ($i -eq 6 -or $i -eq 10) { Invoke-Adb shell input keyevent KEYCODE_BACK -AllowFail | Out-Null }
+        Start-Sleep -Milliseconds 400
+    }
+    return 'driver not chosen'
+}
+
 # ---------------------------------------------------------------- liteBlue version on the handheld
 # Kept in Android's global settings (gone after a factory reset, which is exactly when a fresh install is due):
 #   liteblue_version  patch version    liteblue_cores  core pack date installed
 #   liteblue_ps2pad   1 = ARMSX2 got the real PS2 buttons (frontBlue's Controls page shows them)
+#   liteblue_dolphin  1 = Dolphin was set up by liteBlue (frontBlue's Controls page shows its buttons)
 #   liteblue_mali     MaliSX2 version  liteblue_look   retro | pixel
 # What the user chose on the handheld (frontBlue > Settings > Hotkeys / RetroArch settings): hotkeys=, look=, speed=, resume=.
 # frontBlue puts these into RetroArch itself, before each game; an update only has to know the hotkeys and the look.
@@ -1855,10 +2012,34 @@ function Get-VersionNews([string]$onDevice, $newest) {
         return [pscustomobject]@{ State = 'ahead'; Text = "Your handheld has liteBlue $dev, newer than this installer ($PatchLabel). Get the newest installer: $page" }
     }
     if ($dev -and $dev -eq $mine) {
-        if ($newest) { return [pscustomobject]@{ State = 'same'; Text = "You've got the latest version ($PatchLabel). Nothing to update." } }
+        if ($newest) { return [pscustomobject]@{ State = 'same'; Text = "You already have the latest version ($PatchLabel). No need to update anything." } }
         return [pscustomobject]@{ State = 'same'; Text = "You already have this version ($PatchLabel). Could not check online for a newer one." }
     }
     return [pscustomobject]@{ State = 'old'; Text = '' }
+}
+
+function Get-RerunMenu([string]$onDevice) {
+    # The choices when liteBlue is already on the handheld. Update: only when this installer is newer
+    # (or the handheld has a test version from before the version was stored).
+    $dev = $null; if ($onDevice -match '^\d+(\.\d+){1,3}$') { $dev = [version]$onDevice }
+    if (-not $dev -or $dev -lt [version]$PatchVersion) {
+        [pscustomobject]@{ Id = 'update'; Text = "Update to $PatchLabel (keeps the settings you changed)" }
+    }
+    [pscustomobject]@{ Id = 'repair'; Text = 'Repair (RetroArch back to liteBlue''s settings, missing apps and cores back, frontBlue as Home)' }
+    [pscustomobject]@{ Id = 'redream'; Text = "Fix Redream (installed it, but L2 / R2 don't work?)`nOnly fixes the triggers. Save your game first: Redream gets closed." }
+    [pscustomobject]@{ Id = 'quit'; Text = 'Quit' }
+}
+
+function Write-NewsBox([string]$text) {
+    # One important sentence in a box (wrapped to the window).
+    $w = 88; $lines = @(); $l = ''
+    foreach ($x in $text -split ' ') { if ($l -and ($l.Length + 1 + $x.Length) -gt $w) { $lines += $l; $l = $x } else { $l = if ($l) { "$l $x" } else { $x } } }
+    $lines += $l; $n = ($lines | Measure-Object -Property Length -Maximum).Maximum
+    Write-Host ''
+    Write-Host "    +-$('-' * $n)-+" -ForegroundColor Cyan
+    foreach ($x in $lines) { Write-Host '    | ' -ForegroundColor Cyan -NoNewline; Write-Host $x.PadRight($n) -ForegroundColor White -NoNewline; Write-Host ' |' -ForegroundColor Cyan }
+    Write-Host "    +-$('-' * $n)-+" -ForegroundColor Cyan
+    Write-Host ''
 }
 
 function Set-HotkeysState([int]$hotkeys) {
@@ -1967,6 +2148,7 @@ function Set-DefaultLights {
             if ((& $count set) -gt $set) { Start-Sleep -Milliseconds 600; return $true }
             if ((& $count failed) -gt $bad) { break }
         }
+        Write-Host "      (stick lights, try $($try + 1): $((Invoke-Adb shell "logcat -d -s StockOSLiteBlueHelper | grep 'stick lights' | tail -2 | cut -c1-500" -AllowFail) -join ' '))"
     }
     return $false
 }
@@ -2028,6 +2210,66 @@ function Invoke-RedreamFix([string[]]$installed) {
     }
     Write-Host ''
     Write-Host '    Nothing else was changed. You can disconnect the cable now.' -ForegroundColor Cyan
+}
+
+function Test-Preinstalled([string]$pkg) {
+    # $true when the app is the copy that came with the handheld (not one the user installed or updated).
+    return ("$(Invoke-Adb shell pm path $pkg -AllowFail | Select-Object -First 1)" -match '^package:/(system|product|vendor)')
+}
+
+function Test-OwnDolphin($installed, [bool]$update) {
+    # $true = a Dolphin is there that must not be touched. On a fresh install the old one that came with the handheld
+    # doesn't count (same name; it is removed and replaced). On an update every Dolphin counts.
+    if ($installed -notcontains $DolphinPkg) { return $false }
+    return ($update -or -not (Test-Preinstalled $DolphinPkg))
+}
+
+function Get-PanelSize {
+    # The panel's own width and height (RG406V 720 960: a tall panel, turned; RG476H 1280 960).
+    $m = [regex]::Match("$(Invoke-Adb shell wm size -AllowFail)", 'Physical size: (\d+)x(\d+)')
+    if ($m.Success) { return @([int]$m.Groups[1].Value, [int]$m.Groups[2].Value) }
+    return @(720, 960)
+}
+
+function Get-LandscapeRotation {
+    # Android's number for landscape: 0 on a panel that is wide by itself, 1 on the RG406V.
+    $w, $h = Get-PanelSize
+    return $(if ($w -ge $h) { 0 } else { 1 })
+}
+
+# The steps that tap through other apps were made for the RG406V's screen (960x720, density 240). On other handhelds
+# Android shows everything in that layout while they run, and goes back right after. A display size the user picked in
+# Android's settings is kept on the handheld meanwhile (liteblue_screen_prev), so a cut-off run is put right by the next.
+function Set-TapScreen {
+    $w, $h = Get-PanelSize
+    if ($w -lt $h) { return }
+    $d = [regex]::Match("$(Invoke-Adb shell wm density -AllowFail)", 'Override density: (\d+)')
+    $prev = if ($d.Success) { $d.Groups[1].Value } else { 'none' }
+    if ($script:EditorScreen) {      # back from the editor: the user's own size is already noted
+        $script:EditorScreen = $null
+        $prev = "$(Invoke-Adb shell settings get global liteblue_screen_prev -AllowFail | Select-Object -First 1)".Trim()
+        if (-not $prev -or $prev -eq 'null') { $prev = 'none' }
+    }
+    Invoke-Adb shell "settings put global liteblue_screen_prev $prev; wm size 960x720; wm density 240" -AllowFail | Out-Null
+    $script:TapScreen = $true
+    Start-Sleep -Seconds 2
+}
+
+# The real screen again, but with everything on it as big as at 960x720 (see Set-MelonLayout). Set-TapScreen or Reset-TapScreen ends it.
+function Set-EditorScreen {
+    $w, $h = Get-PanelSize
+    $script:EditorScreen = @($w, $h)
+    Invoke-Adb shell "wm size reset; wm density $([int](240 * $w / 960))" -AllowFail | Out-Null
+    Start-Sleep -Seconds 2
+}
+
+function Reset-TapScreen {
+    $prev = "$(Invoke-Adb shell settings get global liteblue_screen_prev -AllowFail | Select-Object -First 1)".Trim()
+    $script:TapScreen = $false; $script:EditorScreen = $null
+    if (-not $prev -or $prev -eq 'null') { return }
+    $dens = if ($prev -match '^\d+$') { $prev } else { 'reset' }
+    Invoke-Adb shell "wm size reset; wm density $dens; settings delete global liteblue_screen_prev" -AllowFail | Out-Null
+    Start-Sleep -Seconds 2
 }
 
 # Google Play Protect blocks RetroArch's official build (made for Android 9) when it checks it, and once it has
@@ -2105,6 +2347,15 @@ function Get-AppVersion($pkg) {
     $r = Invoke-Adb shell "dumpsys package $pkg 2>/dev/null | grep -m1 versionName=" -AllowFail | Select-Object -First 1
     if ("$r" -match 'versionName=(\S+)') { return $Matches[1] }
     return ''
+}
+
+function Test-VersionReady([string]$have, [string]$want) {
+    # Update: the installed version is the tested one or newer (RetroArch says 1.22.2_GIT). A newer app stays:
+    # Android refuses to put an older version over it.
+    if ($have -notmatch '^v?(\d+(\.\d+){0,3})') { return $false }
+    $h = $Matches[1]; if ($h -notmatch '\.') { $h += '.0' }
+    if ($want -notmatch '\.') { $want += '.0' }
+    return ([version]$h -ge [version]$want)
 }
 
 function Start-Log($name) {

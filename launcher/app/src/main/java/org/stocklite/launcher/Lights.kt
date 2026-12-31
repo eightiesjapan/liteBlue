@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.withLock
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.abs
@@ -67,9 +68,20 @@ internal object Beat {
     fun wake() { touched = System.nanoTime() }
     /** Nothing pressed for [ms]: every movement is long over. The lights then drift at 30 pictures a second, which saves half the work. */
     fun calm(ms: Long = 2600) = System.nanoTime() - touched > ms * 1_000_000L
+    /** The shortest time between two steps: 60 a second, 30 when calm. [NAP] = how long to sleep first when calm (then the next picture of a 60, 90 or 120 Hz screen is the right one). */
+    fun step() = if (calm()) 30_000_000L else 14_000_000L
+    const val NAP = 26L
+    private val turn = kotlinx.coroutines.sync.Mutex()
+    /** One clock for everybody: whoever comes first keeps the time, when it goes the next one takes over. */
+    suspend fun run() = turn.withLock {
+        while (true) {
+            while (!Rest.due()) { if (calm()) delay(NAP); withFrameNanos { tick(it) } }
+            snapshotFlow { Rest.last.longValue }.first { !Rest.due() }
+        }
+    }
     fun tick(now: Long) {
         val dt = now - last
-        if (dt in 0 until (if (calm()) 25_000_000L else 14_000_000L)) return
+        if (dt in 0 until step()) return
         last = now
         t.floatValue = (t.floatValue + min(max(dt, 0L), 50_000_000L) / 1e9f).let { if (it > 7200f) 20f else it }
     }
@@ -79,10 +91,7 @@ internal object Beat {
 @Composable
 internal fun rememberBeat(moving: Boolean): FloatState {
     LaunchedEffect(moving) {
-        if (moving) while (true) {
-            while (!Rest.due()) { if (Beat.calm()) delay(20); withFrameNanos { Beat.tick(it) } }
-            snapshotFlow { Rest.last.longValue }.first { !Rest.due() }
-        }
+        if (moving) Beat.run()
     }
     return Beat.t
 }

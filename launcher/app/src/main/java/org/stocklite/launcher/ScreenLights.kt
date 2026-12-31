@@ -91,7 +91,9 @@ object ScreenLights {
     }
     /** liteBlue set by an older version: the charging colours are still on, so it can be set once more. */
     private var syncDue by mutableStateOf(false)
-    val changed get() = shown(want) != shown(real) || (syncDue && want.on && want.effect == "liteBlue")
+    /** The lights are in Emotion's blue now, not in what this page shows: it can be set right away. */
+    private var lent by mutableStateOf(false)
+    val changed get() = lent || shown(want) != shown(real) || (syncDue && want.on && want.effect == "liteBlue")
     /** Only what counts for this effect: a colour nobody sees is not a change. */
     private fun shown(s: LightSet): List<Any> {
         val e = EFFECTS.firstOrNull { it.name == s.effect }; val n = e?.colours ?: 0
@@ -135,7 +137,7 @@ object ScreenLights {
         val p = prefs(ctx); val d = LightSet()
         real = LightSet(p.getBoolean("on", d.on), p.getString("bright", null) ?: d.bright, (p.getString("effect", null) ?: d.effect).let { e -> EFFECTS.firstOrNull { it.name.equals(e, true) }?.name ?: e },
             p.getString("speed", null) ?: d.speed, p.getInt("c1", d.c1), p.getInt("c2", d.c2))
-        want = real; syncDue = real.on && real.effect == "liteBlue" && !p.getBoolean("syncOff", false)
+        lent = p.getString("emotion", null)?.startsWith("shown") == true; want = real; syncDue = real.on && real.effect == "liteBlue" && !p.getBoolean("syncOff", false)
         helper = ask(ctx, "state")?.getBoolean("ready") == true
     }
 
@@ -169,8 +171,8 @@ object ScreenLights {
             val s = withContext(Dispatchers.IO) { ask(ctx, "state") }
             if (s?.getBoolean("busy") == true && SystemClock.uptimeMillis() < end) continue
             if (s?.getBoolean("ok") == true) {
-                real = want; syncDue = false
-                prefs(ctx).edit().apply { if (real.on) putBoolean("syncOff", real.effect == "liteBlue") }.putBoolean("on", real.on).putString("bright", real.bright).putString("effect", real.effect)
+                real = want; syncDue = false; lent = false
+                prefs(ctx).edit().remove("emotion").apply { if (real.on) putBoolean("syncOff", real.effect == "liteBlue") }.putBoolean("on", real.on).putString("bright", real.bright).putString("effect", real.effect)
                     .putString("speed", real.speed).putInt("c1", real.c1).putInt("c2", real.c2).apply()
             } else why = "That didn't work. Press A to try again"
             busy = false

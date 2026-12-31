@@ -17,8 +17,8 @@ android {
         applicationId = "org.stocklite.launcher"
         minSdk = 33
         targetSdk = 36
-        versionCode = 123
-        versionName = "0.9.0"
+        versionCode = 138
+        versionName = "1.0.0"
         // ScreenScraper developer ID: never in the repository. Read from a private file (path in STOCKLITE_SCREENSCRAPER).
         val ss = Properties().apply {
             System.getenv("STOCKLITE_SCREENSCRAPER")?.let { f -> file(f).takeIf { it.exists() }?.inputStream()?.use { load(it) } }

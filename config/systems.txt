@@ -16,6 +16,8 @@
 NES          | nes (mesen)                    | Mesen=liteblue
 SNES         | snes (snes9x)                  | Snes9x=liteblue
 N64          | n64 (mupen64plus next)         | Mupen64Plus-Next=liteblue
+GameCube     | gamecube (dolphin app)         | -
+Wii          | wii (dolphin app)              | -
 MasterSystem | master system (picodrive)      | PicoDrive=liteblue
 32X          | 32x (picodrive)                | PicoDrive=liteblue
 MegaDrive    | mega drive (genesis plus gx)   | Genesis Plus GX=liteblue

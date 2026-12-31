@@ -57,7 +57,7 @@ import kotlin.math.roundToInt
 object Pads {
     /** One line of a drawing: P body, I thin inner line, B button, S sign on a button, T letter. [name] = which button of the handheld (Hotkeys). */
     internal class Part(val kind: Char, val path: Path?, val x: Float = 0f, val y: Float = 0f, val size: Float = 0f, val text: String = "", val name: String = "")
-    /** One button: [side] l / r = its chip ends at [x], b = chip in the middle of [x], n = only a grey line of text, h = a heading around [x], c = place for a name. */
+    /** One button: [side] l / r = its chip ends at [x], b = chip in the middle of [x], n = only a grey line of text, h = a heading around [x], c = place for a name, f = a grey line at the bottom left. */
     internal class Label(val side: Char, val x: Float, val y: Float, val key: String, val what: String, val line: List<Offset>) {
         val length = line.zipWithNext { a, b -> hypot(b.x - a.x, b.y - a.y) }.sum()
     }
@@ -68,7 +68,7 @@ object Pads {
     internal var dir = 1
 
     private fun load(ctx: Context): Map<String, Page> = pages ?: run {
-        val arts = HashMap<String, MutableList<Part>>(); val out = HashMap<String, Page>()
+        val arts = HashMap<String, MutableList<Part>>(); val out = LinkedHashMap<String, Page>()
         var parts: MutableList<Part>? = null; var labels: MutableList<Label>? = null; var name = ""
         fun floats(s: String) = s.split(' ').filter { it.isNotEmpty() }.map { it.toFloat() }
         ctx.assets.open("pads.txt").bufferedReader().useLines { all ->
@@ -88,12 +88,23 @@ object Pads {
     /** PS2: a real pad's layout once the installer has set it in ARMSX2, else ARMSX2's own. */
     internal fun page(ctx: Context, id: String): Page? = load(ctx).let { it[if (id == "ps2" && Launch.global(ctx, "liteblue_ps2pad") != "1") "ps2std" else id] }
 
-    internal fun systems(ctx: Context) = Library.every().map { it.def }.filter { load(ctx).containsKey(it.id) }
+    /** One page to show: a system, or one of its button layouts for certain games ("wii+galaxy"). */
+    internal class Entry(val def: SystemDef, val id: String)
+    /** Dolphin's layouts for single games are only there when liteBlue has set Dolphin up. */
+    internal fun entries(ctx: Context): List<Entry> {
+        val all = load(ctx); val dolphin = Launch.global(ctx, "liteblue_dolphin") == "1"
+        return Library.every().map { it.def }.filter { it.id in all }.flatMap { d -> listOf(Entry(d, d.id)) + if (d.id == "wii" && !dolphin) emptyList() else all.keys.filter { it.startsWith(d.id + "+") }.map { Entry(d, it) } }
+    }
 
     /** Starts with the system the user was on. */
-    fun open(ctx: Context) { val now = Nav.current()?.def?.id; at = systems(ctx).indexOfFirst { it.id == now }.coerceAtLeast(0) }
+    fun open(ctx: Context) { val now = Nav.current()?.def?.id; at = entries(ctx).indexOfFirst { it.id == now }.coerceAtLeast(0) }
 
-    fun turn(ctx: Context, way: Int) { val n = systems(ctx).size; if (n > 0) { dir = way; at = Math.floorMod(at + way, n) } }
+    /** The next page; [system] = the next system's first page. */
+    fun turn(ctx: Context, way: Int, system: Boolean = false) {
+        val l = entries(ctx); if (l.isEmpty()) return
+        dir = way; val from = l.getOrNull(at)?.def?.id
+        do at = Math.floorMod(at + way, l.size) while (system && (l[at].def.id == from || l[at].id != l[at].def.id) && l.any { it.def.id != from })
+    }
 
     private var last = 0L
     fun onKey(ctx: Context, code: Int, repeat: Int): Boolean {
@@ -101,7 +112,7 @@ object Pads {
         if (way == 0) return code == KeyEvent.KEYCODE_BUTTON_A || code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN
         val now = SystemClock.uptimeMillis()
         if (repeat > 0 && now - last < 300) return true
-        last = now; turn(ctx, way)
+        last = now; turn(ctx, way, code == KeyEvent.KEYCODE_BUTTON_L2 || code == KeyEvent.KEYCODE_BUTTON_R2)
         return true
     }
 }
@@ -113,7 +124,7 @@ internal val PAD_OUT = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)
 internal fun ControlsPage(u: Units) {
     val ctx = LocalContext.current
     val look = LocalLook.current
-    val list = remember(Library.systems) { Pads.systems(ctx) }
+    val list = remember(Library.systems) { Pads.entries(ctx) }
     Box(Modifier.fillMaxSize().background(Color(DEEP_BLUE))
         .pointerInput(Unit) {
             var moved = 0f
@@ -128,7 +139,7 @@ internal fun ControlsPage(u: Units) {
                     Motion.Fade -> fadeIn(tween(260)) togetherWith fadeOut(tween(160))
                     Motion.Full -> (slideInHorizontally(tween(520, easing = PAD_OUT)) { d * it / 9 } + fadeIn(tween(240, 40))) togetherWith (slideOutHorizontally(tween(260)) { -d * it / 9 } + fadeOut(tween(150)))
                 }
-            }) { d -> PadView(u, d, look.full) }
+            }) { e -> PadView(u, e.def, e.id, look.full) }
         }
         // The arrows stay where they are.
         Canvas(Modifier.fillMaxSize()) {
@@ -140,9 +151,9 @@ internal fun ControlsPage(u: Units) {
 }
 
 @Composable
-private fun PadView(u: Units, d: SystemDef, moving: Boolean) {
+private fun PadView(u: Units, d: SystemDef, id: String, moving: Boolean) {
     val ctx = LocalContext.current
-    val page = remember(d.id) { Pads.page(ctx, d.id) } ?: return
+    val page = remember(id) { Pads.page(ctx, id) } ?: return
     val k = u.pxPerUnit
     val logoFile = remember(d.id, Pics.version, Themes.sega) { Pics.find(File(ctx.getExternalFilesDir(null), "art/logos"), d.id) }
     val logo by rememberMade("padlogo|$k|${d.id}|${logoFile?.path}") { read ->
@@ -152,7 +163,9 @@ private fun PadView(u: Units, d: SystemDef, moving: Boolean) {
         b
     }
     // Another emulator chosen for this system (X on it): its own buttons.
-    val other = remember(d.id) { Cores.current(d).takeIf { it != Cores.standard(d) }?.let { "Played in ${Cores.name(it)}: its buttons can be different." } }
+    val other = remember(d.id) { Cores.current(d).takeIf { it != Cores.standard(d) }?.let { "Played in ${Cores.name(it)}: its buttons can be different." }
+        // Dolphin set up by its owner: liteBlue never touches that, so it doesn't know the buttons either.
+        ?: if ((d.id == "gc" || d.id == "wii") && Launch.global(ctx, "liteblue_dolphin") != "1") "This is liteBlue's Dolphin setup. If you set it up yourself, yours can differ." else null }
     val bold = remember { Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFF5F7FC.toInt(); typeface = selawik(ctx, R.font.selawik_bold); textAlign = Paint.Align.CENTER } }
     val semi = remember { Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFF5F7FC.toInt(); typeface = selawik(ctx, R.font.selawik_semibold); textSize = 23f } }
     val grey = remember { Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFB2BDCC.toInt(); typeface = selawik(ctx, R.font.selawik_regular); textAlign = Paint.Align.CENTER; textSize = 20f } }
@@ -166,8 +179,9 @@ private fun PadView(u: Units, d: SystemDef, moving: Boolean) {
         }
         Canvas(Modifier.fillMaxSize()) { val t = PAD_OUT.transform((p.value / 0.75f).coerceIn(0f, 1f)); scale(k, Offset.Zero) { for (l in page.labels) lead(l, t) } }
         Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = ease(((p.value - 0.25f) / 0.6f).coerceIn(0f, 1f)) }) { scale(k, Offset.Zero) {
-            for (l in page.labels) chip(l, bold, semi, grey)
-            if (other != null) drawContext.canvas.nativeCanvas.drawText(other, SCREEN_W / 2, 688f, grey)
+            val note = other.takeIf { id == d.id }
+            for (l in page.labels) if (l.side != 'f' || note == null) chip(l, bold, semi, grey)
+            if (note != null) footer(note, 696f, grey)
         } }
     }
 }
@@ -194,9 +208,15 @@ internal fun DrawScope.lead(l: Pads.Label, part: Float) {
     drawCircle(LEAD, 4.5f * (part * 3f).coerceAtMost(1f), l.line[0])
 }
 
+/** One grey line at the bottom left; it has to end before the tab's name on the right (about 78 letters). */
+private fun DrawScope.footer(text: String, y: Float, grey: Paint) {
+    grey.textAlign = Paint.Align.LEFT; drawContext.canvas.nativeCanvas.drawText(text, 40f, y + 7f, grey); grey.textAlign = Paint.Align.CENTER
+}
+
 internal fun DrawScope.chip(l: Pads.Label, bold: Paint, semi: Paint, grey: Paint, what: String = l.what, more: String = "") {
     val c = drawContext.canvas.nativeCanvas
     if (l.side == 'n') { c.drawText(l.what, SCREEN_W / 2, l.y + 7f, grey); return }
+    if (l.side == 'f') { footer(l.what, l.y, grey); return }
     if (l.side == 'h') { bold.textSize = 24f; c.drawText(l.what, l.x, l.y + 8f, bold); return }
     val one = l.key.length == 1
     val w = if (one) 40f else maxOf(48f, l.key.length * 13f + 22f); val h = if (one) 40f else 34f        // the same sizes as in pads.py

@@ -13,25 +13,39 @@ import androidx.compose.runtime.setValue
 import java.io.File
 import java.util.Locale
 import java.util.concurrent.Executors
+import kotlin.math.max
 
 /** One system we know about (from assets/systems.txt). */
 class SystemDef(
     val folder: String, val id: String, private val ownName: String, private val ownShort: String,
     val core: String, val ssid: String, val year: String, aliases: List<String>, val exts: Set<String>,
+    /** The package of an app the user put among the systems (Own.kt), null = a real system. */ val app: String? = null,
 ) {
     /** As the user calls it: the Mega Drive and the Mega CD have another name in the USA (Settings > Themes > look, "Sega names"). */
     val name: String get() = (if (Themes.sega == Sega.Genesis) USA[id] else null) ?: ownName
     val short: String get() = if (Themes.sega == Sega.Genesis && id in USA && id != "32x") name else ownShort
     val keys: Set<String> = aliases.map { norm(it) }.toSet()
+    /** The folder its games' pictures and details are in: all of the user's apps share one, wherever they stand. */
+    val media: String get() = if (app != null) OwnApp.GROUP else id
 }
 
 private val USA = mapOf("md" to "Genesis", "mcd" to "Sega CD", "32x" to "Genesis 32X")
 
 /** discs: every disc of a multi-disc game in order (first = path), empty for a one-disc game. */
-class Game(val path: String, val name: String, val sort: String, val discs: List<String> = emptyList())
+class Game(val path: String, val name: String, val sort: String, val discs: List<String> = emptyList()) {
+    /** The package, if this is an app of the user's (Own.kt). */
+    val app: String? get() = if (path.startsWith(OwnApp.PRE)) path.removePrefix(OwnApp.PRE) else null
+}
 
 /** A system that has games, as shown on screen. */
-class SystemEntry(val def: SystemDef, val folder: File, val games: List<Game>)
+class SystemEntry(val def: SystemDef, val folder: File, val games: List<Game>) {
+    /** What stands under its name. */
+    val count: String get() = if (def.app != null) "App" else when (val n = games.size) { 0 -> "No games"; 1 -> "1 game"; else -> "$n games" }
+}
+
+private val NINTENDO_DISCS = setOf("iso", "gcm", "ciso", "gcz", "rvz", "wia", "wbfs")
+/** The name a game's pictures are kept under: its file's name. "Metroid Prime [GM8E01]/game.iso": the folder's, else all of these would share one picture. */
+fun artBase(path: String): String = if (path.startsWith(OwnApp.PRE)) path.removePrefix(OwnApp.PRE) else File(path).let { f -> if (f.nameWithoutExtension.equals("game", true) && f.extension.lowercase(Locale.ROOT) in NINTENDO_DISCS) f.parentFile?.name ?: "game" else f.nameWithoutExtension }
 
 fun norm(s: String) = s.lowercase(Locale.ROOT).filter { it.isLetterOrDigit() }
 
@@ -78,13 +92,23 @@ object Library {
     private var justPlayed: String? = null
 
     /** A game was started: saved at once, but the list on screen changes only when the game covers it ([showPlayed]). */
-    fun played(path: String) { justPlayed = path; worker.execute { db.setRecent(path, true) } }
+    fun played(path: String) { justPlayed = path; val mates = systems.firstOrNull { s -> s.games.any { it.path == path } }?.games?.mapTo(HashSet()) { it.path } ?: emptySet<String>()
+        // Counting must never get in the way of the game.
+        worker.execute { runCatching { db.setRecent(path, true); db.addStart(path, mates) }.onFailure { Log.w(TAG, "counting a start", it) } } }
     fun showPlayed() {
         val p = justPlayed ?: return
         justPlayed = null
         if (recent.firstOrNull() != p) recent = listOf(p) + (recent - p)
         Nav.recent = 0
+        worker.execute { runCatching { starts = db.readStarts() }.onFailure { Log.w(TAG, "starts", it) } }
     }
+
+    /** How often a game was started from frontBlue, and its place among the last [COLUMNS] of its system (-1 = no longer one of them): the columns of the Emotion theme. */
+    class Start(val n: Int, val spot: Int)
+    /** Never more columns than this in one system (the handheld has to stay smooth): then the game not played for the longest time makes room. */
+    const val COLUMNS = 60
+    var starts by mutableStateOf<Map<String, Start>>(emptyMap())
+        private set
     fun forgetRecent(path: String) { recent = recent - path; worker.execute { db.setRecent(path, false) } }
 
     private lateinit var defs: List<SystemDef>
@@ -105,7 +129,7 @@ object Library {
         if (started) {
             // Back to the front (e.g. after a game): cheap folder-time check, at most once every 2 s.
             val now = android.os.SystemClock.uptimeMillis()
-            if (now - lastCheck > 2000) { lastCheck = now; refresh() }
+            if (now - lastCheck > 2000) { lastCheck = now; refresh(names = true) }
             return
         }
         lastCheck = android.os.SystemClock.uptimeMillis()
@@ -123,23 +147,48 @@ object Library {
         app.registerReceiver(object : android.content.BroadcastReceiver() {
             override fun onReceive(c: Context, i: android.content.Intent) {
                 Log.i(TAG, "storage: ${i.action} ${i.data}")
-                refresh()
+                refresh(names = true)
             }
         }, f, Context.RECEIVER_EXPORTED)
         defs = loadDefs(app)
         db = Db(app)
         worker.execute {
             val t0 = System.nanoTime()
-            faves = db.readFaves(); recent = db.readRecent()
+            faves = db.readFaves(); recent = db.readRecent(); starts = db.readStarts()
             val cached = db.readAll(defs)
             if (cached.isNotEmpty()) { onIndex?.invoke(cached); systems = cached; ready = true }
             Log.i(TAG, "index read: ${cached.sumOf { it.games.size }} games in ${(System.nanoTime() - t0) / 1_000_000} ms")
-            scan()
+            scan(names = true)
         }
     }
 
-    /** Called when the app comes back to the front: cheap folder-time check only. */
-    fun refresh() { if (started) worker.execute { scan() } }
+    /** An app of the user's joined, left or changed (Own.kt). */
+    fun appsChanged(then: (() -> Unit)? = null) { if (started) worker.execute { val l = db.readAll(defs); main.post { show(l); then?.invoke() } } }
+
+    /** Looks for new and removed games. [names] = also compare the names in every folder (see [stamp]); without it only the folder times, for the check every 20 s. */
+    fun refresh(names: Boolean = false) { if (started) worker.execute { scan(names = names) } }
+
+    /** Looks like a file ("game.sfc"); "Dr. Mario" and "Set v1.2" are folders. */
+    private val ENDING = Regex("\\.(?=[0-9]*[A-Za-z])[A-Za-z0-9]{1,5}$")
+    /** Folder time when its names were last compared. */
+    private val seenTime = HashMap<String, Long>()
+    /**
+     * What a folder looks like: its time and the names in it (and in the folders inside). The time alone is not enough: Windows
+     * doesn't change a folder's time on an exFAT card when games are copied into it with a card reader (2026-12-30).
+     * null = nothing to do ([names] off and the same time as before) or the folder can't be read just now.
+     */
+    private fun stamp(dir: File, names: Boolean): Long? {
+        val time = dir.lastModified()
+        if (!names && seenTime[dir.path] == time) return null
+        fun hash(s: String): Long { var h = -3750763034362895579L; for (c in s) h = (h xor c.code.toLong()) * 1099511628211L; return h xor (h ushr 29) }
+        var sum = time + 2          // another number = every folder is read once more after an update of frontBlue
+        for (n in dir.list() ?: return null) {
+            sum += hash(n)
+            if (!ENDING.containsMatchIn(n)) File(dir, n).list()?.forEach { sum += hash("$n/$it") }      // a folder for each game
+        }
+        seenTime[dir.path] = time
+        return sum
+    }
 
     /** The user's own name for a game in the list (null = back to the file name). The file is never renamed. */
     fun setName(path: String, name: String?) = worker.execute { db.setName(path, name); publish(db.readAll(defs)) }
@@ -163,7 +212,7 @@ object Library {
             Order.Oldest -> list.sortedBy { it.def.year.ifEmpty { "9999" } }
             Order.Name -> list.sortedBy { it.def.name.lowercase(Locale.ROOT) }
             Order.Games -> newest.sortedByDescending { it.games.size }
-        }
+        }.sortedBy { it.def.id != OwnApp.GROUP }          // Android Games is always the first (user): its games are from all years
     }
     /** The user picked another order: shown at once, the focus stays on the same system. */
     fun reorder() { if (systems.isNotEmpty()) show(systems) }
@@ -207,14 +256,14 @@ object Library {
             .mapNotNull { v -> v.uuid?.let { "/storage/$it" } }
     }
 
-    private fun scan(full: Boolean = false, quiet: Boolean = false) {
+    private fun scan(full: Boolean = false, quiet: Boolean = false, names: Boolean = false) {
         val t0 = System.nanoTime()
         val roots = romRoots()
         val known = db.folderTimes()
         val found = LinkedHashMap<String, Pair<SystemDef, File>>()   // folder path -> system
         for (root in roots) for (dir in root.listFiles().orEmpty()) {
             if (!dir.isDirectory) continue
-            val d = names.find(dir.name) ?: continue
+            val d = this.names.find(dir.name) ?: continue
             found[dir.path] = d to dir
         }
         // Folders the user gave a system by hand.
@@ -222,10 +271,10 @@ object Library {
         var changed = false
         var added = 0
         for ((path, pair) in found) {
-            val mtime = pair.second.lastModified()
-            if (!full && known[path] == mtime) continue
+            val mark = stamp(pair.second, names || full) ?: continue
+            if (!full && known[path] == mark) continue
             val games = listGames(pair.first, pair.second)
-            db.replaceFolder(pair.first.folder, path, games, mtime)
+            db.replaceFolder(pair.first.folder, path, games, mark)
             added += db.markSeen(games)
             changed = true
         }
@@ -233,8 +282,8 @@ object Library {
         val mixed = HashSet<String>()
         for (f in Setup.folders) if (f.system == Setup.MIXED) {
             val dir = File(f.path); if (!dir.isDirectory) continue
-            val mark = f.path + "\n*"; val mtime = dir.lastModified()
-            if (!full && known[mark] == mtime) { mixed += known.keys.filter { it.startsWith(f.path + "\n") }; continue }
+            val mark = f.path + "\n*"; val mtime = stamp(dir, names || full)
+            if (mtime == null || !full && known[mark] == mtime) { mixed += known.keys.filter { it.startsWith(f.path + "\n") }; continue }
             for ((d, files) in sortOut(dir)) {
                 val key = f.path + "\n" + d.id; val games = listGames(d, dir, files)
                 db.replaceFolder(d.folder, key, games, mtime); added += db.markSeen(games); mixed += key
@@ -259,7 +308,7 @@ object Library {
             Nav.message = (if (added == 1) "1 new game found" else "$added new games found") + "  •  art: Settings > Artwork"
         } else if (full && !quiet) main.post { Nav.message = "No new games" }
         checkedAt = System.currentTimeMillis()
-        if (changed || full) Log.i(TAG, "folder check: ${found.size} folders, changed=$changed, new games=$added, ${(System.nanoTime() - t0) / 1_000_000} ms")
+        if (changed || full || names) Log.i(TAG, "folder check: ${found.size} folders, changed=$changed, new games=$added, ${(System.nanoTime() - t0) / 1_000_000} ms")
     }
 
     /** Games in a folder that is not on the list yet (Scan). */
@@ -320,7 +369,12 @@ object Library {
         val games = if (only != null) files else files.filter { it.extension.lowercase(Locale.ROOT) in def.exts && it.name.lowercase(Locale.ROOT) !in hidden[it.parent].orEmpty() }
         // "X (Disc 1)", "X (Disc 2)" ... = one game: listed once (disc 1), all discs kept for the launch (.m3u).
         val groups = LinkedHashMap<String, ArrayList<Pair<Int, File>>>()
+        val named = HashMap<File, String>()
         for (f in games) {
+            val by = if (f.parentFile != dir && NUMBERED.matches(f.nameWithoutExtension)) byFolder(def, f) else null
+            if (by != null) named[f] = by
+            val two = by != null && f.name.startsWith("disc2", true)
+            if (by != null && (two || f.name.startsWith("game", true))) { groups.getOrPut("\u0001" + f.parent) { ArrayList() } += (if (two) 2 else 1) to f; continue }
             val m = DISC.find(f.nameWithoutExtension)
             val key = if (m == null) "\u0000" + f.path else
                 f.nameWithoutExtension.removeRange(m.range).lowercase(Locale.ROOT) + "." + f.extension.lowercase(Locale.ROOT)
@@ -330,10 +384,15 @@ object Library {
         return groups.values.map { list ->
             val sorted = list.sortedBy { it.first }
             val first = sorted.first().second
-            val n = titles[first] ?: cleanName(first.nameWithoutExtension)
+            val n = titles[first] ?: cleanName(named[first] ?: first.nameWithoutExtension)
             Game(first.path, n, sortKey(n), if (sorted.size > 1) sorted.map { it.second.path } else emptyList())
         }
     }
+
+    /** GameCube and Wii: files often have the disc's number (RMCE01) or just "game" as their name, the game's name is on the folder. */
+    private val NUMBERED = Regex("[A-Z0-9]{6}|game|disc2", RegexOption.IGNORE_CASE)
+    internal fun numbered(f: File) = NUMBERED.matches(f.nameWithoutExtension) && f.extension.lowercase(Locale.ROOT) in NINTENDO_DISCS
+    private fun byFolder(def: SystemDef, f: File) = if (def.id == "gc" || def.id == "wii") f.parentFile?.name else null
 
     private val DISC = Regex("\\s*[(\\[]\\s*(disc|disk|cd)\\s*(\\d+)(\\s*of\\s*\\d+)?\\s*[)\\]]", RegexOption.IGNORE_CASE)
 
@@ -343,9 +402,11 @@ object Library {
         return s.ifEmpty { raw }
     }
 
-    fun sortKey(n: String) = n.lowercase(Locale.ROOT).removePrefix("the ")
+    /** By name without "the"; numbers by their value ("Mega Man 2" before "Mega Man 10"). */
+    fun sortKey(n: String) = n.lowercase(Locale.ROOT).removePrefix("the ").replace(DIGITS) { it.value.padStart(9, '0') }
+    private val DIGITS = Regex("[0-9]+")
 
-    private class Db(ctx: Context) : SQLiteOpenHelper(ctx, "index.db", null, 7) {
+    private class Db(ctx: Context) : SQLiteOpenHelper(ctx, "index.db", null, 8) {
         override fun onCreate(d: SQLiteDatabase) {
             d.execSQL("CREATE TABLE folders(path TEXT PRIMARY KEY, system TEXT NOT NULL, mtime INTEGER NOT NULL)")
             d.execSQL("CREATE TABLE games(path TEXT PRIMARY KEY, folder TEXT NOT NULL, name TEXT NOT NULL, sort TEXT NOT NULL, discs TEXT)")
@@ -372,6 +433,8 @@ object Library {
             if (o < 7) d.execSQL("DELETE FROM folders")
             // v6: played games, by path like the faves.
             if (o < 6) d.execSQL("CREATE TABLE IF NOT EXISTS recent(path TEXT PRIMARY KEY, at INTEGER NOT NULL)")
+            // v8: how often each game was started (at = order of the last start, spot = its place among the last [COLUMNS]).
+            if (o < 8) d.execSQL("CREATE TABLE IF NOT EXISTS starts(path TEXT PRIMARY KEY, n INTEGER NOT NULL, at INTEGER NOT NULL, spot INTEGER NOT NULL)")
         }
 
         fun readFaves(): Set<String> = readableDatabase.rawQuery("SELECT path FROM faves", null).use { c ->
@@ -386,6 +449,25 @@ object Library {
             if (!on) { writableDatabase.delete("recent", "path=?", arrayOf(path)); return }
             writableDatabase.execSQL("INSERT OR REPLACE INTO recent(path, at) VALUES(?, (SELECT IFNULL(MAX(at), 0) + 1 FROM recent))", arrayOf(path))
             writableDatabase.execSQL("DELETE FROM recent WHERE path NOT IN (SELECT path FROM recent ORDER BY at DESC LIMIT 100)")
+        }
+
+        fun readStarts(): Map<String, Start> = readableDatabase.rawQuery("SELECT path, n, spot FROM starts", null).use { c ->
+            buildMap { while (c.moveToNext()) put(c.getString(0), Start(c.getInt(1), c.getInt(2))) }
+        }
+        /** One more start. [mates] = the games of its system: they share [COLUMNS] places. A game keeps its place; a new one takes a free one, or that of the game not played for the longest time. */
+        fun addStart(path: String, mates: Set<String>) {
+            val d = writableDatabase; d.beginTransaction()
+            try {
+                val spots = HashMap<String, Int>(); val order = ArrayList<String>(); var n = 0; var last = 0
+                d.rawQuery("SELECT path, n, at, spot FROM starts ORDER BY at", null).use { c -> while (c.moveToNext()) { val p = c.getString(0); last = max(last, c.getInt(2)); if (p == path) n = c.getInt(1); if (p == path || p in mates) { order += p; spots[p] = c.getInt(3) } } }
+                var spot = spots[path] ?: -1
+                if (spot < 0) {
+                    val used = spots.values.toHashSet(); val old = order.firstOrNull { spots.getValue(it) >= 0 }
+                    spot = (0 until COLUMNS).firstOrNull { it !in used } ?: spots.getValue(old!!).also { d.execSQL("UPDATE starts SET spot=-1 WHERE path=?", arrayOf(old)) }
+                }
+                d.execSQL("INSERT OR REPLACE INTO starts(path, n, at, spot) VALUES(?, ?, ?, ?)", arrayOf<Any>(path, n + 1, last + 1, spot))
+                d.setTransactionSuccessful()
+            } finally { d.endTransaction() }
         }
 
         fun setFave(path: String, on: Boolean) {
@@ -469,7 +551,7 @@ object Library {
             return defs.filter { !merged[it.folder]?.second.isNullOrEmpty() && (only == null || it.id in only) }.map { d ->
                 val e = merged[d.folder]
                 SystemEntry(d, e?.first ?: File(d.folder), e?.second?.sortedBy { it.sort } ?: emptyList())
-            }.let { inOrder(it) }
+            }.let { l -> inOrder(l + Own.entries().filter { only == null || it.def.id in only }) }
         }
     }
 }

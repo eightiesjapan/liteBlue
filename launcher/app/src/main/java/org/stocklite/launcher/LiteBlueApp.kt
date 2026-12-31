@@ -24,6 +24,7 @@ class LiteBlueApp : Application() {
         Scraper.init(this)
         Cores.init(this)
         Setup.init(this)
+        Own.init(this)
         Updates.init(this)
         // Pre-load the first system pictures (current + next) while the window is being set up, at the
         // exact size the systems screen asks for (same cache key), so the first frame already has them.
@@ -34,7 +35,7 @@ class LiteBlueApp : Application() {
             val w = Math.round(SCREEN_W * ART_OVERSCAN * px)
             val h = Math.round(SCREEN_H * ART_OVERSCAN * px)
             list.take(2).forEach { e ->
-                Thread { kotlinx.coroutines.runBlocking { val f = Art.system(artDir, e.def.id); if (Themes.theme == Theme.Hardware) preloadMachine(e, artDir, u) else if (Themes.theme == Theme.Bubbles) preloadBubble(e, f, u) else if (Themes.theme == Theme.Boxes) preloadBox(e, f, u) else if (Themes.theme == Theme.Tiles) preloadTile(e, f, u) else if (Themes.theme == Theme.Blades) preloadBlade(e, f, u) else if (Themes.theme == Theme.Portal) preloadGate(e, f, u) else if (Themes.theme == Theme.Time) preloadTime(e, f, u) else if (cards) preloadCard(e, f, u) else Pics.load(f, w, h) } }.start()
+                Thread { kotlinx.coroutines.runBlocking { val f = Art.system(artDir, e.def.id); if (Themes.theme == Theme.Hardware) preloadMachine(e, artDir, u) else if (Themes.theme == Theme.Bubbles) preloadBubble(e, f, u) else if (Themes.theme == Theme.Boxes) preloadBox(e, f, u) else if (Themes.theme == Theme.Tiles) preloadTile(e, f, u) else if (Themes.theme == Theme.Blades) preloadBlade(e, f, u) else if (Themes.theme == Theme.Portal) preloadGate(e, f, u) else if (Themes.theme == Theme.Time) preloadTime(e, f, u) else if (Themes.theme == Theme.Emotion) Unit else if (cards) preloadCard(e, f, u) else Pics.load(f, w, h) } }.start()
             }
         }
         if (Environment.isExternalStorageManager()) Library.start(this)

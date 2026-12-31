@@ -14,8 +14,8 @@ android {
         applicationId = 'org.stocklite.helper'
         minSdk = 33          // Android 13 (RG406V)
         targetSdk = 36
-        versionCode = 61
-        versionName = '0.25.1'
+        versionCode = 64
+        versionName = '0.27.0'
     }
     signingConfigs {
         if (signingProps['storeFile']) {

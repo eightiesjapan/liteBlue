@@ -73,10 +73,11 @@ Good to know
   - * = not in frontBlue, because few people play them. Would you like one there?
     Ask for it on our GitHub page.
   - PlayStation 2 isn't a RetroArch core here: the patch installs ARMSX2 for it.
+    GameCube and Wii run in Dolphin, which it installs too.
     Nintendo DS games run in melonDS; the core is there as a spare.
   - Some systems need BIOS files, which the patch never includes. For example:
     Sega CD, Saturn, PC Engine CD and 3DO. Put them in ROMs/BIOS
-    (the list with all names is in README.md).
+    (all names: docs/GUIDE.md).
   - Atari ST uses hatariB (github.com/bbbradsmith/hatariB, GPL-2.0) instead of
     Hatari (which you can still download in RetroArch, next to it). It has the free
     EmuTOS built in; your own TOS (tos.img) runs more games.

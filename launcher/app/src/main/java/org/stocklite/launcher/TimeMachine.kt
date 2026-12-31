@@ -230,7 +230,7 @@ private fun SystemStop(u: Units, e: SystemEntry, artDir: File?, alpha: () -> Flo
     Box(Modifier.fillMaxSize().graphicsLayer { this.alpha = alpha() }) {
         if (file != null) { val logo by rememberLogo(u, file, left = true); logo?.let { Image(it, null, Modifier.offset(u.dp(44f), u.dp(609f)).size(u.dp(290f), u.dp(63f)), contentScale = ContentScale.FillBounds) } }
         else BasicText(e.def.name, Modifier.offset(u.dp(44f), u.dp(614f)), style = style(u, 38f, FontWeight.Bold, shadow = true), maxLines = 1)
-        val count = when (val c = e.games.size) { 0 -> "No games"; 1 -> "1 game"; else -> "$c games" }
+        val count = e.count
         BasicText(count + if (e.def.id in Bios.without) "  •  BIOS missing" else "", Modifier.offset(u.dp(46f), u.dp(674f)), style = style(u, 19f, color = Color(0xFFB8C6E4), shadow = true), maxLines = 1)
     }
 }

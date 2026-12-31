@@ -1,10 +1,12 @@
 ![liteBlue: a fresh start for your Android handheld](config/brand/banner-liteblue.webp)
 
-# liteBlue 0.9 beta
+# liteBlue 1.0
 
 **A free patch that sets up your Anbernic RG406V in one go.** Old apps out, emulators in, all set up, and it starts straight into **frontBlue**, our own game launcher. You keep the stock Android: no root, no custom firmware.
 
 *Works now: **RG406V** (stock V1.30). Coming next: RG477V and RG476H.*
+
+**New in 1.0: GameCube and Wii**, all set up, with the right buttons for each Wii game. Your Android games stand next to the consoles too. Already have liteBlue? [Update in a minute](#update-from-09), no factory reset. [Everything new](../../releases/latest)
 
 <p align="center"><a href="../../releases/latest"><img src="config/brand/download.webp" width="320" alt="Download liteBlue"></a></p>
 
@@ -31,7 +33,7 @@
 </tr>
 </table>
 
-**You need:** a Windows 10 or 11 PC **with internet** (it downloads RetroArch, ARMSX2, melonDS and the rest, and puts them on the handheld), a USB-C **data** cable, and your own games and BIOS files.
+**You need:** a Windows 10 or 11 PC **with internet** (it downloads RetroArch, ARMSX2, melonDS, Dolphin and the rest, and puts them on the handheld), a USB-C **data** cable, and your own games and BIOS files.
 
 ### Get the handheld ready
 
@@ -61,8 +63,9 @@ Something missing? frontBlue names the file when you start the game. [All BIOS f
 <img align="right" width="420" src="docs/img/photo.webp" alt="The RG406V with frontBlue">
 
 - **frontBlue**, a fast game launcher with your covers, backgrounds and videos.
-- **RetroArch** with 32 cores, **ARMSX2** for PS2 and **melonDS** for DS, all set up.
+- **RetroArch** with 32 cores, **ARMSX2** for PS2, **melonDS** for DS and **Dolphin** for GameCube and Wii, all set up.
 - **Buttons** placed like on the original pads, and hotkeys for saving, loading and fast-forward.
+- **Your Android games too:** Google Play games and ports next to the consoles, with covers found by themselves.
 - **Pixel perfect or retro look**, you choose.
 - **A clean system:** old emulators and extra apps gone, no lock screen, no bar over your games. Google Play stays.
 
@@ -70,7 +73,7 @@ Something missing? frontBlue names the file when you start the game. [All BIOS f
 
 ## Pick your look
 
-Ten themes, all in Settings > Themes. frontBlue only shows the systems you have games for.
+Eleven themes, all in Settings > Themes. frontBlue only shows the systems you have games for.
 
 <table>
 <tr>
@@ -122,6 +125,35 @@ The list is read fresh every time, so a new **app** or a new **core** you downlo
 | **Y** / **Start** on a game | Faves / change its art |
 | **Select** | Settings |
 
+## GameCube and Wii
+
+They run in **Dolphin**. A new install brings it ready to play: graphics driver, hotkeys, and buttons that fit each Wii game (Mario Galaxy, New Super Mario Bros., Metroid Prime, Xenoblade, Mario Kart...). You find them drawn in Settings > **Controls**. Put your games in `ROMs/GameCube` and `ROMs/Wii`. Light games run well, heavy ones can be slow.
+
+| In frontBlue | Buttons for each Wii game |
+|---|---|
+| ![The Wii in frontBlue](docs/img/wii.webp) | ![Settings, Controls: Super Mario Galaxy](docs/img/wii-buttons.webp) |
+
+### Update from 0.9
+
+Download the new [`liteBlue.zip`](../../releases/latest) and unzip it on your PC. **No factory reset needed.**
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/img/update1.webp" alt="Two new folders in ROMs: GameCube and Wii"><br><b>1. Two new folders on your SD card</b><br>In <code>ROMs</code>, make <code>GameCube</code> and <code>Wii</code> and copy your games in.</td>
+<td width="50%" valign="top"><img src="docs/img/update2.webp" alt="The installer: 1 Update to 1.0"><br><b>2. Run the new installer</b><br>Plug in the handheld (USB debugging on), start <code>Install\install.bat</code>, choose <b>1 Update</b>.</td>
+</tr>
+<tr>
+<td valign="top"><img src="docs/img/update3.webp" alt="Install Dolphin, all set up? Press Enter"><br><b>3. Dolphin? Press Enter</b><br>It's installed all set up. Already have Dolphin? It doesn't ask, and yours stays as it is.</td>
+<td valign="top"><img src="docs/img/update4.webp" alt="Update finished, Wii in frontBlue"><br><b>4. Done in about a minute</b><br>Your games, saves, settings, covers and theme stay.</td>
+</tr>
+</table>
+
+| Dolphin on your handheld? | What the update does |
+|---|---|
+| **No** | It asks, you press **Enter**, and Dolphin is installed, all set up. *Recommended.* |
+| **Yes** | It leaves yours exactly as it is. frontBlue starts your games in it. |
+| **Yes, but I want your setup** | Uninstall Dolphin first, then update. **That deletes its saves**, so [copy them first](docs/GUIDE.md#dolphin-gamecube-and-wii). |
+
 ## Update, repair, undo
 
 - **Update:** download the new version and run `install.bat` again. Your games, saves and settings stay.
@@ -137,4 +169,4 @@ Run `report.bat` (next to `install.bat`) and [open an issue](../../issues) with 
 
 ---
 
-Unofficial community project in beta, with no warranty and not affiliated with Anbernic. Free, never for profit, [MIT licence](LICENSE). Written with [Claude Code](https://claude.com/claude-code). Thanks to the teams behind RetroArch, ARMSX2, MaliSX2, melonDS, ScreenScraper and SteamGridDB, and to TheGammaSqueeze. [All credits](docs/GUIDE.md#system-pictures-and-logos) 
+Unofficial community project, with no warranty and not affiliated with Anbernic. Free, never for profit, [MIT licence](LICENSE). Written with [Claude Code](https://claude.com/claude-code). Thanks to the teams behind RetroArch, ARMSX2, MaliSX2, melonDS, Dolphin, ScreenScraper and SteamGridDB, and to TheGammaSqueeze. [All credits](docs/GUIDE.md#system-pictures-and-logos) 

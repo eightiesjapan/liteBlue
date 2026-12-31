@@ -4,6 +4,8 @@
     <!-- Rotation guard: keeps the landscape lock (only the two rotation settings are written).
          Granted by the installer: appops set org.stocklite.helper WRITE_SETTINGS allow -->
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <!-- Android 13 hides an app's short on-screen messages without this ("Background apps closed"). No notifications are sent. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- "Hold Home" sends RetroArch a launch, which makes it close itself. -->
     <queries>
         <package android:name="com.retroarch.aarch64" />

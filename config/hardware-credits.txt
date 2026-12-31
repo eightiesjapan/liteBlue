@@ -26,6 +26,8 @@ pce | PC Engine | PC-Engine-Console-Set.png | Evan-Amos | Public domain |
 pccd | PC Engine CD | PC-Engine-Duo-Console-Set.png | Evan-Amos | CC BY-SA 3.0 | https://creativecommons.org/licenses/by-sa/3.0
 ps1 | PlayStation | PSX-Console-wController.png | Evan-Amos | Public domain |
 ps2 | PlayStation 2 | PS2-Fat-Console-Set.png | Evan-Amos | Public domain |
+gc | GameCube | GameCube-Console-Set.png | Evan-Amos | Public domain |
+wii | Wii | Wii-Console.png | Evan-Amos | Public domain |
 psp | PlayStation Portable | PSP-1000.png | Evan-Amos, edited by Alphathon | CC BY-SA 3.0 | https://creativecommons.org/licenses/by-sa/3.0
 32x | Sega 32X | Sega-Genesis-Model2-32X.png | Evan-Amos | Public domain |
 model2 | Sega Model 2 | Sega Daytona USA Arcade.jpg | Joho345 | CC BY-SA 3.0 | https://creativecommons.org/licenses/by-sa/3.0

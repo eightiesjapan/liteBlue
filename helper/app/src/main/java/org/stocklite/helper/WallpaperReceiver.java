@@ -44,6 +44,10 @@ public class WallpaperReceiver extends BroadcastReceiver {
             setResultData(KeyService.testQuitRetroArch("raquit".equals(mode)) ? "ok:" + mode : "error:service not running");
             return;
         }
+        if ("dolphinclose".equals(mode)) {                 // test hook (adb only): Home double tap in Dolphin
+            setResultData(KeyService.testCloseDolphin() ? "ok:dolphinclose" : "error:service not running");
+            return;
+        }
         if ("clearall".equals(mode)) {                     // test hook (adb only): same as holding the side button
             setResultData(KeyService.testClearAll() ? "ok:clearall" : "error:service not running");
             return;

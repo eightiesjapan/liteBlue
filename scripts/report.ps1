@@ -55,13 +55,13 @@ if ($connected) {
     Add-Line "  uptime: $(Get-Sh 'uptime' | Select-Object -First 1)"
 
     Add-Section 'liteBlue markers'
-    foreach ($k in 'liteblue_version', 'liteblue_look', 'liteblue_cores', 'liteblue_mali', 'liteblue_hotkeys', 'liteblue_melon', 'liteblue_ps2pad', 'liteblue_busy', 'liteblue_pictures', 'liteblue_adb_verify_prev') {
+    foreach ($k in 'liteblue_version', 'liteblue_look', 'liteblue_cores', 'liteblue_mali', 'liteblue_hotkeys', 'liteblue_melon', 'liteblue_ps2pad', 'liteblue_dolphin', 'liteblue_busy', 'liteblue_pictures', 'liteblue_adb_verify_prev') {
         Add-Line ("  {0,-26} {1}" -f $k, "$(Get-Sh "settings get global $k" | Select-Object -First 1)".Trim())
     }
 
     Add-Section 'Apps'
     $pk = Get-InstalledPackages
-    $appList = [ordered]@{ 'frontBlue (launcher)' = $LauncherPkg; RetroArch = $RaPkg; ARMSX2 = 'com.armsx2'; melonDS = $MelonPkg
+    $appList = [ordered]@{ 'frontBlue (launcher)' = $LauncherPkg; RetroArch = $RaPkg; ARMSX2 = 'com.armsx2'; melonDS = $MelonPkg; Dolphin = $DolphinPkg
                            'Material Files' = $FilesPkg; 'liteBlue helper' = $HelperPkg; 'Anbernic Control' = 'com.anbernic.control'
                            'launcher3 (stock Home)' = 'com.android.launcher3'; 'Anbernic AI' = 'com.anbernic.ai'
                            'RG Home' = 'com.anbernic.home'; 'RetroGame carousel' = 'com.ylm.launcher'; NeoStation = $NsPkg }

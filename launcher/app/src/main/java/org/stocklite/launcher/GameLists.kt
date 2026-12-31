@@ -104,6 +104,7 @@ enum class GameStyle(val label: String, /** Second line: its keys, or what it sh
     Steps("Steps", "Up / Down", "Every game is a slanted step, the chosen one opens. Left or Right plays its video."),
     Gate("Gate", "Left / Right", "Covers circle a glowing gate that shows the game in front. Up or Down plays its video inside."),
     Flight("Time flight", "Left / Right", "Fly from game to game, the newest first. L1 and R1 jump to another year, Up or Down plays the video."),
+    Light("Circle of light", "Left / Right", "One game at a time beside a circle of seven lights. No video."),
     Single("Panorama", "Left / Right", "One cover over full-screen art, like in the Panorama theme.");
 
     /** Many games side by side: the position is only used for the name and the art behind them. */
@@ -114,8 +115,8 @@ enum class GameStyle(val label: String, /** Second line: its keys, or what it sh
     val upright get() = this == Wheel || this == Cut || this == Steps || titles
     /** The three from the Blades theme. */
     val slanted get() = this == Blade || this == Cut || this == Steps
-    /** The two that stand in space (Portal, Time machine). */
-    val deep get() = this == Gate || this == Flight
+    /** The three that stand in space (Portal, Time machine, Emotion). */
+    val deep get() = this == Gate || this == Flight || this == Light
     /** Label for a place without a second line: two styles can share their first name. */
     val full get() = if (spot || titles) "$label: ${keys.lowercase()}" else label
 }
@@ -159,7 +160,7 @@ private fun shapeOf(root: File?, id: String): Float {
 
 /** Faves mix standing and lying covers: a square place treats both the same. All of one kind: that kind's shape. */
 private fun shapeOf(root: File?, systems: List<SystemEntry>): Float {
-    val all = systems.map { it.def.id }.distinct().map { shapeOf(root, it) }
+    val all = systems.map { it.def.media }.distinct().map { shapeOf(root, it) }
     val lo = all.minOrNull() ?: return 0.75f; val hi = all.max()
     return if (hi / lo < 1.3f) all.sorted()[all.size / 2] else 0.95f
 }
@@ -223,7 +224,7 @@ private fun CoverList(u: Units, games: List<Game>, entryOf: (Int) -> SystemEntry
     val ctx = LocalContext.current
     val root = remember { ctx.getExternalFilesDir("media") }
     val n = games.size
-    val plan = remember(style, games, Pics.version) { Plan(style, if (faves) shapeOf(root, games.indices.map(entryOf)) else shapeOf(root, entryOf(0).def.id), n) }
+    val plan = remember(style, games, Pics.version) { Plan(style, if (faves) shapeOf(root, games.indices.map(entryOf)) else shapeOf(root, entryOf(0).def.media), n) }
     fun wrap(i: Int) = Math.floorMod(i, n)
 
     // Virtual position, as on the systems screen: going round is one step like any other (short lists: the real one).
@@ -255,10 +256,10 @@ private fun CoverList(u: Units, games: List<Game>, entryOf: (Int) -> SystemEntry
     // The clip starts once the list has stopped; the one being left plays on until it has faded away.
     // Wheel and the two "video" styles: by themselves (page 1 = off). Shelf, Ring, Row, Titles: page 1 = on. Grid and the two "image" styles: never.
     val sample = u.k < 1f
-    val joined = look.joined && !faves
+    val joined = look.joined && !faves || look.theme == Theme.Emotion && !sample      // Emotion: Recent and Faves too are drawn under the app
     val big = style == GameStyle.Row || style == GameStyle.Shelf || style == GameStyle.Ring
     val asked = big || style == GameStyle.Titles || style == GameStyle.Tiles || style.slanted || style.deep
-    val wanted = !style.flat && style != GameStyle.Boxes && style != GameStyle.SpotlightArt && style != GameStyle.TitlesCover && (Nav.page == 1) == asked && !Nav.details && (!sample || u.k > 0.4f)
+    val wanted = look.theme != Theme.Emotion && !style.flat && style != GameStyle.Light && style != GameStyle.Boxes && style != GameStyle.SpotlightArt && style != GameStyle.TitlesCover && (Nav.page == 1) == asked && !Nav.details && (!sample || u.k > 0.4f)
     var playing by remember(games) { mutableStateOf<Int?>(null) }
     LaunchedEffect(games, v, wanted) {
         if (!wanted) { playing = null; return@LaunchedEffect }
@@ -284,7 +285,7 @@ private fun CoverList(u: Units, games: List<Game>, entryOf: (Int) -> SystemEntry
                 Box(Modifier.fillMaxSize().graphicsLayer { alpha = names }) { for (i in listOf(base, base + 1).filter(::real)) key("name$i") { NameOf(u, games[wrap(i)], entryOf(wrap(i)), root, style, look.full, faves) { i - at() } } }
             } else if (style.deep) {
                 val l = ListOf(games, entryOf, f, !sample, faves, { filesAt(it) }, root, playing != null, !sample, open)
-                if (style == GameStyle.Gate) GameGate(u, l, entryOf(0), fade) else GameFlight(u, l, entryOf(0))
+                if (style == GameStyle.Gate) GameGate(u, l, entryOf(0), fade) else if (style == GameStyle.Light) GameLight(u, l) else GameFlight(u, l, entryOf(0))
             } else if (!Nav.details && style == GameStyle.Tiles) {
                 GameTiles(u, games, f, touch = !sample, faves, { filesAt(it) }, playing != null, !sample, open)
                 for (i in listOf(base, base + 1).filter(::real)) key("info$i") { TileInfo(u, games[wrap(i)], entryOf(wrap(i)), root, faves, look.full, open) { i - at() } }
@@ -325,7 +326,7 @@ private fun CoverList(u: Units, games: List<Game>, entryOf: (Int) -> SystemEntry
     }
     // The two in space have the system's logo at the top; Time flight counts by year.
     val place = if (style == GameStyle.Flight && !sample) YearList.known(games)?.rank?.getOrNull(f) ?: f else f
-    if (!faves) Corner(u, top = false, alpha = fade) { color, weight -> CornerText(u, (if (style.deep) "" else "${entryOf(f).def.name}   ") + "${place + 1} / $n", color, weight) }
+    if (!faves && style != GameStyle.Light) Corner(u, top = false, alpha = fade) { color, weight -> CornerText(u, (if (style.deep) "" else "${entryOf(f).def.name}   ") + "${place + 1} / $n", color, weight) }
 }
 
 @Composable
@@ -665,6 +666,7 @@ private fun Drawing(u: Units, s: GameStyle, m: Modifier) = Canvas(m) {
             drawCircle(art, h * 0.27f, Offset(w * 0.5f, h * 0.38f)); drawCircle(C.blue, h * 0.30f, Offset(w * 0.5f, h * 0.38f), style = Stroke(u.px(2.5f)))
             box(grey, 0.07f, 0.34f, 0.13f, 0.28f, 2f); box(grey, 0.80f, 0.34f, 0.13f, 0.28f, 2f); box(grey, 0.20f, 0.44f, 0.16f, 0.36f, 2f); box(grey, 0.64f, 0.44f, 0.16f, 0.36f, 2f); box(white, 0.39f, 0.46f, 0.22f, 0.46f)
         }
+        GameStyle.Light -> { for ((x, y) in listOf(0.10f to 0.12f, 0.24f to 0.06f, 0.76f to 0.10f, 0.08f to 0.66f, 0.80f to 0.70f)) box(Color(0xFF2B3350), x, y, 0.12f, 0.16f, 1f); for (n in 0..6) { val a = n * 0.9f; box(white, 0.235f + 0.11f * kotlin.math.cos(a), 0.44f + 0.15f * kotlin.math.sin(a), 0.03f, 0.04f, 1f) }; box(Color(0xFFD2DA26), 0.50f, 0.32f, 0.30f, 0.06f, 1f); box(grey, 0.53f, 0.45f, 0.24f, 0.05f, 1f); box(Color(0xFF54D4FC), 0.46f, 0.57f, 0.38f, 0.07f, 1f) }
         GameStyle.Flight -> {
             box(Color(0xFF2B3A55), 0.56f, 0.12f, 0.24f, 0.24f, 2f); box(grey, 0.42f, 0.18f, 0.32f, 0.32f, 2f); box(art, 0.12f, 0.27f, 0.50f, 0.48f); box(white, 0.52f, 0.40f, 0.20f, 0.42f, 2f); box(white, 0.12f, 0.84f, 0.22f, 0.08f, 1f)
         }

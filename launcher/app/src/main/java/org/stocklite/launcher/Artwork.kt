@@ -62,24 +62,26 @@ private fun isB(c: Int) = c == KeyEvent.KEYCODE_BACK || c == KeyEvent.KEYCODE_BU
 private fun systemsDir(ctx: Context) = ctx.getExternalFilesDir("art")?.let { File(it, "systems") }
 
 object Overlay {
-    private val page get() = Edit.item != null || Gallery.item != null || SysGallery.def != null || Picker.open || Crop.src != null || Placer.def != null
-    val open get() = page || CorePick.def != null || BiosAsk.miss != null || First.page != null
+    private val page get() = Edit.item != null || Gallery.item != null || SysGallery.def != null || Picker.open || Crop.src != null || Placer.def != null || Own.draft != null
+    val open get() = page || LightAsk.title != null || CorePick.def != null || BiosAsk.miss != null || First.page != null
     val full get() = page
     /** Messages go to the top: the bottom holds the strip or the button hints. */
-    val high get() = First.full || Gallery.item != null || SysGallery.def != null || Picker.open || Crop.src != null || Placer.def != null
-    fun close() { BiosAsk.close(); CorePick.close(); Placer.close(); Crop.close(); Picker.close(); Gallery.close(); SysGallery.close(); Edit.close() }
+    val high get() = First.full || Gallery.item != null || SysGallery.def != null || Picker.open || Crop.src != null || Placer.def != null || Own.draft != null
+    fun close() { LightAsk.close(); BiosAsk.close(); CorePick.close(); Placer.close(); Crop.close(); Picker.close(); Gallery.close(); SysGallery.close(); Edit.close(); Own.close() }
     /** The topmost one gets every key. */
     fun onKey(ctx: Context, code: Int, repeat: Int): Boolean {
         val act = ctx as? Activity ?: return true
         when {
             BiosAsk.miss != null -> BiosAsk.onKey(code, repeat)
             CorePick.def != null -> CorePick.onKey(act, code, repeat)
+            LightAsk.title != null -> LightAsk.onKey(code, repeat)
             Placer.def != null -> Placer.onKey(act, code, repeat)
             Crop.src != null -> Crop.onKey(code, repeat)
             Picker.open -> Picker.onKey(code, repeat)
             First.page != null -> First.onKey(act, code, repeat)
             SysGallery.def != null -> SysGallery.onKey(act, code, repeat)
             Gallery.item != null -> Gallery.onKey(act, code, repeat)
+            Edit.item == null && Own.draft != null -> Own.onKey(act, code, repeat)
             else -> Edit.onKey(act, code, repeat)
         }
         return true
@@ -90,7 +92,7 @@ object Overlay {
 fun Overlays(u: Units) {
     if (First.page != null) FirstPage(u)
     if (Overlay.full) Pages(u)
-    CorePopup(u)
+    if (emotionScreen) EmotionMenu() else { CorePopup(u); AskPopup(u) }
     BiosPopup(u)
 }
 
@@ -103,6 +105,7 @@ private fun Pages(u: Units) {
             Picker.open -> { PickerPage(u); Status(u) }
             SysGallery.def != null -> { SysGalleryPage(u); Status(u) }
             Gallery.item != null -> { GalleryPage(u); Status(u) }
+            Edit.item == null && Own.draft != null -> { OwnPage(u); Status(u) }
             else -> { EditPage(u); Status(u) }
         }
     }
@@ -290,7 +293,7 @@ private const val SYS_PITCH = 158f
 internal fun SystemPicturesPage(u: Units) {
     val ctx = LocalContext.current
     val dir = remember { systemsDir(ctx) }
-    val list = Library.systems
+    val list = SystemPic.list()
     val at = Nav.sysPic.coerceIn(0, (list.size - 1).coerceAtLeast(0))
     Head(u, "System pictures")
     BasicText("Choose from ScreenScraper, your own games' backgrounds, or use your own picture. " +
@@ -301,14 +304,14 @@ internal fun SystemPicturesPage(u: Units) {
     val shape = RoundedCornerShape(u.dp(8f))
     for (i in top * SYS_COLS until minOf(list.size, (top + 3) * SYS_COLS)) androidx.compose.runtime.key(list[i].def.id) {
         val d = list[i].def
-        val f = remember(d.id, Pics.version) { Art.system(dir, d.id) }
+        val f = remember(d.id, Pics.version) { SystemPic.file(ctx, d) }
         val own = remember(d.id, Pics.version) { Art.isOwn(dir, d.id) }
         val pic by rememberPic(f, u.px(SYS_W).roundToInt(), u.px(SYS_H).roundToInt())
         val x = 80f + (i % SYS_COLS) * 162f; val y = 146f + (i / SYS_COLS - top) * SYS_PITCH
         Box(Modifier.offset(x = u.dp(x), y = u.dp(y)).size(u.dp(SYS_W), u.dp(SYS_H)).clip(shape).background(C.panel)
             .clickable { if (Nav.sysPic == i) SystemPic.change(ctx as Activity, d) else Nav.sysPic = i }) {
             pic?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
-            if (own) BasicText("YOURS", Modifier.align(Alignment.TopEnd).offset(x = u.dp(-6f), y = u.dp(6f)).clip(RoundedCornerShape(u.dp(5f)))
+            if (own && d.app == null) BasicText("YOURS", Modifier.align(Alignment.TopEnd).offset(x = u.dp(-6f), y = u.dp(6f)).clip(RoundedCornerShape(u.dp(5f)))
                 .background(C.blue).width(u.dp(58f)), style = style(u, 13f, FontWeight.Bold).copy(textAlign = TextAlign.Center))
             if (i == at) Box(Modifier.fillMaxSize().border(u.dp(4f), C.blue, shape))
         }
@@ -316,13 +319,20 @@ internal fun SystemPicturesPage(u: Units) {
             style = style(u, 16f, if (i == at) FontWeight.Bold else FontWeight.Normal, if (i == at) C.text else C.text2).copy(textAlign = TextAlign.Center),
             maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
-    val mine = remember(Pics.version) { list.any { Art.isOwn(dir, it.def.id) } }
+    val mine = remember(Pics.version) { list.any { it.def.app == null && Art.isOwn(dir, it.def.id) } }
     Foot(u, "A  Change" + (if (mine) "     Y  frontBlue's pictures" else "") + "     B  Back")
 }
 
 object SystemPic {
     const val COLS = SYS_COLS
-    fun change(act: Activity, d: SystemDef) = SysGallery.open(act, d)
+    /** The systems whose picture can be changed: Android Games first (also while no game is in it), right behind it the apps the user added
+     * (with a tile of their own or in Android Games), then the consoles. */
+    fun list(): List<SystemEntry> { val l = Library.systems
+        val group = l.firstOrNull { it.def.id == OwnApp.GROUP } ?: SystemEntry(OwnApp.groupDef, File(OwnApp.PRE), emptyList())
+        return listOf(group) + Own.all() + l.filter { it.def.id != OwnApp.GROUP && it.def.app == null } }
+    /** A game inside Android Games has a background, cover and video of its own, like every other game. */
+    fun change(act: Activity, d: SystemDef) { val g = Own.inGroup(d.app); if (g != null) Edit.open(SystemEntry(OwnApp.groupDef, File(OwnApp.PRE), listOf(g)), g) else SysGallery.open(act, d) }
+    fun file(ctx: Context, d: SystemDef): File? = (if (Own.inGroup(d.app) != null) Pics.find(File(File(ctx.getExternalFilesDir("media"), OwnApp.GROUP), Art.BACK), d.app!!) else null) ?: Art.system(systemsDir(ctx), d.id)
     fun dir(ctx: Context) = systemsDir(ctx)
     /** A picture from the SD card or the internal storage. */
     fun ownFile(act: Activity, d: SystemDef) = Picker.open("Picture for ${d.name}", video = false) { f -> place(act, d, f) }
@@ -340,13 +350,13 @@ object SystemPic {
     /** frontBlue's own picture back, for this system or (from the overview) for all of them. */
     fun askOurs(act: Activity, d: SystemDef, all: Boolean) {
         val dir = systemsDir(act)
-        val mine = Library.systems.map { it.def }.filter { Art.isOwn(dir, it.id) }
+        val mine = (list().map { it.def }.filter { it.id != d.id && it.app == null } + d).filter { Art.isOwn(dir, it.id) }      // the pictures of the user's apps only one by one
         fun back(l: List<SystemDef>, say: String) { l.forEach { Art.resetSystem(dir, it.id) }; Placer.close(); SysGallery.close(); Picker.close(); Nav.message = say }
         val items = buildList<Pair<String, () -> Unit>> {
-            if (mine.any { it.id == d.id }) add("Yes, for ${d.name}" to { back(listOf(d), "${d.name}: frontBlue's picture is back") })
+            if (mine.any { it.id == d.id }) add("Yes, for ${d.name}" to { back(listOf(d), if (d.app != null) "${d.name}: the app's icon is back" else "${d.name}: frontBlue's picture is back") })
             if (all && mine.any { it.id != d.id }) add((if (mine.size == 1) "Yes, for ${mine[0].name}" else "Yes, for all ${mine.size} systems you changed") to { back(mine, "frontBlue's pictures are back") })
         }
-        if (items.isEmpty()) Nav.message = "This is frontBlue's picture already" else ask(act, "Put frontBlue's picture back?", items)
+        if (items.isEmpty()) Nav.message = if (Own.inGroup(d.app) != null) "Press A to change its pictures" else if (d.app != null) "This is the app's icon already" else "This is frontBlue's picture already" else ask(act, if (d.app != null) "Use the app's icon instead?" else "Put frontBlue's picture back?", items)
     }
 }
 
@@ -360,10 +370,10 @@ object Edit {
     private var above = 0            // the picture to go back to from the button
     fun open(m: Scraper.Item, find: Boolean = false) { row = if (find) 3 else 0; item = m; Nav.page = 0; Nav.details = false }      // page 0: no clip playing underneath
     /** From a game list (Start). */
-    fun open(e: SystemEntry, g: Game) = open(Scraper.Item(e.def, g, File(g.path).nameWithoutExtension, true, true, true, 1))
+    fun open(e: SystemEntry, g: Game) = open(Scraper.Item(e.def, g, artBase(g.path), true, true, true, 1))
     fun close() { item = null; Scraper.forgetOffers() }
 
-    fun dir(ctx: Context, m: Scraper.Item) = File(ctx.getExternalFilesDir("media"), m.def.id)
+    fun dir(ctx: Context, m: Scraper.Item) = File(ctx.getExternalFilesDir("media"), m.def.media)
 
     fun onKey(act: Activity, code: Int, repeat: Int) {
         when {

@@ -87,6 +87,7 @@ enum class Theme(val label: String, val line: String) {
     Tiles("Tiles", "One wide, many tall"),
     Blades("Blades", "Slanted pictures on deep blue"),
     Portal("Portal", "A glowing gate into every world"),
+    Emotion("Emotion", "The light of the year 2000"),
     Bubbles("Bubbles", "Pages of glass bubbles"),
     Time("Time machine", "Fly through the years"),
     Boxes("3D Boxes", "Real cases on glass"),
@@ -96,9 +97,9 @@ enum class Theme(val label: String, val line: String) {
     Hardware("Hardware", "The real machines");
 
     /** Has a background of its own: nothing to choose. */
-    val ownBack get() = this == Blades || this == Portal || this == Time
+    val ownBack get() = this == Blades || this == Portal || this == Time || this == Emotion
     /** Always the white logo: no choice between text and logo. */
-    val logoOnly get() = this == Portal || this == Time
+    val logoOnly get() = this == Portal || this == Time || this == Emotion
 }
 /** The clock + battery (top right) and the screen name (bottom right). */
 enum class Corners(val label: String, val line: String) {
@@ -132,8 +133,8 @@ data class Look(val theme: Theme, val corners: Corners, val motion: Motion, val 
     /** Orbit, Rail and Hardware: cards or machines on a background; the systems go round without an end. */
     val cards get() = theme != Theme.LiteBlue
     val full get() = motion == Motion.Full
-    /** Portal and Time machine with their own game list: opening a system is one long move of the same scene. */
-    val joined get() = full && (theme == Theme.Portal && list == GameStyle.Gate || theme == Theme.Time && list == GameStyle.Flight)
+    /** Portal, Time machine and Emotion with their own game list: opening a system is one long move of the same scene. */
+    val joined get() = full && (theme == Theme.Portal && list == GameStyle.Gate || theme == Theme.Time && list == GameStyle.Flight || theme == Theme.Emotion && list == GameStyle.Light)
     /** A theme's systems screen moving one system on. */
     val systemMove: AnimationSpec<Float> get() = when {
         motion == Motion.None -> snap()
@@ -148,10 +149,10 @@ data class Look(val theme: Theme, val corners: Corners, val motion: Motion, val 
     /** Orbit's and Rail's game lists moving one game on. */
     val listMove: AnimationSpec<Float> get() = when (motion) { Motion.None -> snap(); Motion.Fade -> FADE; Motion.Full -> LIST_SPRING }
     /** Opening / leaving a game list. */
-    val enter: AnimationSpec<Float> get() = when (motion) {
+    fun enter(opening: Boolean): AnimationSpec<Float> = when (motion) {
         Motion.None -> snap()
         Motion.Fade -> tween(300, easing = LinearEasing)
-        Motion.Full -> if (joined) tween(if (theme == Theme.Portal) 1610 else 1390, easing = LinearEasing) else tween(750, easing = CubicBezierEasing(0.2f, 0f, 0.1f, 1f))
+        Motion.Full -> if (joined) tween(if (theme == Theme.Portal) 1610 else if (theme == Theme.Emotion) (if (opening) 1280 else 800) else 1390, easing = LinearEasing) else tween(750, easing = CubicBezierEasing(0.2f, 0f, 0.1f, 1f))
     }
 }
 
@@ -164,7 +165,7 @@ private val LIST_SPRING = spring(dampingRatio = 0.84f, stiffness = 150f, visibil
 private val FADE = tween<Float>(420, easing = LinearEasing)    // the pictures ease by themselves
 
 fun motionLabel(t: Theme, m: Motion) = when (m) {
-    Motion.Full -> when (t) { Theme.LiteBlue -> "3D turn"; Theme.Orbit -> "Spin"; Theme.Rail -> "Slide"; Theme.Hardware -> "Swing"; Theme.Bubbles -> "Wobble"; Theme.Boxes -> "Turn"; Theme.Tiles -> "Open"; Theme.Blades -> "Open"; Theme.Portal -> "Energy"; Theme.Time -> "Fly" }
+    Motion.Full -> when (t) { Theme.LiteBlue -> "3D turn"; Theme.Orbit -> "Spin"; Theme.Rail -> "Slide"; Theme.Hardware -> "Swing"; Theme.Bubbles -> "Wobble"; Theme.Boxes -> "Turn"; Theme.Tiles -> "Open"; Theme.Blades -> "Open"; Theme.Portal -> "Energy"; Theme.Time -> "Fly"; Theme.Emotion -> "Light" }
     Motion.Fade -> "Fade"
     Motion.None -> "No animation"
 }
@@ -180,6 +181,7 @@ private fun motionLine(t: Theme, m: Motion) = when (m) {
         Theme.Tiles -> "The next tile opens while the last one closes."
         Theme.Blades -> "The next blade opens in the middle while the last one closes."
         Theme.Portal -> "The gate burns through to the next world. Opening a system, it calls the games in from all around."
+        Theme.Emotion -> "The logo melts into violet light and comes back as the next one. Opening a system, you fly on into the dark to its games. Every game you start builds a column that grows with each time you play."
         Theme.Time -> "Stars rush past while you fly to the next stop. Opening a system flies on into its newest game."
     }
     Motion.Fade -> if (t == Theme.LiteBlue) "One picture fades into the next. Shows the whole picture." else if (t == Theme.Bubbles) "One page fades into the next. The bubbles stay still." else "One system fades into the next."
@@ -203,13 +205,14 @@ object Themes {
     private var lists by mutableStateOf(mapOf<Theme, GameStyle>())
     /** A theme's own game list until the user picks another. */
     // Each theme as the user set it up (2026-12-21): what everybody starts with.
-    private fun ownList(t: Theme) = when (t) { Theme.LiteBlue -> GameStyle.Single; Theme.Orbit -> GameStyle.Wheel; Theme.Rail -> GameStyle.Shelf; Theme.Hardware -> GameStyle.Wheel; Theme.Bubbles -> GameStyle.Bubbles; Theme.Boxes -> GameStyle.Boxes; Theme.Tiles -> GameStyle.Tiles; Theme.Blades -> GameStyle.Blade; Theme.Portal -> GameStyle.Gate; Theme.Time -> GameStyle.Flight }
+    private fun ownList(t: Theme) = when (t) { Theme.LiteBlue -> GameStyle.Single; Theme.Orbit -> GameStyle.Wheel; Theme.Rail -> GameStyle.Shelf; Theme.Hardware -> GameStyle.Wheel; Theme.Bubbles -> GameStyle.Bubbles; Theme.Boxes -> GameStyle.Boxes; Theme.Tiles -> GameStyle.Tiles; Theme.Blades -> GameStyle.Blade; Theme.Portal -> GameStyle.Gate; Theme.Time -> GameStyle.Flight; Theme.Emotion -> GameStyle.Light }
     private fun ownBack(t: Theme) = when (t) { Theme.Orbit, Theme.Rail -> Back.Sharp; Theme.Boxes -> Back.Glass; Theme.Tiles -> Back.Aurora; Theme.Hardware, Theme.Bubbles -> Back.Ribbon; else -> Back.Blur }
-    private fun ownCorners(t: Theme) = when (t) { Theme.Hardware -> Corners.Dark; Theme.Bubbles -> Corners.NoBox; else -> Corners.Clear }
+    private fun ownCorners(t: Theme) = when (t) { Theme.Hardware -> Corners.Dark; Theme.Bubbles, Theme.Emotion -> Corners.NoBox; else -> Corners.Clear }
     private fun ownNames(t: Theme) = if (t == Theme.LiteBlue || t == Theme.Tiles) Names.Text else Names.Logo
     private fun ownArrows(t: Theme) = if (t == Theme.Hardware || t == Theme.Tiles || t == Theme.LiteBlue) Arrows.On else Arrows.Off
 
-    fun look(t: Theme = theme) = Look(t, corners[t] ?: ownCorners(t), motions[t] ?: Motion.Full, if (t == Theme.Portal) Back.Blur else if (t.ownBack) Back.Deep else backs[t] ?: ownBack(t), if (t.logoOnly) Names.Logo else names[t] ?: ownNames(t), arrows[t] ?: ownArrows(t), if (t == Theme.LiteBlue) GameStyle.Single else lists[t] ?: ownList(t), sides[t] ?: Side.Curved)
+    // Emotion has no options (user): choosing it changes everything at once, always the same way. (Dev flag "motion=" for tests.)
+    fun look(t: Theme = theme) = if (t == Theme.Emotion) Look(t, Corners.NoBox, if (Dev.flags.any { it.startsWith("motion=") }) motions[t] ?: Motion.Full else Motion.Full, Back.Blur, Names.Logo, Arrows.Off, GameStyle.Light, Side.Curved) else Look(t, corners[t] ?: ownCorners(t), motions[t] ?: Motion.Full, if (t == Theme.Portal) Back.Blur else if (t.ownBack) Back.Deep else backs[t] ?: ownBack(t), if (t.logoOnly) Names.Logo else names[t] ?: ownNames(t), arrows[t] ?: ownArrows(t), if (t == Theme.LiteBlue) GameStyle.Single else lists[t] ?: ownList(t), sides[t] ?: Side.Curved)
 
     fun init(ctx: Context) {
         val p = ctx.getSharedPreferences("look", Context.MODE_PRIVATE); prefs = p
@@ -234,6 +237,8 @@ object Themes {
         if (Dev.on("dumplook")) { android.util.Log.i("FrontBlueLook", "in use: $theme"); Theme.entries.forEach { android.util.Log.i("FrontBlueLook", look(it).toString()) } }
     }
 
+    /** Emotion could not draw (graphics fault, several times in a row): Tiles until frontBlue starts again; the choice stays. */
+    fun stepAside() { if (theme == Theme.Emotion) { theme = Theme.Tiles; Nav.message = "Emotion had a problem, so this is Tiles for now" } }
     fun use(t: Theme) { theme = t; prefs?.edit()?.putString("theme", t.name)?.apply() }
     fun set(t: Theme, c: Corners) { corners = corners + (t to c); prefs?.edit()?.putString("corners.${t.name}", c.name)?.apply() }
     fun set(t: Theme, m: Motion) { motions = motions + (t to m); prefs?.edit()?.putString("motion.${t.name}", m.name)?.apply() }
@@ -249,7 +254,7 @@ object Themes {
     fun set(t: Theme, s: Side) { sides = sides + (t to s); prefs?.edit()?.putString("side.${t.name}", s.name)?.apply() }
 
     /** The rows of a theme's page: the corner designs, background, system name and arrows (Orbit, Rail), the animations. */
-    fun rows(t: Theme = theme): List<Enum<*>> = Corners.entries + (if (t == Theme.LiteBlue) emptyList() else if (t == Theme.Portal) Arrows.entries else if (t == Theme.Time) emptyList() else if (t.ownBack) Names.entries else if (t == Theme.Tiles) Back.choices else Back.choices + Names.entries + (if (t == Theme.Hardware) Side.entries else Arrows.entries)) + Motion.entries + Order.entries + Sega.entries
+    fun rows(t: Theme = theme): List<Enum<*>> = Corners.entries + (if (t == Theme.LiteBlue) emptyList() else if (t == Theme.Portal) Arrows.entries else if (t == Theme.Time || t == Theme.Emotion) emptyList() else if (t.ownBack) Names.entries else if (t == Theme.Tiles) Back.choices else Back.choices + Names.entries + (if (t == Theme.Hardware) Side.entries else Arrows.entries)) + Motion.entries + Order.entries + Sega.entries
     fun pick(i: Int) { when (val r = rows().getOrNull(i)) { is Corners -> set(theme, r); is Back -> set(theme, r); is Names -> set(theme, r); is Arrows -> set(theme, r); is Side -> set(theme, r); is Motion -> set(theme, r); is Order -> use(r); is Sega -> use(r) } }
 }
 /** The look everything below is drawn in: the chosen one, or the one a sample shows. */
@@ -263,10 +268,12 @@ internal fun Corner(u: Units, top: Boolean, m: Modifier = Modifier, alpha: () ->
     if (Dev.on("nocorners")) return      // for the pictures of the themes page
     val c = LocalLook.current.corners
     Box(Modifier.fillMaxSize().graphicsLayer { this.alpha = alpha() }, contentAlignment = if (top) Alignment.TopEnd else if (left) Alignment.BottomStart else Alignment.BottomEnd) {
+        // Emotion is black there, everything else has the app's dark grey.
+        val shade = if (LocalLook.current.theme == Theme.Emotion && (Nav.tab == Tab.Systems || u.k < 1f)) Color.Black else C.canvas
         if (c == Corners.NoBox) Box(Modifier.size(u.dp(520f), u.dp(170f)).drawBehind {
             val at = Offset(if (left) 0f else size.width, if (top) 0f else size.height)
             scale(size.width / size.height, 1f, at) {
-                drawCircle(Brush.radialGradient(0f to C.canvas.copy(alpha = 0.88f), 1f to Color.Transparent, center = at, radius = size.height), size.height, at)
+                drawCircle(Brush.radialGradient(0f to shade.copy(alpha = 0.88f), 1f to shade.copy(alpha = 0f), center = at, radius = size.height), size.height, at)
             }
         })
         val edge = u.dp(28f); val gap = u.dp(26f)
@@ -415,9 +422,9 @@ internal fun Sample(u: Units, x: Float, y: Float, w: Float, look: Look, all: Lis
     Box(Modifier.offset(u.dp(x), u.dp(y)).size(u.dp(w), u.dp(w * 0.75f)).clip(shape).background(C.canvas)) {
         CompositionLocalProvider(LocalLook provides look) { key(look.theme, all.map { it.def.id }) {
             val at = Nav.sampleSys.coerceIn(0, all.size - 1); val e = all[at]
-            val enter by animateFloatAsState(if (Nav.sampleOpen) 1f else 0f, look.enter, label = "sample")
+            val enter by animateFloatAsState(if (Nav.sampleOpen) 1f else 0f, look.enter(Nav.sampleOpen), label = "sample")
             SystemsStage(small, all, at, touch = false, zoom = { enter }, go = {})
-            TabCorner(small, Tab.Systems)
+            TabCorner(small, Tab.Systems, Modifier.graphicsLayer { alpha = if (look.joined) 1f - step01(0f, 0.25f, enter) else 1f })
             if ((Nav.sampleOpen || enter > 0f) && e.games.isNotEmpty()) GameList(small, e.games, e, { Nav.sampleGame }) { enter }
             Status(small)
         } }
@@ -426,7 +433,7 @@ internal fun Sample(u: Units, x: Float, y: Float, w: Float, look: Look, all: Lis
 }
 
 /** Each theme as a still picture (screenshots; dev flag "nocorners" leaves out the clock). Live samples in a row this small cost frames, and nobody saw them move. */
-private fun still(t: Theme) = when (t) { Theme.Tiles -> R.drawable.theme_tiles; Theme.Blades -> R.drawable.theme_blades; Theme.Portal -> R.drawable.theme_portal; Theme.Time -> R.drawable.theme_time; Theme.Bubbles -> R.drawable.theme_bubbles; Theme.Boxes -> R.drawable.theme_boxes
+private fun still(t: Theme) = when (t) { Theme.Tiles -> R.drawable.theme_tiles; Theme.Blades -> R.drawable.theme_blades; Theme.Portal -> R.drawable.theme_portal; Theme.Time -> R.drawable.theme_time; Theme.Emotion -> R.drawable.theme_emotion; Theme.Bubbles -> R.drawable.theme_bubbles; Theme.Boxes -> R.drawable.theme_boxes
     Theme.LiteBlue -> R.drawable.theme_liteblue; Theme.Orbit -> R.drawable.theme_orbit; Theme.Rail -> R.drawable.theme_rail; Theme.Hardware -> R.drawable.theme_hardware }
 
 /** All stills at the size they are shown, read once per visit. */
@@ -476,9 +483,10 @@ internal fun ThemesPage(u: Units) {
         }
     } }
     val now = Themes.look()
-    SettingRow(u, 438f, "${now.theme.label}: look and animation", "Corners: ${now.corners.label}${(if (now.cards && !now.theme.ownBack) "  •  Background: ${now.back.label}" else "") + (if (now.cards && now.theme != Theme.Tiles && !now.theme.logoOnly) "  •  Name: ${now.names.label}" else "")}  •  Animation: ${motionLabel(now.theme, now.motion)}", "A  Open", Nav.themeRow == 1, x = 40f, w = 880f) {
+    // Emotion: nothing to set, choosing it is all (user).
+    if (now.theme != Theme.Emotion) SettingRow(u, 438f, "${now.theme.label}: look and animation", "Corners: ${now.corners.label}${(if (now.cards && !now.theme.ownBack) "  •  Background: ${now.back.label}" else "") + (if (now.cards && now.theme != Theme.Tiles && !now.theme.logoOnly) "  •  Name: ${now.names.label}" else "")}  •  Animation: ${motionLabel(now.theme, now.motion)}", "A  Open", Nav.themeRow == 1, x = 40f, w = 880f) {
         if (Nav.themeRow == 1) Nav.openThemeOptions() else Nav.themeRow = 1 }
-    if (now.cards) SettingRow(u, 544f, "${now.theme.label}: game list", "${now.list.full}  •  ${now.list.line}", "A  Open", Nav.themeRow == 2, x = 40f, w = 880f) {
+    if (now.cards && now.theme != Theme.Emotion) SettingRow(u, 544f, "${now.theme.label}: game list", "${now.list.full}  •  ${now.list.line}", "A  Open", Nav.themeRow == 2, x = 40f, w = 880f) {
         if (Nav.themeRow == 2) Nav.openListOptions() else Nav.themeRow = 2 }
     val a = if (Nav.themeRow > 0) "A  Open" else if (Theme.entries[Nav.themeAt] == Themes.theme) "" else "A  Use this theme"
     BasicText((if (a.isEmpty()) "" else "$a        ") + "B  Back", Modifier.offset(x = u.dp(40f), y = u.dp(660f)), style = style(u, 20f, color = C.text2))

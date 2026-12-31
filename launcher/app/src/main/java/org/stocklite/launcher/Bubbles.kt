@@ -502,6 +502,7 @@ private val FOCUS = mapOf(
     "2600" to floatArrayOf(0.46f, 0.42f, 0.84f), "32x" to floatArrayOf(0.45f, 0.5f, 1f), "3do" to floatArrayOf(0.53f, 0.475f, 0.95f), "amiga" to floatArrayOf(0.48f, 0.46f, 0.86f),
     "ast" to floatArrayOf(0.42f, 0.5f, 0.96f), "atari800" to floatArrayOf(0.54f, 0.42f, 0.84f), "c64" to floatArrayOf(0.385f, 0.5f, 1f), "dc" to floatArrayOf(0.43f, 0.48f, 0.95f),
     "dos" to floatArrayOf(0.45f, 0.45f, 0.9f), "ds" to floatArrayOf(0.38f, 0.4f, 0.8f), "fbneo" to floatArrayOf(0.46f, 0.49f, 0.84f), "gba" to floatArrayOf(0.4f, 0.5f, 1f),
+    "gc" to floatArrayOf(0.43f, 0.42f, 0.84f), "wii" to floatArrayOf(0.53f, 0.49f, 0.98f), "android" to floatArrayOf(0.47f, 0.48f, 0.84f),
     "gg" to floatArrayOf(0.42f, 0.5f, 1f), "mame" to floatArrayOf(0.43f, 0.5f, 1f), "mcd" to floatArrayOf(0.385f, 0.5f, 1f), "md" to floatArrayOf(0.47f, 0.5f, 1f),
     "model2" to floatArrayOf(0.46f, 0.42f, 0.84f), "n64" to floatArrayOf(0.7f, 0.38f, 0.74f), "nes" to floatArrayOf(0.47f, 0.5f, 1f), "ngpc" to floatArrayOf(0.52f, 0.5f, 1f),
     "pccd" to floatArrayOf(0.62f, 0.52f, 0.94f), "pce" to floatArrayOf(0.62f, 0.5f, 0.98f), "ps1" to floatArrayOf(0.42f, 0.46f, 0.92f), "ps2" to floatArrayOf(0.58f, 0.48f, 0.9f),
