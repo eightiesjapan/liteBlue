@@ -83,7 +83,7 @@ Eleven themes, all in Settings > Themes. frontBlue only shows the systems you ha
 </tr>
 <tr>
 <td width="33%" align="center"><img src="docs/img/theme-bubbles.webp" alt="Bubbles theme"><br><b>Bubbles</b></td>
-<td width="33%" align="center"><img src="docs/img/theme-emotion.webp" alt="Emotion theme"><br><b>Emotion</b></td>
+<td width="33%" align="center"><img src="docs/img/theme-emotion-2.webp" alt="Emotion theme"><br><b>Emotion</b></td>
 <td width="33%" align="center"><img src="docs/img/theme-boxes.webp" alt="3D Boxes theme"><br><b>3D Boxes</b></td>
 </tr>
 </table>
