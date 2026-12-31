@@ -10,6 +10,8 @@
 
 <p align="center"><a href="../../releases/latest"><img src="config/brand/download.webp" width="320" alt="Download liteBlue"></a></p>
 
+<p align="center"><b><a href="https://discord.gg/JARNtzGEXs">Join us on Discord</a></b><br>Help, news and photos of your liteBlue</p>
+
 ## Quick start
 
 > [!IMPORTANT]
@@ -162,6 +164,8 @@ Download the new [`liteBlue.zip`](../../releases/latest) and unzip it on your PC
 - **Coming from GammaOS?** Go back to stock V1.30 first: [recovery image and guide](docs/GUIDE.md#rg406v-stock-v130-recovery-image).
 
 ## Help
+
+**Ask on [Discord](https://discord.gg/JARNtzGEXs),** in the help channel. Or do it here on GitHub:
 
 Run `report.bat` (next to `install.bat`) and [open an issue](../../issues) with the file it makes. It holds no accounts or serial numbers.
 
