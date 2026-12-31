@@ -17,7 +17,7 @@ $AdbPath     = Join-Path $Root $(if ($IsLinux) { 'tools/platform-tools/adb' } el
 $Devices = @{
     RG406V = [pscustomobject]@{ Name = 'RG406V'; Ready = $true;  MinFw = '1.30'; TestedFw = @('V1.30'); Pictures = '1440x1080' }
     RG476H = [pscustomobject]@{ Name = 'RG476H'; Ready = $false; MinFw = '1.53'; TestedFw = @('V1.53'); Pictures = '1920x1440' }
-    RG477V = [pscustomobject]@{ Name = 'RG477V'; Ready = $false; MinFw = $null;  TestedFw = @();        Pictures = '1920x1440' }
+    RG477V = [pscustomobject]@{ Name = 'RG477V'; Ready = $true;  MinFw = '1.39'; TestedFw = @('V1.39'); Pictures = '1920x1440' }
 }
 $UserAgent   = 'liteBlue-installer'
 # This patch's version. Written to the handheld at the end of every install, so a later run of a newer
@@ -73,6 +73,11 @@ $Pinned = @{
         Url = 'https://dl.dolphin-emu.org/releases/2612/dolphin-2612.apk'
         Sha256 = 'A9011900CD96FFE9A5ECA65382EF3E7B0346AB963C1A334AB4B4B4B73FAC83A7' }
 }
+
+# The other official RetroArch app, for handhelds where the name of the first one is taken (see Select-RetroArch).
+$PinnedPlainRetroArch = [pscustomobject]@{ Version = '1.22.2'; File = 'RetroArch_plain_1.22.2.apk'
+    Url = 'https://buildbot.libretro.com/stable/1.22.2/android/RetroArch.apk'
+    Sha256 = '2ECA60B3A540697CD7676EDEA2FBABDFAF54C3AE958584168231981099D2868A' }
 
 # Everything of ours that the installer fetches (launcher, helper, core pack, system pictures) sits in a GitHub release
 # of its own, tag "installer-files", so the real release shows liteBlue.zip only. Newer files are added there under
@@ -578,8 +583,21 @@ function Read-Choice([string]$question, [string[]]$options, [int]$default = 1) {
 # Stock apps that take the Home screen from liteBlue (removed again by Repair if a firmware update brings them back).
 $HomeThieves = @('com.anbernic.ai', 'com.anbernic.home', 'com.ylm.launcher')
 
+# RetroArch comes as two apps, both official and the same version: "RetroArch (AArch64)" and plain "RetroArch".
+# liteBlue uses the first. On the RG477V Anbernic's own copy sits in the system under that name, signed by
+# Anbernic: Android then refuses the official one, so the second is used there (Select-RetroArch).
 $RaPkg      = 'com.retroarch.aarch64'
-$RaCfg      = '/sdcard/Android/data/com.retroarch.aarch64/files/retroarch.cfg'
+$RaCfg      = "/sdcard/Android/data/$RaPkg/files/retroarch.cfg"
+function Select-RetroArch {
+    # $true = the plain one. Also right once Anbernic's copy is hidden (-u lists it all the same).
+    $sys = @(Invoke-Adb shell pm list packages -s -u com.retroarch.aarch64 -AllowFail | ForEach-Object { "$_".Trim() })
+    if ($sys -notcontains 'package:com.retroarch.aarch64') { return $false }
+    $script:RaPkg   = 'com.retroarch'
+    $script:RaCfg   = "/sdcard/Android/data/$RaPkg/files/retroarch.cfg"
+    $script:RaFiles = "/sdcard/Android/data/$RaPkg/files"
+    $Pinned.retroarch = $PinnedPlainRetroArch
+    return $true
+}
 $RaDefaults = Join-Path $Root 'config/retroarch-defaults.cfg'
 
 # Controller profiles. RetroArch's own profile folder is private to the app, so the installer points
@@ -818,7 +836,7 @@ function Save-LiteBlueRecord([string]$record, $want, $kept) {
 # RetroArch's own Load Core > Install or Restore a Core menu with taps, one core at a time.
 $RaCoreList = Join-Path $Root 'config/retroarch-cores.txt'
 $RaCoreUrl  = 'https://buildbot.libretro.com/nightly/android/latest/arm64-v8a'
-$RaFiles    = '/sdcard/Android/data/com.retroarch.aarch64/files'
+$RaFiles    = "/sdcard/Android/data/$RaPkg/files"
 
 function Get-RetroArchCoreNames {
     if (-not (Test-Path $RaCoreList)) { return @() }

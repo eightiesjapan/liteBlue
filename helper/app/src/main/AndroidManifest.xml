@@ -9,6 +9,7 @@
     <!-- "Hold Home" sends RetroArch a launch, which makes it close itself. -->
     <queries>
         <package android:name="com.retroarch.aarch64" />
+        <package android:name="com.retroarch" />
         <!-- DS games: liteBlue -> MelonLaunchActivity -> melonDS. -->
         <package android:name="me.magnum.melonds" />
         <!-- frontBlue asks for the stick lights (LightsProvider); set on the page of Anbernic's Control app. -->

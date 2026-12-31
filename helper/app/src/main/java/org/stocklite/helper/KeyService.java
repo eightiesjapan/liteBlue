@@ -29,7 +29,9 @@ public class KeyService extends AccessibilityService {
     private static final String TOGGLE_ACTION = "com.anbernic.control.ACTION_TOGGLE_CONTROL_CENTER";
     private static final String TOGGLE_RECEIVER = "com.anbernic.control.broadcast.ControlCenterReceiver";
 
-    private static final String RETROARCH_PKG = "com.retroarch.aarch64";
+    /** RetroArch comes as two apps. On the RG477V Anbernic's own copy sits in the system under the first name, so liteBlue uses the second one there. */
+    private static final java.util.Set<String> RETROARCHS = new java.util.HashSet<>(java.util.Arrays.asList("com.retroarch.aarch64", "com.retroarch"));
+    private volatile String raPkg = "com.retroarch.aarch64";      // the one that was in front last
     private static final String ARMSX2_PKG = "com.armsx2";
     private volatile boolean armsx2MenuAtTap;
     private volatile boolean melonPausedAtTap;
@@ -544,7 +546,8 @@ public class KeyService extends AccessibilityService {
                 String app = frontApp;
                 if (app == null) worker.post(() -> { if (frontApp == null) frontApp = activeAppPackage(); });
                 android.util.Log.i("StockOSLiteBlueHelper", "Home down in " + app + ", " + (event.getEventTime() - lastHomeTapUpAt) + " ms after the last tap in " + lastHomeTapApp);
-                boolean inRetroArch = RETROARCH_PKG.equals(app);
+                boolean inRetroArch = app != null && RETROARCHS.contains(app);
+                if (inRetroArch) raPkg = app;
                 homeApp = app;
                 homeWatched = app != null && !HOME_SCREENS.contains(app);
                 homeTaken = inRetroArch;
@@ -633,11 +636,11 @@ public class KeyService extends AccessibilityService {
      */
     private void closeRetroArch() {
         Intent i = new Intent();
-        i.setComponent(new ComponentName(RETROARCH_PKG, RETROARCH_ACTIVITY));
+        i.setComponent(new ComponentName(raPkg, RETROARCH_ACTIVITY));
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);           // same as a launcher's launch (tested)
         i.putExtra("ROM", "/sdcard/stocklite-close-retroarch");
         i.putExtra("LIBRETRO", "fbneo");
-        i.putExtra("CONFIGFILE", "/storage/emulated/0/Android/data/com.retroarch.aarch64/files/retroarch.cfg");
+        i.putExtra("CONFIGFILE", "/storage/emulated/0/Android/data/" + raPkg + "/files/retroarch.cfg");
         try {
             startActivity(i);
         } catch (RuntimeException e) {
@@ -646,7 +649,7 @@ public class KeyService extends AccessibilityService {
             return;
         }
         // Safety net: if RetroArch is somehow still in front 1.5 s later, go to the Home screen.
-        worker.postDelayed(() -> { if (isActiveWindowOf(RETROARCH_PKG)) performGlobalAction(GLOBAL_ACTION_HOME); }, 1500);
+        worker.postDelayed(() -> { if (isActiveWindowOf(raPkg)) performGlobalAction(GLOBAL_ACTION_HOME); }, 1500);
     }
 
     // ---- frontBlue > RetroArch settings > Games start "Where you left off" --------------------------
@@ -676,7 +679,7 @@ public class KeyService extends AccessibilityService {
     }
     /** Looks until RetroArch has left; a game started right after that must not be closed by the safety net. */
     private void quitWatch(long until) {
-        if (!isActiveWindowOf(RETROARCH_PKG)) return;
+        if (!isActiveWindowOf(raPkg)) return;
         if (SystemClock.uptimeMillis() >= until) closeRetroArch();
         else worker.postDelayed(() -> quitWatch(until), 150);
     }
@@ -684,7 +687,7 @@ public class KeyService extends AccessibilityService {
     static boolean testQuitRetroArch(boolean wait) {
         KeyService s = instance;
         if (s == null || s.worker == null) return false;
-        s.worker.post(() -> { if (s.resume()) s.quitRetroArch(wait); else s.closeRetroArch(); });
+        s.worker.post(() -> { String a = s.activeAppPackage(); if (RETROARCHS.contains(a)) s.raPkg = a; if (s.resume()) s.quitRetroArch(wait); else s.closeRetroArch(); });
         return true;
     }
 

@@ -20,7 +20,8 @@ function Test-Apk($path, [long]$expectedSize) {
 function Get-Apk($id) {
     # 1) Offline: user-provided APK in apks\
     $patterns = @{ retroarch = 'RetroArch*.apk'; launcher = 'liteBlue-frontBlue-*.apk'; armsx2 = 'ARMSX2*.apk'; melonds = 'melonDS*.apk'; dolphin = 'Dolphin*.apk'; files = 'MaterialFiles*.apk'; helper = 'liteBlue-helper-*.apk' }
-    $local = Get-ChildItem -Path $LocalApkDir -Filter $patterns[$id] -ErrorAction SilentlyContinue | Select-Object -First 1
+    $local = Get-ChildItem -Path $LocalApkDir -Filter $patterns[$id] -ErrorAction SilentlyContinue |
+        Where-Object { $id -ne 'retroarch' -or ($_.Name -match 'aarch64') -eq ($RaPkg -match 'aarch64') } | Select-Object -First 1
     if ($local -and (Test-Apk $local.FullName 0)) { Write-Ok "$id : using local file apks\$($local.Name)"; return $local.FullName }
     if ($id -eq 'helper' -and (Test-Path $HelperDevBuild)) { Write-Ok 'helper: using the local build'; return $HelperDevBuild }
     if ($id -eq 'launcher' -and (Test-Path $LauncherDevBuild)) { Write-Ok 'frontBlue: using the local build'; return $LauncherDevBuild }
@@ -64,7 +65,7 @@ try {
     $model = Get-Prop 'ro.product.model'
     $fw    = Get-Prop 'ro.build.display.id'
     $device = Get-ConnectedDevice
-    if (-not $device) { throw "liteBlue doesn't know this handheld (found '$model'). Right now it works on the Anbernic RG406V. Nothing was changed." }
+    if (-not $device) { throw "liteBlue doesn't know this handheld (found '$model'). Right now it works on the Anbernic $((@($Devices.Values | Where-Object { $_.Ready }).Name | Sort-Object) -join ' and '). Nothing was changed." }
     Write-Ok "Anbernic $($device.Name) detected"
     if (-not $device.Ready) {
         Write-DeviceName $device.Name "IS CONNECTED (firmware $fw)"
@@ -83,6 +84,7 @@ try {
     } else { Write-Ok "Firmware $fw" }
     $apps = Read-AppsFile
     $installed = Get-InstalledPackages
+    $plainRa = Select-RetroArch
 
     # 1b. liteBlue already on the handheld? Then this run is an update: apps are updated in place (their data
     #     stays), new settings are added, and nothing the user changed is set back. Games and saves are never touched.
@@ -260,14 +262,15 @@ try {
 
     # 6. Remove (on an update: only what is still there, e.g. added to apps.txt since)
     if ($toRemove) { Write-Step 'Removing preinstalled apps' }
+    $systemApps = @(Invoke-Adb shell pm list packages -s -AllowFail | ForEach-Object { "$_".Trim() -replace '^package:', '' })
     foreach ($a in $toRemove) {
         # Preinstalled emulators (/system/preloadapp, RetroArch included) are removed COMPLETELY:
         # "-k --user 0" would keep their package entry + signature, and Android then refuses any
         # other build of the same app (e.g. NetherSX2 = xyz.aethersx2.android, or the Play Store
         # version of an emulator): "App not installed as package conflicts with an existing package".
-        # A factory reset still brings them back. Real system apps (/system, /product, ...) can only
-        # be removed for the user, so they keep "-k --user 0".
-        $cmdArgs = if ($a.RestorePath -ne '-' -or $a.Package -eq 'com.retroarch.aarch64') { @('shell', 'pm', 'uninstall', $a.Package) }
+        # A factory reset still brings them back. Real system apps (/system, /product, ... ; on the RG477V that
+        # is every emulator) can only be removed for the user, so they keep "-k --user 0".
+        $cmdArgs = if ($systemApps -notcontains $a.Package) { @('shell', 'pm', 'uninstall', $a.Package) }
                 else { @('shell', 'pm', 'uninstall', '-k', '--user', '0', $a.Package) }
         $r = Invoke-Adb @cmdArgs -AllowFail
         if ($r -match 'Success') { Write-Ok $a.Package } else { Write-Warn2 "$($a.Package): $r" }
@@ -379,11 +382,14 @@ try {
     if ($lbInstalled) {
         Write-Step 'Hiding the navigation bar'
         Invoke-Adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton -AllowFail | Out-Null
-        Invoke-Adb shell settings put system show_navigationbar 0 -AllowFail | Out-Null
+        # The RG477V doesn't have that setting: its bar stays, and only shows in apps that aren't full screen.
+        $canHide = "$(Invoke-Adb shell settings get system show_navigationbar -AllowFail | Select-Object -First 1)".Trim() -match '^\d+$'
+        if ($canHide) { Invoke-Adb shell settings put system show_navigationbar 0 -AllowFail | Out-Null }
         Start-Sleep -Milliseconds 700
         $mode = Invoke-Adb shell settings get secure navigation_mode -AllowFail | Select-Object -First 1
         $show = Invoke-Adb shell settings get system show_navigationbar -AllowFail | Select-Object -First 1
-        if ("$mode".Trim() -eq '0' -and "$show".Trim() -eq '0') { Write-Ok 'Navigation bar hidden (swipe up from the bottom edge to show it)' }
+        if (-not $canHide) { Write-Ok 'Navigation bar: buttons, only seen in apps that are not full screen' }
+        elseif ("$mode".Trim() -eq '0' -and "$show".Trim() -eq '0') { Write-Ok 'Navigation bar hidden (swipe up from the bottom edge to show it)' }
         else { Write-Warn2 "Navigation bar not confirmed hidden (mode $mode, show $show)." }
         if (-not $bound) {
             Write-Step 'Side button safety fallback (helper not running)'

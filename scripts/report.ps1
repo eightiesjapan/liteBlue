@@ -60,6 +60,7 @@ if ($connected) {
     }
 
     Add-Section 'Apps'
+    [void](Select-RetroArch)
     $pk = Get-InstalledPackages
     $appList = [ordered]@{ 'frontBlue (launcher)' = $LauncherPkg; RetroArch = $RaPkg; ARMSX2 = 'com.armsx2'; melonDS = $MelonPkg; Dolphin = $DolphinPkg
                            'Material Files' = $FilesPkg; 'liteBlue helper' = $HelperPkg; 'Anbernic Control' = 'com.anbernic.control'

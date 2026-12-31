@@ -38,6 +38,8 @@ REMOVE com.android.music - Music player
 REMOVE com.android.providers.partnerbookmarks - Partner bookmarks (unused)
 REMOVE com.android.soundrecorder - Sound Recorder
 REMOVE com.android.wallpaper.livepicker - Live wallpaper picker
+REMOVE com.android.printservice.recommendation - Print service suggestions (RG477V)
+REMOVE com.debug.loggerui - MediaTek log manager (background logging; RG477V)
 REMOVE com.dsemu.drastic /system/preloadapp/DraStic/DraStic.apk Emulator: DraStic (NDS) - paid app on Play
 REMOVE com.explusalpha.GbaEmu /system/preloadapp/GbaEmu/GbaEmu.apk Emulator: GBA.emu
 REMOVE com.explusalpha.GbcEmu /system/preloadapp/GbcEmu/GbcEmu.apk Emulator: GBC.emu
@@ -62,7 +64,9 @@ REMOVE com.sprd.logmanager - Unisoc log manager (background logging)
 REMOVE com.ylm.instructions - RG Guide manual app
 REMOVE com.ylm.launcher - RetroGame carousel (opened by holding the side button; the side button opens Control Center instead)
 REMOVE com.ylm.magicwallpaper1 - Anbernic live wallpaper
+REMOVE info.cemu.cemu - Emulator: Cemu (Wii U; RG477V)
 REMOVE io.github.lime3ds.android /system/preloadapp/Azahar/Azahar.apk Emulator: Azahar (3DS)
+REMOVE io.github.mandarine3ds.mandarine - Emulator: Mandarine (3DS; RG477V)
 REMOVE io.recompiled.redream /system/preloadapp/Redream/Redream.apk Emulator: Redream (Dreamcast)
 REMOVE org.citra.emu /system/preloadapp/Citra_MMJ/Citra_MMJ.apk Emulator: Citra MMJ (3DS, old)
 REMOVE org.devmiyax.yabasanshioro2.pro /system/preloadapp/YabaSanshiro/YabaSanshiro.apk Emulator: Yaba Sanshiro (Saturn)
