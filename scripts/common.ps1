@@ -469,7 +469,36 @@ function Wait-Ui([int]$ms, [int]$Min = 250) {
     Start-Sleep -Milliseconds ([math]::Max($Min, [int]($ms * $script:UiScale)))
 }
 
-function Get-UiNodes {
+function Close-UpdatePopup($xml) {
+    # Anbernic's "Update Available: App updates are available. View now?" lies on top of everything and takes every tap. It
+    # comes by itself, soonest on a freshly reset handheld with Wi-Fi. Its texts have no ids and can be in Chinese, so it
+    # is known by its shape: nothing but title, message, Cancel and Go to Update, all from Anbernic's Control app.
+    $all = @($xml.SelectNodes('//node')); $t = @($all | Where-Object { $_.text })
+    if ($t.Count -ne 4 -or @($all | Where-Object { $_.package -ne 'com.anbernic.control' -or $_.'resource-id' }).Count) { return $false }
+    $b = @($t | ForEach-Object { ,@([regex]::Matches($_.bounds, '\d+') | ForEach-Object { [int]$_.Value }) })
+    # Title and message above each other, then the two buttons side by side, Cancel on the left.
+    if ($b[1][1] -lt $b[0][3] -or $b[2][1] -lt $b[1][3] -or [math]::Abs($b[2][1] - $b[3][1]) -gt 4 -or $b[3][0] -lt $b[2][2]) { return $false }
+    Invoke-Adb shell input tap ([int](($b[2][0] + $b[2][2]) / 2)) ([int](($b[2][1] + $b[2][3]) / 2)) -AllowFail | Out-Null
+    if (-not $script:PopupClosed) { Write-Host "    (Closed Anbernic's ""Update Available"" message.)" -ForegroundColor DarkGray }
+    $script:PopupClosed = $true
+    Start-Sleep -Milliseconds 700
+    return $true
+}
+
+function Close-CrashMessage($xml) {
+    # Android's "... has stopped" (close it) or "... isn't responding" (wait): also lies on top and takes every tap.
+    $n = @($xml.SelectNodes('//node'))
+    $b = $n | Where-Object { $_.'resource-id' -eq 'android:id/aerr_wait' } | Select-Object -First 1
+    if (-not $b) { $b = $n | Where-Object { $_.'resource-id' -eq 'android:id/aerr_close' } | Select-Object -First 1 }
+    if (-not $b) { return $false }
+    Write-Host "    (Closed a message of Android: $((@($n | Where-Object { $_.text } | Select-Object -First 1)).text))" -ForegroundColor DarkGray
+    $p = @([regex]::Matches($b.bounds, '\d+') | ForEach-Object { [int]$_.Value })
+    Invoke-Adb shell input tap ([int](($p[0] + $p[2]) / 2)) ([int](($p[1] + $p[3]) / 2)) -AllowFail | Out-Null
+    Start-Sleep -Milliseconds 700
+    return $true
+}
+
+function Get-UiNodes([int]$again = 2) {
     # Returns the nodes of the handheld's current screen layout. Asks our helper first (~0.2 s, adb-only
     # command, same XML as uiautomator); if the helper isn't running, falls back to uiautomator (~2 s).
     $raw = (Invoke-Adb shell "rm -f $HelperUiFile; am broadcast -n org.stocklite.helper/.WallpaperReceiver --es mode ui >/dev/null 2>&1; cat $HelperUiFile 2>/dev/null" -AllowFail) -join "`n"
@@ -480,6 +509,7 @@ function Get-UiNodes {
     }
     $i = $raw.IndexOf('<?xml'); if ($i -gt 0) { $raw = $raw.Substring($i) }
     try { $xml = [xml]$raw } catch { return @() }
+    if ($again -gt 0 -and ((Close-UpdatePopup $xml) -or (Close-CrashMessage $xml))) { return Get-UiNodes ($again - 1) }
     return @($xml.SelectNodes('//node') | ForEach-Object {
         $b = [regex]::Match($_.bounds, '\[(\d+),(\d+)\]\[(\d+),(\d+)\]')
         [pscustomobject]@{
@@ -989,13 +1019,20 @@ function Start-RetroArchForCores {
     Invoke-Adb shell "am force-stop $RaPkg; mkdir -p $stage; rm -f $stage/*; grep -v $drop $RaCfg > $RaFiles/stocklite-cores.cfg; cat /data/local/tmp/stocklite_cores_extra.cfg >> $RaFiles/stocklite-cores.cfg; rm -f /data/local/tmp/stocklite_cores_extra.cfg; logcat -c" -AllowFail | Out-Null
     Invoke-Adb shell am start -n "$RaPkg/com.retroarch.browser.retroactivity.RetroActivityFuture" -e CONFIGFILE "$RaFiles/stocklite-cores.cfg" -AllowFail | Out-Null
     $script:RaMain = $null
+    Get-UiNodes | Out-Null   # only to close Anbernic's update message if it is there: RetroArch's own menu can't be read this way
     for ($i = 0; $i -lt 40; $i++) {
         Start-Sleep -Milliseconds 500
         if ((Invoke-Adb shell "logcat -d -s RetroArch 2>/dev/null | grep -c 'Loading history file'" -AllowFail | Select-Object -First 1) -match '^[1-9]') {
             # Remember where the Main Menu's first entry (Load Core) is: the green bar once it holds still.
-            $script:prevHl = $null
-            $script:RaMain = Wait-RaScreen { param($b) $h = Find-RaHighlight $b; $k = "$h"; $same = ($h -and $k -eq $script:prevHl); $script:prevHl = $k; if ($same) { ,$h } } 6000
-            return [bool]$script:RaMain
+            foreach ($try in 1..2) {
+                $script:prevHl = $null
+                $script:RaMain = Wait-RaScreen { param($b) $h = Find-RaHighlight $b; $k = "$h"; $same = ($h -and $k -eq $script:prevHl); $script:prevHl = $k; if ($same) { ,$h } } 6000
+                if ($script:RaMain) { return $true }
+                # Something may have come up over RetroArch's menu meanwhile: this closes what we know.
+                $on = (@(Get-UiNodes | Where-Object { $_.Text } | Select-Object -First 8 -ExpandProperty Text)) -join ' | '
+                Write-Host "      (RetroArch's menu not seen, try $try; on screen: $on)"
+            }
+            return $false
         }
     }
     return $false
@@ -1040,7 +1077,10 @@ function Install-RetroArchCores($soFiles) {
     # Returns the number of cores installed (or already there).
     if (-not $soFiles) { return 0 }
     if ($script:RaFirstStartOk -eq $false) { Write-Warn2 'RetroArch cores skipped (RetroArch did not finish its first start, see above).'; return 0 }
-    if (-not (Start-RetroArchForCores)) { return 0 }
+    if (-not (Start-RetroArchForCores) -and -not (Start-RetroArchForCores)) {
+        Write-Warn2 "RetroArch's menu did not come up, so no cores were installed. Run the installer again and pick Repair."
+        return 0
+    }
     $ok = 0; $failed = @()
     foreach ($so in $soFiles) {
         $name = (Split-Path $so -Leaf) -replace '_libretro_android\.so$', ''
@@ -2228,6 +2268,7 @@ function Set-DefaultLights {
     # lights, so its page shows what is really set. The first try right after a factory reset can miss: one more. $true when set.
     for ($try = 0; $try -lt 2; $try++) {
         $count = { [int]"$(Invoke-Adb shell "logcat -d -s StockOSLiteBlueHelper | grep -c 'stick lights: $($args[0]) in'" -AllowFail | Select-Object -First 1)" }
+        Get-UiNodes | Out-Null   # closes Anbernic's update message if it lies over everything
         $set = & $count set; $bad = & $count failed
         Invoke-Adb shell am start -n "$LauncherPkg/.MainActivity" --es ask lights -AllowFail | Out-Null
         for ($i = 0; $i -lt 50; $i++) {
