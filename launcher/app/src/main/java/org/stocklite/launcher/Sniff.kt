@@ -12,7 +12,7 @@ import java.util.zip.ZipFile
 object Sniff {
     // Endings that belong to one system only.
     val SURE = listOf("nes" to "nes fds", "snes" to "sfc smc", "n64" to "z64 n64 v64", "gb" to "gb", "gbc" to "gbc", "gba" to "gba", "ds" to "nds", "sms" to "sms",
-        "gg" to "gg", "md" to "smd gen", "32x" to "32x", "dc" to "gdi cdi", "pce" to "pce", "ngpc" to "ngp ngc", "2600" to "a26", "c64" to "d64 t64 g64", "amiga" to "adf", "atari800" to "xex atr",
+        "gg" to "gg", "md" to "smd gen", "32x" to "32x", "dc" to "gdi cdi", "pce" to "pce", "ngpc" to "ngp ngc", "2600" to "a26", "5200" to "a52", "7800" to "a78", "coleco" to "col", "vectrex" to "vec", "c64" to "d64 t64 g64", "amiga" to "adf", "atari800" to "xex atr",
         "psp" to "cso", "gc" to "gcm", "wii" to "wbfs")
         .flatMap { (id, e) -> e.split(' ').map { it to id } }.toMap()
     private const val DISC_MIN = 8L shl 20            // smaller .bin / .img files are no discs

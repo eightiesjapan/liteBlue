@@ -602,7 +602,7 @@ internal fun GameListPage(u: Units) {
                 val on = s == focused; val shape = RoundedCornerShape(u.dp(14f))
                 Box(Modifier.offset(u.dp(0f), u.dp(i * step)).size(u.dp(336f), u.dp(tile)).clip(shape).background(if (on) C.focus else C.panel)
                     .then(if (on) Modifier.border(u.dp(2f), C.blue, shape) else Modifier)
-                    .clickable { if (on) Themes.set(now.theme, s) else Nav.listAt = i }) {
+                    .clickable { Nav.listAt = i; Themes.set(now.theme, s) }) {
                     Drawing(u, s, Modifier.offset(u.dp(16f), u.dp(16f)).size(u.dp(107f), u.dp(80f)))
                     BasicText(s.label, Modifier.offset(u.dp(140f), u.dp(24f)), style = style(u, 24f, FontWeight.Bold), maxLines = 1)
                     BasicText(s.keys, Modifier.offset(u.dp(140f), u.dp(60f)), style = style(u, 18f, color = C.text2), maxLines = 1)

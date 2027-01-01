@@ -55,6 +55,7 @@ Put them in `ROMs/BIOS` **before** you install, with exactly these names. They a
 | Sega CD / Mega CD | `bios_CD_U.bin` (US), `bios_CD_E.bin` (Europe), `bios_CD_J.bin` (Japan) |
 | PC Engine CD | `syscard3.pce` |
 | 3DO | `panafz1.bin` |
+| ColecoVision | `colecovision.rom` |
 | Neo Geo | `fbneo/neogeo.zip` |
 | Better with one: PS1, Dreamcast | `scph5501.bin`, `dc/dc_boot.bin` |
 
@@ -65,7 +66,7 @@ Something missing? frontBlue names the file when you start the game. [All BIOS f
 <img align="right" width="420" src="docs/img/photo.webp" alt="The RG406V with frontBlue">
 
 - **frontBlue**, a fast game launcher with your covers, backgrounds and videos.
-- **RetroArch** with 32 cores, **ARMSX2** for PS2, **melonDS** for DS and **Dolphin** for GameCube and Wii, all set up.
+- **RetroArch** with 34 cores, **ARMSX2** for PS2, **melonDS** for DS and **Dolphin** for GameCube and Wii, all set up.
 - **Buttons** placed like on the original pads, and hotkeys for saving, loading and fast-forward.
 - **Your Android games too:** Google Play games and ports next to the consoles, with covers found by themselves.
 - **Pixel perfect or retro look**, you choose.
@@ -108,7 +109,11 @@ For example **Dreamcast**: it starts with the Flycast core in RetroArch. The Fly
 
 Downloaded a game from Google Play? It can stand next to your consoles, with its own artwork.
 
-<!-- ANDROID PICTURES -->
+| 1. Your game in **Apps** | 2. **X**, then *Add to Systems* |
+|---|---|
+| ![The Apps tab with a downloaded game chosen](docs/img/android-apps.webp) | ![The menu with Add to Systems](docs/img/android-menu.webp) |
+| **3. On the main screen, with its own picture** | **Or together in Android Games** |
+| ![The game as a tile of its own next to Wii and Nintendo DS](docs/img/android-tile.webp) | ![A game in the Android Games list with artwork and details](docs/img/android-list.webp) |
 
 1. Go to **Apps** (**R1** until you are there) and choose your game.
 2. Press **X** (or hold a finger on it) and pick **Add to Systems**.

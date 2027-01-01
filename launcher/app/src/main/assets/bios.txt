@@ -38,7 +38,6 @@ amiga|kick34005.CDTV|89da1838a24460e4b93f4f0c5d92d48d
 amiga|kick40060.CD32|5f8924d013dd57a89cf349f4cdedc6b1
 amiga|kick40060.CD32.ext|bb72565701b1b6faece07d68ea5da639
 ast|tos.img|c1c57ce48e8ee4135885cee9e63a68a2
-atari800|5200.rom|281f20ea4320404ec820fb7ec0693b38
 atari800|ATARIBAS.ROM|0bac0c6a50104045d902df4503a4c30b
 atari800|ATARIOSA.ROM|eb1f32f5d9f382db1bbfb8d7f9cb343a
 atari800|ATARIOSB.ROM|4177f386a3bac989a981d3fe3388cb6c
@@ -60,3 +59,6 @@ fbneo|fbneo/namcoc70.zip|
 fbneo|fbneo/namcoc75.zip|
 fbneo|fbneo/model1io.zip|
 fbneo|fbneo/model1io2.zip|
+coleco|colecovision.rom|2c66f5911e5b42b8ebe113403548eee7
+5200|5200.rom|281f20ea4320404ec820fb7ec0693b38
+7800|7800 BIOS (U).rom|0763f1ffb006ddbe32e52d497ee848ae

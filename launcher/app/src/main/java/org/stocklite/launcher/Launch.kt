@@ -72,7 +72,7 @@ object Launch {
      * Screens faster than 60 Hz show a game that draws 60 pictures a second a little unevenly. The helper turns them down to 60 Hz while such
      * a game is in front. Computers, arcade games and European console games draw 50 to 70 pictures a second: they stay at the top rate.
      */
-    private val SIXTY = setOf("nes", "snes", "n64", "gc", "md", "sms", "mcd", "32x", "sat", "dc", "ps1", "ps2", "3do", "2600", "atari800")
+    private val SIXTY = setOf("nes", "snes", "n64", "gc", "md", "sms", "mcd", "32x", "sat", "dc", "ps1", "ps2", "3do", "2600", "5200", "7800", "coleco", "atari800")
     private val ALWAYS_SIXTY = setOf("gb", "gbc", "gba", "ds", "psp", "gg", "ngpc", "pce", "pccd", "wii")
     private val TAG = Regex("[(\\[]([^)\\]]*)[)\\]]")
     private val FIFTY = Regex("\\b(Europe|PAL|E|Germany|France|Spain|Italy|UK|Australia|Sweden|Netherlands|G[A-Z0-9]{2}P[0-9A-Z]{2})\\b")

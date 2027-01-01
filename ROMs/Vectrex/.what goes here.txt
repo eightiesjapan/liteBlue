@@ -1,0 +1,3 @@
+Vectrex games: .vec .bin .zip
+Emulator: vecx.
+Runs without BIOS (it is built in).

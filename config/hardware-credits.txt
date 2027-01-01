@@ -33,3 +33,7 @@ psp | PlayStation Portable | PSP-1000.png | Evan-Amos, edited by Alphathon | CC 
 model2 | Sega Model 2 | Sega Daytona USA Arcade.jpg | Joho345 | CC BY-SA 3.0 | https://creativecommons.org/licenses/by-sa/3.0
 sat | Sega Saturn | Sega-Saturn-Console-Set-Mk1.png | Evan-Amos | Public domain |
 snes | Super Nintendo | SNES-Mod1-Console-Set.png | Evan-Amos | CC BY-SA 3.0 | https://creativecommons.org/licenses/by-sa/3.0
+5200 | Atari 5200 | Atari-5200-4-Port-Console-FL.png | Evan-Amos, modified by Gunnar.offel | Public domain |
+7800 | Atari 7800 | Atari-7800-Console-FL.jpg | Evan-Amos | Public domain |
+coleco | ColecoVision | ColecoVision-wController-L.png | Evan-Amos, edited by OliverGalvin | CC0 | http://creativecommons.org/publicdomain/zero/1.0/deed.en
+vectrex | Vectrex | GCE-Vectrex-Bare-FL.jpg | Evan-Amos | Public domain |

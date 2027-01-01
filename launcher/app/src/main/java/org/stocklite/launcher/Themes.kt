@@ -485,7 +485,7 @@ internal fun ThemesPage(u: Units) {
             alpha = (1f - 0.42f * c) * ((1.9f - a) * 2.2f).coerceIn(0f, 1f)
         }) {
             Box(Modifier.fillMaxSize().clip(shape).background(C.panel)) { stills[t]?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds) } }
-            Box(Modifier.fillMaxSize().border(u.dp(if (on) 3f else 1f), if (on) C.blue else C.divider, shape).clickable(interactionSource = null, indication = null) { if (on) Themes.use(t) else { Nav.themeRow = 0; Nav.themeAt = i } })
+            Box(Modifier.fillMaxSize().border(u.dp(if (on) 3f else 1f), if (on) C.blue else C.divider, shape).clickable(interactionSource = null, indication = null) { Nav.themeRow = 0; Nav.themeAt = i; Themes.use(t) })
         }
         // Its name glides along and is readable in the middle only.
         Box(Modifier.offset(u.dp((SCREEN_W - w) / 2), u.dp(top + w * 0.75f + 8f)).size(u.dp(w), u.dp(58f)).graphicsLayer { val d = away(i); translationX = d * 130f * density * (u.dp(1f).value); alpha = ((0.5f - abs(d)) * 2f).coerceIn(0f, 1f) }) {
@@ -499,9 +499,9 @@ internal fun ThemesPage(u: Units) {
     val now = Themes.look()
     // Emotion: nothing to set, choosing it is all (user).
     if (now.theme != Theme.Emotion) SettingRow(u, 438f, "${now.theme.label}: look and animation", (if (now.theme == Theme.Desk) "Room: ${now.room.label}  •  Monitor: ${now.monitor.label}  •  " else "") + "Corners: ${now.corners.label}${(if (now.cards && !now.theme.ownBack) "  •  Background: ${now.back.label}" else "") + (if (now.cards && now.theme != Theme.Tiles && !now.theme.logoOnly) "  •  Name: ${now.names.label}" else "")}  •  Animation: ${motionLabel(now.theme, now.motion)}", "A  Open", Nav.themeRow == 1, x = 40f, w = 880f) {
-        if (Nav.themeRow == 1) Nav.openThemeOptions() else Nav.themeRow = 1 }
+        Nav.themeRow = 1; Nav.openThemeOptions() }
     if (now.cards && now.theme != Theme.Emotion && now.theme != Theme.Desk) SettingRow(u, 544f, "${now.theme.label}: game list", "${now.list.full}  •  ${now.list.line}", "A  Open", Nav.themeRow == 2, x = 40f, w = 880f) {
-        if (Nav.themeRow == 2) Nav.openListOptions() else Nav.themeRow = 2 }
+        Nav.themeRow = 2; Nav.openListOptions() }
     val a = if (Nav.themeRow > 0) "A  Open" else if (Themes.all.getOrNull(Nav.themeAt) == Themes.theme) "" else "A  Use this theme"
     BasicText((if (a.isEmpty()) "" else "$a        ") + "B  Back", Modifier.offset(x = u.dp(40f), y = u.dp(660f)), style = style(u, 20f, color = C.text2))
 }
@@ -540,7 +540,7 @@ internal fun ThemeOptionsPage(u: Units) {
                 val shape = RoundedCornerShape(u.dp(13f))
                 Box(Modifier.offset(u.dp(0f), u.dp(tops[i])).size(u.dp(336f), u.dp(OPTION_H)).clip(shape).background(if (on) C.focus else C.panel)
                     .then(if (on) Modifier.border(u.dp(2f), C.blue, shape) else Modifier)
-                    .clickable { if (on) Themes.pick(i) else Nav.focusOption(i) }.padding(horizontal = u.dp(20f)), contentAlignment = Alignment.CenterStart) {
+                    .clickable { Nav.focusOption(i); Themes.pick(i) }.padding(horizontal = u.dp(20f)), contentAlignment = Alignment.CenterStart) {
                     BasicText(when (x) { is Corners -> x.label; is Back -> x.label; is Names -> x.label; is Arrows -> x.label; is Side -> x.label; is Motion -> motionLabel(now.theme, x); is Order -> x.label; is Sega -> x.label; is Room -> x.label; is Monitor -> x.label; else -> "" }, Modifier.width(u.dp(255f)),
                         style = style(u, 24f, if (inUse || on) FontWeight.Bold else FontWeight.Normal), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (inUse) Tick(u, Modifier.align(Alignment.CenterEnd).size(u.dp(24f)))

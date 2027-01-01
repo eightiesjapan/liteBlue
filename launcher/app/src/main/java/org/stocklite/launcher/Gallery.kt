@@ -103,7 +103,7 @@ internal fun EditPage(u: Units) {
         val on = Edit.row == i; val f = files[i]
         Box(Modifier.offset(u.dp(xs[i]), u.dp(top)).size(u.dp(ws[i]), u.dp(h)).clip(shape).background(if (on) C.focus else Color(0xCC191D25))
             .then(Modifier.border(u.dp(if (on) 4f else 1f), if (on) C.blue else Color(0x33FFFFFF), shape))
-            .clickable(interactionSource = null, indication = null) { if (on) Edit.action(ctx as Activity, i) else Edit.row = i }, contentAlignment = Alignment.Center) {
+            .clickable(interactionSource = null, indication = null) { Edit.row = i; Edit.action(ctx as Activity, i) }, contentAlignment = Alignment.Center) {
             val inner = Modifier.offset(0.dpOf(), 0.dpOf()).size(u.dp(ws[i] - 8f), u.dp(h - 8f)).clip(RoundedCornerShape(u.dp(11f)))
             if (f == null) BasicText("No ${kindName(kind).lowercase()} yet", Modifier.width(u.dp(ws[i] - 30f)), style = style(u, 19f, color = C.text2).copy(textAlign = TextAlign.Center))
             else if (kind == Art.VIDEO) {
@@ -120,7 +120,7 @@ internal fun EditPage(u: Units) {
         BasicText(kindName(kind), Modifier.offset(u.dp(xs[i] + 4f), u.dp(top + h + 12f)), style = style(u, 22f, FontWeight.Bold, if (on) C.text else C.text2, shadow = true))
         BasicText(states[i], Modifier.offset(u.dp(xs[i] + 4f), u.dp(top + h + 42f)).width(u.dp(ws[i])), style = style(u, 17f, color = if (f == null) C.warn else C.text2, shadow = true), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
-    fun tap(i: Int) { if (Edit.row == i) Edit.action(ctx as Activity, i) else Edit.row = i }
+    fun tap(i: Int) { Edit.row = i; Edit.action(ctx as Activity, i) }
     SettingRow(u, 500f, "Search by another name", if (Scraper.signedIn) "Type a simpler title and all its art is downloaded" else "Needs a ScreenScraper account", "", Edit.row == 3, x = 60f, w = 840f, h = 86f) { tap(3) }
     val a = if (Edit.row < 3) "A  " + (if (files[Edit.row] == null) "Add" else "Change") else "A  Search"
     BasicText(Scraper.looking ?: (a + (if (Edit.row < 3 && files[Edit.row] != null) "        X  Remove" else "") + "        B  Back"),

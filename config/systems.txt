@@ -44,4 +44,8 @@ C64          | commodore 64 (vice x64)        | VICE x64=liteblue
 AtariST      | atari st (hatariB)             | hatarib=liteblue
 3DO          | 3do (opera)                    | Opera=liteblue
 Atari2600    | atari 2600 (stella)            | Stella=liteblue
-Atari800     | atari 800 / 5200 (atari800)    | Atari800=liteblue
+Atari5200    | atari 5200 (a5200)             | a5200=liteblue
+Atari7800    | atari 7800 (prosystem)         | ProSystem=liteblue
+ColecoVision | colecovision (gearcoleco)      | Gearcoleco=liteblue
+Vectrex      | vectrex (vecx)                 | -
+Atari800     | atari 800 (atari800)           | Atari800=liteblue

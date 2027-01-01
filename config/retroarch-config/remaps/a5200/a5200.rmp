@@ -1,0 +1,6 @@
+# Atari 5200: A = the main fire button, B = the second one. L1 shows the number pad.
+# L3 sends nothing to the game: it is RetroArch's hotkey button. Values are RetroPad buttons: 8 = A, 0 = B, -1 = nothing.
+input_remap_port_p1 = "0"
+input_player1_btn_b = "8"
+input_player1_btn_a = "0"
+input_player1_btn_l3 = "-1"

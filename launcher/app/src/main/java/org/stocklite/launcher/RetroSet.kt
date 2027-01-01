@@ -213,7 +213,7 @@ internal fun RetroSetPage(u: Units) {
     val h = 72f; val gap = 8f
     RetroSet.Row.entries.forEachIndexed { i, r ->
         val on = p.row == r; val back = r == RetroSet.Row.Back
-        Line(u, 84f + i * (h + gap), h, on, greyed = back && !p.changed, onTap = { if (on || back) p.press(ctx, r); p.row = r }) {
+        Line(u, 84f + i * (h + gap), h, on, greyed = back && !p.changed, onTap = { p.row = r; p.press(ctx, r) }) {
             BasicText(when (r) { RetroSet.Row.Look -> "Retro look"; RetroSet.Row.Speed -> "Fast-forward"; RetroSet.Row.Resume -> "Games start"
                 RetroSet.Row.Back -> if (p.changed) "Back to how it was installed" else "Everything is as it was installed" },
                 Modifier.align(Alignment.CenterStart).offset(x = u.dp(28f)), style = style(u, 28f, FontWeight.Bold))

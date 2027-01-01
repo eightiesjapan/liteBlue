@@ -1,0 +1,3 @@
+# Atari 7800: the left stick is the joystick too (1 = Left Analog).
+input_remap_port_p1 = "0"
+input_player1_analog_dpad_mode = "1"

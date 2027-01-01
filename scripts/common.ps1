@@ -94,9 +94,13 @@ $OurApps = @{
 # RetroArch cores: a pack of builds that were tested together on the RG406V (released with this patch,
 # made from libretro's official buildbot, unmodified; CORES.txt inside lists licences and sources).
 # Without it (download fails / wrong checksum) the installer uses libretro's latest builds instead.
-$CorePack = [pscustomobject]@{ Date = '2026-12-25'; File = 'liteBlue-cores-2026-12-25.zip'
-    Url = "${OurFiles}liteBlue-cores-2026-12-25.zip"
-    Sha256 = '85174BA46F6EE8D516ABBA9EF2C3C98B5C97428712D79E4F9694F9649F2535A7' }
+$CorePack = [pscustomobject]@{ Date = '2027-01-01'; File = 'liteBlue-cores-2027-01-01.zip'
+    Url = "${OurFiles}liteBlue-cores-2027-01-01.zip"
+    Sha256 = '396FAEB54E366DDCDBA61A325B936978B60404AA96A1F2E31021B90CF83B2D5F' }
+# An Update from the pack before this one only needs the cores that are new: a small pack of their own.
+$CorePackNew = [pscustomobject]@{ Since = '2026-12-25'; Cores = @('a5200', 'vecx'); File = 'liteBlue-cores-2027-01-01-new.zip'
+    Url = "${OurFiles}liteBlue-cores-2027-01-01-new.zip"
+    Sha256 = 'E2E99ED4190F8E417BAA95F7B604508F77F2B16A71BA7BFC2658F0ACD674BA61' }
 # liteBlue's system pictures (<system id>.jpg, hardware/<id>.png = machine photos for the Hardware theme, CREDITS.txt): one pack per screen size, from our own release.
 # Only the one that fits the connected handheld ($Devices) is downloaded.
 $PicturePacks = @{
@@ -877,15 +881,15 @@ function Get-RetroArchCoreNames {
     return @(Get-Content $RaCoreList | ForEach-Object { ($_ -replace '#.*$', '').Trim() } | Where-Object { $_ -match '^[a-z0-9_]+$' })
 }
 
-function Get-CorePack($dir) {
+function Get-CorePack($dir, $pack = $CorePack) {
     # The tested core pack: from apks\ (offline use), an earlier download, or the release. Checks its
     # SHA-256 and unpacks the cores into $dir. Returns $true if the pack was used.
-    $ok = { param($f) (Test-Path -LiteralPath $f) -and (Get-FileHash -Algorithm SHA256 -LiteralPath $f).Hash -eq $CorePack.Sha256 }
-    $zip = Join-Path $LocalApkDir $CorePack.File
+    $ok = { param($f) (Test-Path -LiteralPath $f) -and (Get-FileHash -Algorithm SHA256 -LiteralPath $f).Hash -eq $pack.Sha256 }
+    $zip = Join-Path $LocalApkDir $pack.File
     if (-not (& $ok $zip)) {
-        $zip = Join-Path $DownloadDir $CorePack.File
+        $zip = Join-Path $DownloadDir $pack.File
         if (-not (& $ok $zip)) {
-            try { Invoke-WebRequest -UseBasicParsing -UserAgent $UserAgent -Uri $CorePack.Url -OutFile $zip } catch { }
+            try { Invoke-WebRequest -UseBasicParsing -UserAgent $UserAgent -Uri $pack.Url -OutFile $zip } catch { }
             if (-not (& $ok $zip)) { Remove-Item -LiteralPath $zip -ErrorAction SilentlyContinue; return $false }
         }
     }
@@ -901,17 +905,18 @@ function Get-CorePack($dir) {
     return $true
 }
 
-function Get-RetroArchCores {
+function Get-RetroArchCores([switch]$NewOnly) {
     # The tested core pack first; any core not in it (or everything, if the pack can't be had) comes
     # from libretro's official buildbot (latest build). Unpacked to downloads\cores. Returns the .so paths.
     $dir = Join-Path $DownloadDir 'cores'
     New-Item -ItemType Directory -Force $dir | Out-Null
-    $packed = Get-CorePack $dir
+    # -NewOnly: just the cores that came after the pack the handheld has.
+    $packed = Get-CorePack $dir $(if ($NewOnly) { $CorePackNew } else { $CorePack })
     $script:CoresFromPack = [bool]$packed   # remembered on the handheld only when the tested pack was installed
     if ($packed) { Write-Ok "Tested core pack $($CorePack.Date)" }
     else { Write-Info2 "The tested core pack could not be downloaded: RetroArch cores come from libretro's latest builds instead." }
     $files = @(); $failed = @()
-    foreach ($c in Get-RetroArchCoreNames) {
+    foreach ($c in $(if ($NewOnly) { $CorePackNew.Cores } else { Get-RetroArchCoreNames })) {
         $so = Join-Path $dir "${c}_libretro_android.so"
         if (-not ($packed -and (Test-Path $so))) {
             $zip = "$so.zip"
@@ -1044,7 +1049,7 @@ function Install-RetroArchCore($so) {
     $stage = "$RaFiles/stocklite-cores"
     Invoke-Adb shell "rm -f $stage/*" -AllowFail | Out-Null
     Invoke-Adb push $so "$stage/" -AllowFail | Out-Null
-    if (-not (Wait-RaScreen { param($b) Test-RaMainMenu $b })) { return $false }
+    if (-not (Wait-RaScreen { param($b) Test-RaMainMenu $b })) { $script:RaWhy = "no main menu (first $($script:RaMain), now $(Find-RaHighlight (Get-RaScreen)))"; return $false }
     $m = $script:RaMain
     # Load Core list, flung to its end until it holds still: the last "hamburger" icon is Install or Restore a Core
     Invoke-Adb shell "input tap 400 $([int](($m[0] + $m[1]) / 2)); sleep 0.3; input swipe 400 620 400 120 100; input swipe 400 620 400 120 100; input swipe 400 620 400 120 100" -AllowFail | Out-Null
@@ -1052,24 +1057,26 @@ function Install-RetroArchCore($so) {
     for ($i = 0; $i -lt 20 -and -not $y; $i++) {
         $b = Get-RaScreen; if (-not $b) { continue }
         $rows = @(Find-RaMenuIcons $b); $key = $rows -join ','
-        if ($rows -and $key -eq $prev) {
-            # Install or Restore always has "Start Remote RetroPad" below it: too close to the bottom = not the end yet
-            if ($rows[-1] -gt ([BitConverter]::ToInt32($b, 4) - 100)) { Invoke-Adb shell 'input swipe 400 620 400 120 100' -AllowFail | Out-Null; $prev = $null; continue }
+        if ($key -eq $prev) {
+            # Nothing but cores in sight (a long list on a handheld that has them already): on to the end. Install or
+            # Restore always has "Start Remote RetroPad" below it, so too close to the bottom = not the end yet either.
+            if (-not $rows -or $rows[-1] -gt ([BitConverter]::ToInt32($b, 4) - 100)) { Invoke-Adb shell 'input swipe 400 620 400 120 100' -AllowFail | Out-Null; $prev = $null; continue }
             $y = $rows[-1]
         }
         $prev = $key
     }
-    if (-not $y) { return $false }
+    if (-not $y) { $script:RaWhy = "no end of the core list (rows $prev)"; return $false }
     Invoke-Adb shell "input tap 400 $y" -AllowFail | Out-Null
     # File list: "Parent Directory" selected at the top (a shorter bar than the Main Menu's), our one core file below it
     $hl = Wait-RaScreen { param($b) $h = Find-RaHighlight $b; if ($h -and [math]::Abs($h[0] - $m[0]) -le 3 -and [math]::Abs(($h[1] - $h[0]) - ($m[1] - $m[0])) -gt 5) { ,$h } }
-    if (-not $hl) { return $false }
+    if (-not $hl) { $script:RaWhy = "no file list (main $m, now $(Find-RaHighlight (Get-RaScreen)))"; return $false }
     Invoke-Adb shell "logcat -c; input tap 300 $([int]($hl[1] + ($hl[1] - $hl[0]) / 2))" -AllowFail | Out-Null
     for ($i = 0; $i -lt 50; $i++) {
         Start-Sleep -Milliseconds 150
         $n = Invoke-Adb shell "logcat -d -s RetroArch 2>/dev/null | grep -c -e 'Wrote to cache file' -e 'already installed'" -AllowFail | Select-Object -First 1
         if ("$n" -match '^[1-9]') { return $true }
     }
+    $script:RaWhy = 'no answer after the tap'
     return $false
 }
 
@@ -1086,6 +1093,7 @@ function Install-RetroArchCores($soFiles) {
         $name = (Split-Path $so -Leaf) -replace '_libretro_android\.so$', ''
         $done = Install-RetroArchCore $so
         if (-not $done) {
+            Write-Host "      (core $name, first try: $($script:RaWhy))"
             # Start over from a fresh RetroArch once (a missed tap leaves it on another screen).
             if (Start-RetroArchForCores) { $done = Install-RetroArchCore $so }
         }
@@ -1300,6 +1308,7 @@ $BiosHints = [ordered]@{
     'MegaCD'  = 'Mega CD: bios_CD_E.bin (Europe), bios_CD_U.bin (US) or bios_CD_J.bin (Japan)'
     'PCEngineCD' = 'PC Engine CD: syscard3.pce (System Card 3.0)'
     '3DO'     = '3DO: panafz1.bin'
+    'ColecoVision' = 'ColecoVision: colecovision.rom'
     'PS2'     = 'PS2: any PlayStation 2 BIOS (e.g. scph39001.bin)'
     'AtariST' = 'Atari ST: tos.img (optional)'
     'Amiga'   = 'Amiga: kick34005.A500 (optional, some games need it)'
@@ -1366,11 +1375,15 @@ function Get-RomsFolderCounts($roms) {
 # folder, system/dc), and other save files a BIOS folder copied from an old handheld may hold.
 $SaveNames = '(vmu_save[^/]*|[^/]*nvmem[^/]*|[^/]*[.](srm|sav|brm|bkr|mcr|mcd|eep|state[0-9]*|auto))$'
 
-# Systems that came after liteBlue 0.9, with the other folder names frontBlue knows them by: people who update have a
+# Systems that came after liteBlue 0.9 or 1.0, with the other folder names frontBlue knows them by: people who update have a
 # games folder from before, without these.
 $NewerFolders = [ordered]@{
     GameCube = @('gamecube', 'nintendogamecube', 'ngc', 'gc')
     Wii      = @('wii', 'nintendowii')
+    Atari5200    = @('atari5200', '5200', 'a5200', 'atari5200supersystem')
+    Atari7800    = @('atari7800', '7800', 'a7800', 'atari7800prosystem')
+    ColecoVision = @('colecovision', 'coleco', 'colecocolecovision', 'cbscolecovision')
+    Vectrex      = @('vectrex', 'gcevectrex', 'mbvectrex')
 }
 function Get-MissingFolders($counts) {
     # Newer systems that have no folder in the games folder yet, under any of their names.

@@ -1,0 +1,5 @@
+# ColecoVision: the left stick is the joystick (3 = Left Analog (Forced)); the core would press number keys with it.
+# L3 sends nothing to the game: it is RetroArch's hotkey button.
+input_remap_port_p1 = "0"
+input_player1_analog_dpad_mode = "3"
+input_player1_btn_l3 = "-1"

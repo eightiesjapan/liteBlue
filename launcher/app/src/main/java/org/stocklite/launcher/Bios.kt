@@ -72,6 +72,7 @@ object Bios {
                     'J' to n("Japanese games", "bios_CD_J", "jp_mcd2_921222", "jp_mcd1_9112", "jp_mcd1_9111")))
             }
             core in PCE && ext in DISC -> listOf(Need("CD games", listOf("syscard3.pce")))
+            core == "gearcoleco" && ext !in setOf("ddp", "dsk") -> listOf(Need("ColecoVision games", listOf("colecovision.rom")))
             core == "opera" -> listOf(Need("3DO games", PANA))
             core in NES && ext == "fds" -> listOf(Need("Disk System games", listOf("disksys.rom")))
             else -> emptyList()

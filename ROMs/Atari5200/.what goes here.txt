@@ -1,0 +1,4 @@
+Atari 5200 games: .a52 .bin .zip
+Emulator: a5200.
+Runs without BIOS (a free one is built in); 5200.rom in the BIOS folder is optional.
+L1 shows the number pad.

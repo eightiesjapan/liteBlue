@@ -292,7 +292,7 @@ internal fun ScreenLightsPage(u: Units) {
     val gap = 8f; val h = if (rows.size > 7) 60f else 72f
     rows.forEachIndexed { i, r ->
         val on = p.row == r; val y = 84f + i * (h + gap); val mid = h / 2
-        val tap = { if (p.row == r || r == ScreenLights.Row.Set) { p.row = r; p.press(ctx, r) } else p.row = r }
+        val tap = { p.row = r; if (r == ScreenLights.Row.Screen || r == ScreenLights.Row.On || r == ScreenLights.Row.Color1 || r == ScreenLights.Row.Color2 || r == ScreenLights.Row.Set) p.press(ctx, r) }      // pattern, brightness, speed: their arrows
         if (r == ScreenLights.Row.Set) {
             val live = p.changed || p.why != null
             Line(u, y, h, on, lit = live || p.busy, greyed = !live && !p.busy, onTap = tap) {

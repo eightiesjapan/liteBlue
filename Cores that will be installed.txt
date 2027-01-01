@@ -10,7 +10,7 @@
      RetroArch cores that will be installed
     ================================================================
 
-The installer always puts these 32 RetroArch cores on the handheld. frontBlue
+The installer always puts these 34 RetroArch cores on the handheld. frontBlue
 (the game launcher) uses them for the systems in your ROMs folder. The ones marked
 with * are not set up in frontBlue: open those games in RetroArch itself.
 
@@ -53,18 +53,20 @@ Main Menu > Load Core > Download a Core.
   Other consoles and handhelds
   PC Engine / TurboGrafx-16 / CD                 Beetle PCE Fast
   Atari 2600                                     Stella
-  Atari 7800 *                                   ProSystem
+  Atari 5200                                     a5200
+  Atari 7800                                     ProSystem
   Atari Lynx *                                   Handy
   Neo Geo Pocket / Color                         Beetle NeoPop
   WonderSwan / Color *                           Beetle WonderSwan
-  ColecoVision *                                 GearColeco
+  ColecoVision                                   Gearcoleco
+  Vectrex                                        vecx
   3DO                                            Opera
 
   Computers
   Amiga                                          PUAE
   Commodore 64                                   VICE x64
   Atari ST                                       hatariB
-  Atari 800 / XL / XE, Atari 5200                Atari800
+  Atari 800 / XL / XE                            Atari800
   MSX / MSX2 *                                   blueMSX
   DOS                                            DOSBox Pure
 
@@ -76,7 +78,7 @@ Good to know
     GameCube and Wii run in Dolphin, which it installs too.
     Nintendo DS games run in melonDS; the core is there as a spare.
   - Some systems need BIOS files, which the patch never includes. For example:
-    Sega CD, Saturn, PC Engine CD and 3DO. Put them in ROMs/BIOS
+    Sega CD, Saturn, PC Engine CD, 3DO and ColecoVision. Put them in ROMs/BIOS
     (all names: docs/GUIDE.md).
   - Atari ST uses hatariB (github.com/bbbradsmith/hatariB, GPL-2.0) instead of
     Hatari (which you can still download in RetroArch, next to it). It has the free

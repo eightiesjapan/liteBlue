@@ -37,3 +37,7 @@ ast | Atari ST | Elite | https://cdn2.steamgriddb.com/hero/43aedd03a8f3006ff06dc
 atari800 | Atari 800 | Star Raiders  | https://cdn2.steamgriddb.com/hero/116650d7df20a72399fbf9c588a9bb97.png | Bun | 0.92 | atari800
 3do | 3DO | Wing Commander III: Heart of the Tiger | https://cdn2.steamgriddb.com/hero/4f9f41c6dfd17e23c6315b51886cb9fa.jpg | Storbfall | 0.4 | 3do
 gg | Game Gear | Power Strike II | https://cdn2.steamgriddb.com/hero/7a524160a2539c5fb01154613926881b.png | Timidius | 0.98 | gg
+5200 | Atari 5200 | Missile Command | https://cdn2.steamgriddb.com/hero/b974006f61bd5a3f95e3e9530a579d14.png | bakerman | 0.244 | 5200
+7800 | Atari 7800 | Galaga | https://cdn2.steamgriddb.com/hero/977b6a116be8b48863909592c646cc0e.png | chickenish | 0.53 | 7800
+coleco | ColecoVision | Gyruss | https://cdn2.steamgriddb.com/hero/a491232bd7455cae985a9be92fe078ea.png | kitchen_666 | 0.286 | coleco
+vectrex | Vectrex | HYPERCHARGE: Unboxed | https://cdn2.steamgriddb.com/hero/a290c7b96bb914e661a0c8379077231f.png | SuperG70 | 0.387 | vectrex

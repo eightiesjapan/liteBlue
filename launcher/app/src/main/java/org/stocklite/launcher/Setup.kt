@@ -192,7 +192,7 @@ internal fun SetupPage(u: Units) {
     val first = (at - 3).coerceIn(0, (lines.size - 6).coerceAtLeast(0))
     lines.drop(first).take(6).forEachIndexed { k, l ->
         val i = first + k
-        SettingRow(u, 86f + k * 92f, l.title, l.text, l.action, i == at, h = 84f) { if (Setup.row == i) l.run(ctx as Activity) else Setup.row = i }
+        SettingRow(u, 86f + k * 92f, l.title, l.text, l.action, i == at, h = 84f) { Setup.row = i; l.run(ctx as Activity) }
     }
     BasicText("B  Back" + if (lines.size > 6) "          ${at + 1} / ${lines.size}" else "", Modifier.offset(x = u.dp(80f), y = u.dp(660f)).width(u.dp(620f)), style = style(u, 20f, color = C.text2))
 }

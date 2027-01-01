@@ -220,7 +220,7 @@ object First {
         null -> emptyList()
     }
     private fun openHelp(i: Int) { rows.getOrNull(i)?.takeIf { it.need != Need.None }?.let { at = i; help = it; show(Page.Help) } }
-    fun tapRow(i: Int) { if (page == Page.Ready) { if (at == i) openHelp(i) else at = i } }
+    fun tapRow(i: Int) { if (page == Page.Ready) { at = i; openHelp(i) } }
 
     fun onKey(act: Activity, code: Int, repeat: Int) {
         val n = if (page == Page.Ready) rows.size else if (page == Page.Bios) biosRows().size - SHOWN + 1 else 0

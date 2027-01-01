@@ -845,7 +845,7 @@ private fun SettingsTab(u: Units) {
             @Composable fun row(r: Nav.Row, title: String, line: String, action: String, fill: Float? = null, color: Color? = null) {
                 val i = list.indexOf(r); if (i < 0) return
                 SettingRow(u, tops[r] ?: 0f, title, line, action, Nav.setting == i, h = if (slim) pitch - 6f else if (r in small) 42f else if (tight) 64f else 68f, fill = fill, lineColor = color ?: if (fill != null) C.text else C.text2) {
-                    if (Nav.setting == i) Nav.openSetting(ctx) else Nav.setting = i }
+                    Nav.setting = i; Nav.openSetting(ctx) }
             }
             row(Nav.Row.Artwork, "Artwork", if (st.running) "Downloading  •  ${st.done} of ${st.total} games" else "Covers, backgrounds and videos for your games", "A  Open",
                 fill = if (st.running) st.part else null)

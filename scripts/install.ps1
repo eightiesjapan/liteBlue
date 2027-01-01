@@ -231,8 +231,10 @@ try {
     # Repair: always (RetroArch says "already installed" for the ones that are there).
     $coresDue = $repair -or -not ($update -and $state.Cores -eq $CorePack.Date)
     if ($apk.retroarch -and $coresDue) {
-        Write-Host "    Downloading $(@(Get-RetroArchCoreNames).Count) RetroArch cores ..."
-        $cores = @(Get-RetroArchCores)
+        # An Update from the pack before this one: only the cores that are new.
+        $newOnly = $update -and -not $repair -and $state.Cores -eq $CorePackNew.Since
+        Write-Host "    Downloading $(if ($newOnly) { "$($CorePackNew.Cores.Count) new" } else { @(Get-RetroArchCoreNames).Count }) RetroArch cores ..."
+        $cores = @(Get-RetroArchCores -NewOnly:$newOnly)
         Write-Ok "$($cores.Count) RetroArch cores ready"
     }
     if ($apk.retroarch -and (Get-RetroArchProfiles)) { Write-Ok "RetroArch's controller profiles ready" }

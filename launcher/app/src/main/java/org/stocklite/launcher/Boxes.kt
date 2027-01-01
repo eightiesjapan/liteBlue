@@ -71,7 +71,7 @@ private const val NEXT = 80f                // from one case at the side to the 
 
 /** How thick the cases of a system are. */
 private fun thick(id: String) = when (id) {
-    "dos", "amiga", "ast", "atari800" -> 46f; "c64" -> 40f; "snes", "n64" -> 36f; "nes", "2600" -> 34f
+    "dos", "amiga", "ast", "atari800" -> 46f; "c64" -> 40f; "snes", "n64" -> 36f; "nes", "2600", "5200", "7800", "coleco", "vectrex" -> 34f
     "gb", "gbc", "gba", "model2", "mame", "fbneo" -> 30f; "pce" -> 22f; "pccd", "ps1", "dc", "gc", "wii" -> 20f; "mcd", "sat", "ngpc", "3do" -> 26f; "ds" -> 24f
     else -> 28f
 }

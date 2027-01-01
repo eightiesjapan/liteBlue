@@ -29,7 +29,11 @@ dos|dosbox_core dosbox_svn|dosbox rust_dos
 c64|vice_x64sc|frodo vice_x128 vice_xscpu64
 ast|hatari|hatari2014
 2600|stella2023 stella2014|tia
-atari800|a5200|
+5200|atari800|
+7800||
+coleco|bluemsx|
+vectrex||
+atari800||
 psp||
 gg|gearsystem picodrive smsplus|genesis_plus_gx_wide blastem
 3do||
@@ -39,17 +43,18 @@ amiberry=Amiberry
 armsx2=ARMSX2
 atari800=Atari800
 blastem=BlastEm
+bluemsx=blueMSX
 boytacean=Boytacean
 bsnes=bsnes
+bsnes-jg=bsnes-jg
+bsnes2014_accuracy=bsnes 2014 Accuracy
+bsnes2014_balanced=bsnes 2014 Balanced
+bsnes2014_performance=bsnes 2014 Performance
 bsnes_cplusplus98=bsnes C++98 (v085)
 bsnes_hd_beta=bsnes-hd beta
 bsnes_mercury_accuracy=bsnes-mercury Accuracy
 bsnes_mercury_balanced=bsnes-mercury Balanced
 bsnes_mercury_performance=bsnes-mercury Performance
-bsnes2014_accuracy=bsnes 2014 Accuracy
-bsnes2014_balanced=bsnes 2014 Balanced
-bsnes2014_performance=bsnes 2014 Performance
-bsnes-jg=bsnes-jg
 clownmdemu=ClownMDEmu
 desmume=DeSmuME
 desmume2015=DeSmuME 2015
@@ -71,6 +76,7 @@ frodo=Frodo
 gambatte=Gambatte
 gba_ds=GBA DS
 gearboy=Gearboy
+gearcoleco=Gearcoleco
 geargrafx=Geargrafx
 gearsystem=Gearsystem
 genesis_plus_gx=Genesis Plus GX
@@ -103,8 +109,8 @@ mednafen_supergrafx=Beetle SuperGrafx
 melonds=melonDS (older core)
 melondsds=melonDS DS
 mesen=Mesen
-mesen2=MesenCE
 mesen-s=Mesen-S
+mesen2=MesenCE
 meteor=Meteor
 mgba=mGBA
 mupen64plus_next_gles2=Mupen64Plus-Next (GLES2)
@@ -115,11 +121,12 @@ opera=Opera
 parallel_dc=ParaLLEl DC
 parallel_n64=ParaLLEl N64
 pcee2=PCEE2
-pcsx_rearmed=PCSX-ReARMed
 pcsx2=ParaLLEl PS2
+pcsx_rearmed=PCSX-ReARMed
 picodrive=PicoDrive
 play=Play!
 ppsspp=PPSSPP
+prosystem=ProSystem
 puae=PUAE
 puae2021=PUAE 2021
 quicknes=QuickNES
@@ -143,6 +150,7 @@ tgbdual=TGB Dual
 tia=Tia
 vba_next=VBA Next
 vbam=VBA-M
+vecx=vecx
 vice_x128=VICE x128
 vice_x64=VICE x64
 vice_x64sc=VICE x64sc

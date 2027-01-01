@@ -187,7 +187,7 @@ internal fun ArtworkPage(u: Units) {
         if (miss > 0) Counter(u, 486f, miss, if (miss == 1) "game missing art" else "games missing art", Color(0xFF3A1B20), C.warn)
         else Counter(u, 486f, 0, "missing", C.panel, C.text2)
     }
-    fun tap(r: ArtRow) { if (focus == r) Nav.artworkAction(ctx, r) else Nav.artRow = r }
+    fun tap(r: ArtRow) { Nav.artRow = r; Nav.artworkAction(ctx, r) }      // everywhere in Settings: one tap uses it (user)
     val top = if (counters) 158f else 92f
     @Composable fun row(r: ArtRow, title: String, line: String, action: String, lineColor: Color = C.text2, lit: Boolean = false, fill: Float? = null) =
         SettingRow(u, top + rows.indexOf(r) * 78f, title, line, action, focus == r, lineColor = lineColor, lit = lit, h = 72f, fill = fill) { tap(r) }
@@ -248,7 +248,7 @@ internal fun OverviewPage(u: Units) {
         val i = first + k
         Box(Modifier.offset(x = u.dp(80f), y = u.dp(126f + k * h)).size(u.dp(800f), u.dp(h))
             .then(if (i == at) Modifier.clip(shape).background(C.focus).border(u.dp(2f), C.blue, shape) else Modifier)
-            .clickable { if (Nav.sysRow == i) Nav.openSystemGames(i) else Nav.sysRow = i }) {
+            .clickable { Nav.sysRow = i; Nav.openSystemGames(i) }) {
             line(listOf(r.name, "${r.games}", "${r.covers}", "${r.backs}", "${r.videos}"), C.text)
         }
     }
@@ -277,7 +277,7 @@ internal fun GamesPage(u: Units) {
     list.drop(first).take(6).forEachIndexed { k, m ->
         val i = first + k
         SettingRow(u, 86f + k * 94f, m.game.name, if (sys == null) "${m.def.name}  •  ${m.line}" else m.line, if (sys == null) "A  Fix" else "A  Edit", i == at, h = 86f) {
-            if (Nav.missing == i) Edit.open(m, find = sys == null) else Nav.missing = i }
+            Nav.missing = i; Edit.open(m, find = sys == null) }
     }
     Foot(u, "B  Back" + if (list.isNotEmpty()) "          ${at + 1} / ${list.size}" else "")
 }
@@ -309,7 +309,7 @@ internal fun SystemPicturesPage(u: Units) {
         val pic by rememberPic(f, u.px(SYS_W).roundToInt(), u.px(SYS_H).roundToInt())
         val x = 80f + (i % SYS_COLS) * 162f; val y = 146f + (i / SYS_COLS - top) * SYS_PITCH
         Box(Modifier.offset(x = u.dp(x), y = u.dp(y)).size(u.dp(SYS_W), u.dp(SYS_H)).clip(shape).background(C.panel)
-            .clickable { if (Nav.sysPic == i) SystemPic.change(ctx as Activity, d) else Nav.sysPic = i }) {
+            .clickable { Nav.sysPic = i; SystemPic.change(ctx as Activity, d) }) {
             pic?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
             if (own && d.app == null) BasicText("YOURS", Modifier.align(Alignment.TopEnd).offset(x = u.dp(-6f), y = u.dp(6f)).clip(RoundedCornerShape(u.dp(5f)))
                 .background(C.blue).width(u.dp(58f)), style = style(u, 13f, FontWeight.Bold).copy(textAlign = TextAlign.Center))
@@ -526,7 +526,7 @@ private fun PickerPage(u: Units) {
         val i = first + k
         Box(Modifier.offset(x = u.dp(80f), y = u.dp(124f + k * (h + 2f))).size(u.dp(440f), u.dp(h)).clip(shape)
             .background(if (i == at) C.focus else Color.Transparent).then(if (i == at) Modifier.border(u.dp(2f), C.blue, shape) else Modifier)
-            .clickable { if (Picker.at == i) Picker.enter(i) else Picker.at = i }) {
+            .clickable { Picker.at = i; Picker.enter(i) }) {
             BasicText(if (e.isDir) e.name + "  ›" else e.name, Modifier.offset(x = u.dp(18f), y = u.dp(14f)).width(u.dp(404f)),
                 style = style(u, 20f, if (e.isDir) FontWeight.Bold else FontWeight.Normal), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }

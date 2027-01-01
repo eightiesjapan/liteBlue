@@ -31,5 +31,7 @@ dosbox_pure              # DOS
 puae                     # Amiga (PUAE)
 vice_x64                 # Commodore 64 (VICE, fast)
 hatarib                  # Atari ST: hatariB (github.com/bbbradsmith/hatariB)
-atari800                 # Atari 800 / XL / XE and 5200
+atari800                 # Atari 800 / XL / XE
+a5200                    # Atari 5200
+vecx                     # Vectrex
 opera                    # 3DO

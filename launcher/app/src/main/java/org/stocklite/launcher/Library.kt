@@ -406,7 +406,7 @@ object Library {
     fun sortKey(n: String) = n.lowercase(Locale.ROOT).removePrefix("the ").replace(DIGITS) { it.value.padStart(9, '0') }
     private val DIGITS = Regex("[0-9]+")
 
-    private class Db(ctx: Context) : SQLiteOpenHelper(ctx, "index.db", null, 8) {
+    private class Db(ctx: Context) : SQLiteOpenHelper(ctx, "index.db", null, 9) {
         override fun onCreate(d: SQLiteDatabase) {
             d.execSQL("CREATE TABLE folders(path TEXT PRIMARY KEY, system TEXT NOT NULL, mtime INTEGER NOT NULL)")
             d.execSQL("CREATE TABLE games(path TEXT PRIMARY KEY, folder TEXT NOT NULL, name TEXT NOT NULL, sort TEXT NOT NULL, discs TEXT)")
@@ -430,7 +430,7 @@ object Library {
             // v5: arcade games by their real titles: every folder is read again.
             if (o < 5) d.execSQL("DELETE FROM folders")
             // v7: BIOS and board files of arcade games are no longer listed: every folder is read again.
-            if (o < 7) d.execSQL("DELETE FROM folders")
+            if (o < 9) d.execSQL("DELETE FROM folders")      // v9: Atari 5200 is a system of its own
             // v6: played games, by path like the faves.
             if (o < 6) d.execSQL("CREATE TABLE IF NOT EXISTS recent(path TEXT PRIMARY KEY, at INTEGER NOT NULL)")
             // v8: how often each game was started (at = order of the last start, spot = its place among the last [COLUMNS]).

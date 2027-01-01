@@ -34,6 +34,6 @@ class FolderNames(defs: List<SystemDef>) {
         val PARTS = Regex("\\s+-\\s+|[()\\[\\]&+,;]|\\s+and\\s+", RegexOption.IGNORE_CASE)
         val FILLER = ("games game roms rom iso isos chd chds collection romset romsets set sets pack full best my all the console system files backup backups " +
             "usa eur europe japan jp us eu pal ntsc world english en no intro nointro redump").split(' ').toSet()
-        val MAKERS = "sega sony nintendo nec snk atari commodore panasonic microsoft".split(' ').toSet()
+        val MAKERS = "sega sony nintendo nec snk atari commodore panasonic microsoft coleco gce".split(' ').toSet()
     }
 }

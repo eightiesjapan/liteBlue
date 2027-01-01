@@ -134,6 +134,8 @@ Everything in detail. Just want to install it? The [quick start](../README.md#qu
   N64: A = A, B = B, L2 or R2 = Z, X = C-Up, Y = C-Down (right stick = all C buttons).
   Dreamcast and Neo Geo Pocket: A is A and B is B (Dreamcast's X and Y too). Arcade: A, B, Y, X = buttons 1 to 4.
   RetroArch's menu: A = OK, B = back.
+  Atari 2600, 5200 and 7800: A = fire, B = the second button. ColecoVision: A = left button, B = right button, the others are its number keys. Vectrex: Y, X, B, A = 1, 2, 3, 4.
+  Arcade in FinalBurn Neo: hold a fire button and press **R3** = rapid fire, until you let go of the button.
   Computers (Amiga, C64, Atari): A = fire. DOS: A = Ctrl, B = Alt, X = Shift, Y = Space (some games have their own set).
   Atari ST: L1 opens the on-screen keyboard and picks a key, R1 turns it on and off.
   **All of it as pictures:** frontBlue > Settings > **Controls** shows the original pad of every system with the button that does the same on your handheld.
@@ -151,14 +153,14 @@ Everything in detail. Just want to install it? The [quick start](../README.md#qu
   release year, artwork, cover and video on ScreenScraper (needs Wi-Fi and your sign-in, else set the year and a picture yourself). Then choose where
   it goes: **Main screen** (a tile of its own, placed by its year) or **Android Games** (one system for all of them, always the first).
   **A** starts it. To change or remove it: **X** on its tile, or **Start** in the Android Games list.
-- **RetroArch cores ready to play:** 32 cores from a **tested core pack**: builds from the official
+- **RetroArch cores ready to play:** 34 cores from a **tested core pack**: builds from the official
   libretro buildbot (the same source as RetroArch's own Core Downloader), unmodified, tested together on our own handhelds
   and frozen, so every new install gets the same ones (`CORES.txt` in the pack lists each core's licence and source code).
   If the pack can't be downloaded, the installer takes libretro's latest builds instead. Cores for NES, SNES, Game Boy (SameBoy), Game Boy Color, Game Boy Advance, N64, DS,
   Mega Drive / Master System / Game Gear / Sega CD, 32X, Saturn (Beetle Saturn), PlayStation, PSP,
   Dreamcast, arcade (FinalBurn Neo, MAME 2003-Plus, MAME 2003 and MAME 2010), PC Engine, Atari 2600 / 7800 / Lynx, Neo Geo
   Pocket, WonderSwan, Virtual Boy, MSX, ColecoVision, Amiga (PUAE), Commodore 64 (VICE x64), Atari ST
-  (hatariB by Brad Smith, a better Hatari-based core; it has the free EmuTOS built in, your own TOS `tos.img` in `RetroArch/system` runs more games; RetroArch's own Hatari can be downloaded next to it), Atari 800 / XL / XE and 5200 (Atari800), DOS and 3DO. Android doesn't let anything
+  (hatariB by Brad Smith, a better Hatari-based core; it has the free EmuTOS built in, your own TOS `tos.img` in `RetroArch/system` runs more games; RetroArch's own Hatari can be downloaded next to it), Atari 800 / XL / XE (Atari800), Atari 5200 (a5200), Vectrex (vecx), DOS and 3DO. Android doesn't let anything
   outside RetroArch put cores in its folder, so the installer opens RetroArch and taps through its
   own *Load Core > Install or Restore a Core* menu, one core at a time. Edit
   [`config/retroarch-cores.txt`](../config/retroarch-cores.txt) to change the list.
@@ -235,7 +237,7 @@ with a folder for every system the installer sets up, plus `BIOS`:
 ```
 ROMs/
   NES  SNES  N64  GameCube  Wii  MasterSystem  MegaDrive  MegaCD  32X  Saturn  Dreamcast  PS1  PS2
-  PCEngine  PCEngineCD  3DO  Atari2600
+  PCEngine  PCEngineCD  3DO  ColecoVision  Vectrex  Atari2600  Atari5200  Atari7800
   GB  GBC  GBA  NDS  PSP  GameGear  NGPC
   FBNeo  Model2  MAME
   Amiga  DOS  C64  AtariST  Atari800
@@ -278,6 +280,7 @@ folder and the card back in the handheld: the system appears by itself. Take all
 | Mega CD | `bios_CD_E.bin` (Europe), `bios_CD_U.bin` (US), `bios_CD_J.bin` (Japan) | **Required** (for the region of your games) |
 | Saturn | `sega_101.bin` (Japan) and/or `mpr-17933.bin` (US/Europe) | **Required** |
 | 3DO | `panafz1.bin` | **Required** |
+| ColecoVision | `colecovision.rom` | **Required** |
 | PS2 | any PlayStation 2 BIOS (e.g. `scph39001.bin`, any file name) | **Required** |
 | Atari 5200 | `5200.rom` | Optional (a free one is built in) |
 | Dreamcast | `dc/dc_boot.bin` (in a `dc` folder inside `BIOS`) | Strongly recommended |
@@ -684,7 +687,7 @@ You can switch it off in Settings → Accessibility; a factory reset removes it 
 
 ## Known issues
 
-- **Not in frontBlue: WonderSwan, Atari Lynx, Virtual Boy, Atari 7800, MSX and ColecoVision.** liteBlue isn't set up for these
+- **Not in frontBlue: WonderSwan, Atari Lynx, Virtual Boy and MSX.** liteBlue isn't set up for these
   less popular systems, so their games don't show up in frontBlue. Their cores are installed, so you can still open the games in RetroArch itself
   (*Load Content*). Would you like one of them in frontBlue? Open an issue: if people ask for it, we add it.
 - **Box art and videos need Wi-Fi:** frontBlue and your games work fine without Wi-Fi, but box art,

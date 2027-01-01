@@ -2,7 +2,7 @@ BIOS files for the emulators (never included - you need your own).
 These systems need one to start (frontBlue names the missing file when you start a game):
   PC Engine CD: syscard3.pce        Mega CD: bios_CD_E.bin / bios_CD_U.bin / bios_CD_J.bin
   Saturn: sega_101.bin and/or mpr-17933.bin        PS2: any PS2 BIOS
-  3DO: panafz1.bin
+  3DO: panafz1.bin        ColecoVision: colecovision.rom
   Neo Geo: fbneo/neogeo.zip   Sega Model 2 (some games, e.g. Daytona USA): fbneo/model1io.zip
   Dreamcast (strongly recommended): dc/dc_boot.bin
 Full list: README.md, section "BIOS files".

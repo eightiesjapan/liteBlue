@@ -1,0 +1,3 @@
+Atari 7800 games: .a78 .bin .zip
+Emulator: ProSystem.
+Runs without BIOS.

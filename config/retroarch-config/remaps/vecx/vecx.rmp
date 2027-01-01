@@ -1,0 +1,7 @@
+# Vectrex: its four buttons stand in a row, 1 2 3 4. The last one is the main button in most games, so A = 4, B = 3, X = 2, Y = 1.
+# Values are RetroPad buttons: 1 = Y, 9 = X, 0 = B, 8 = A.
+input_remap_port_p1 = "0"
+input_player1_btn_b = "1"
+input_player1_btn_a = "9"
+input_player1_btn_y = "0"
+input_player1_btn_x = "8"

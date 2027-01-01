@@ -63,7 +63,7 @@ internal const val DEEP_BLUE = 0xFF081A50.toInt()
 /** Where the interesting part of our system pictures is (0 = left, 1 = right). */
 private val FOCUS = mapOf("psp" to .6f, "ds" to .63f, "gba" to .32f, "ps2" to .55f, "ngpc" to .58f, "mame" to .35f, "n64" to .666f, "32x" to .48f, "ps1" to .38f, "sat" to .47f, "model2" to .47f,
     "3do" to .55f, "mcd" to .36f, "gg" to .35f, "gb" to .58f, "pccd" to .62f, "md" to .45f, "pce" to .55f, "sms" to .6f, "ast" to .47f, "amiga" to .43f, "nes" to .47f, "c64" to .62f, "dos" to .4f,
-    "atari800" to .6f, "2600" to .42f, "dc" to .33f, "gc" to .43f, "android" to .46f, "wii" to .54f)
+    "atari800" to .6f, "2600" to .42f, "5200" to .3f, "7800" to .62f, "coleco" to .45f, "vectrex" to .56f, "dc" to .33f, "gc" to .43f, "android" to .46f, "wii" to .54f)
 
 internal class Blade(val pic: State<ImageBitmap?>, val label: State<ImageBitmap?>?, /** Of the interesting part, in the painted picture (units). */ val focus: () -> Float)
 

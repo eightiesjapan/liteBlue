@@ -499,7 +499,7 @@ private fun bubbleId(e: SystemEntry, file: File?, k: Float) = "bubble|${e.def.id
 
 /** The part of our picture that goes into the bubble: its middle (shares of width and height) and its size (share of the height). */
 private val FOCUS = mapOf(
-    "2600" to floatArrayOf(0.46f, 0.42f, 0.84f), "32x" to floatArrayOf(0.45f, 0.5f, 1f), "3do" to floatArrayOf(0.53f, 0.475f, 0.95f), "amiga" to floatArrayOf(0.48f, 0.46f, 0.86f),
+    "2600" to floatArrayOf(0.46f, 0.42f, 0.84f), "5200" to floatArrayOf(0.38f, 0.46f, 0.92f), "7800" to floatArrayOf(0.5f, 0.5f, 1f), "coleco" to floatArrayOf(0.5f, 0.5f, 1f), "vectrex" to floatArrayOf(0.56f, 0.46f, 0.92f), "32x" to floatArrayOf(0.45f, 0.5f, 1f), "3do" to floatArrayOf(0.53f, 0.475f, 0.95f), "amiga" to floatArrayOf(0.48f, 0.46f, 0.86f),
     "ast" to floatArrayOf(0.42f, 0.5f, 0.96f), "atari800" to floatArrayOf(0.54f, 0.42f, 0.84f), "c64" to floatArrayOf(0.385f, 0.5f, 1f), "dc" to floatArrayOf(0.43f, 0.48f, 0.95f),
     "dos" to floatArrayOf(0.45f, 0.45f, 0.9f), "ds" to floatArrayOf(0.38f, 0.4f, 0.8f), "fbneo" to floatArrayOf(0.46f, 0.49f, 0.84f), "gba" to floatArrayOf(0.4f, 0.5f, 1f),
     "gc" to floatArrayOf(0.43f, 0.42f, 0.84f), "wii" to floatArrayOf(0.53f, 0.49f, 0.98f), "android" to floatArrayOf(0.47f, 0.48f, 0.84f),
