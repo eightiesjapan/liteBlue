@@ -101,6 +101,8 @@ enum class Monitor(val label: String, val line: String) {
 private const val ACROSS = 1280f
 /** The row of games ends here, so the clock in the corner never covers the chosen one. */
 internal const val CLOCK = 984f
+/** How far the games that aren't chosen step back. */
+private const val BACK = 0.17f
 private const val DARK_OTHERS = 0.3f
 private const val GAP = 7f
 private const val VY = 252f                 // the point (from the top) the boxes step back to
@@ -275,6 +277,10 @@ internal class Shelf(val key: String, /** Without the pictures' version. */ val 
         }
     }
 
+    /** The middle of the chosen box (between two while moving). */
+    fun middle(p: Float, set: RoomSet): Float { val i = floor(p).toInt(); var a = set.mid; var b = Float.NaN; places(p, set) { q, x, w -> if (q == i) a = x + w / 2; if (q == i + 1) b = x + w / 2 }; return if (b.isNaN()) a else a + (b - a) * (p - i) }
+    /** Half the chosen box and the gap beside it: the others keep clear of it. */
+    fun half(p: Float, set: RoomSet): Float { val i = floor(p).toInt().coerceIn(0, games.size - 1); val w = wide(i); return (w + (wide(min(i + 1, games.size - 1)) - w) * (p - i)) * set.h / 2 + GAP }
     /** Where the boxes stand with [p] in front: number, left edge, width. */
     inline fun places(p: Float, set: RoomSet, use: (Int, Float, Float) -> Unit) {
         val n = games.size; if (n == 0) return
@@ -311,9 +317,11 @@ private class ShelfPainter(private val set: RoomSet) {
     /** [foc] 0 = the systems (all alike), 1 = one of the games is chosen. [full] = in the headlights. */
     fun row(c: android.graphics.Canvas, s: Shelf, p0: Float, foc: Float, full: Boolean, cover: (Int) -> Bitmap?) {
         c.save(); c.clipRect(0f, 0f, ACROSS, set.base + 2f)
+        // The others step back around the chosen one, wherever it stands (at the ends of a list it isn't in the middle).
+        val mid = s.middle(p0, set); val half = s.half(p0, set)
         for (pass in 0..1) s.places(p0, set) { i, x0, w0 ->
             val near = soft(1f - abs(i - p0)); if ((near > 0f) == (pass == 1)) {
-                val k = if (full) 1f else 1f / (1f + (1f - near) * 0.17f * foc); val x = set.mid + (x0 - set.mid) * k; val y = VY + (set.foot - set.h - VY) * k; val w = w0 * k; val h = set.h * k
+                val k = if (full) 1f else 1f / (1f + (1f - near) * BACK * foc); val x = mid + (x0 - mid) * k + (if (i > p0) half else -half) * (1f - k); val y = VY + (set.foot - set.h - VY) * k; val w = w0 * k; val h = set.h * k
                 if (x < ACROSS && x + w > 0f) {
                     to.set(x, y, x + w, y + h); val b = cover(i); val dark = if (full) 0f else DARK_OTHERS * (1f - near) * foc
                     p.colorFilter = tone(clamp01((x + w / 2) / ACROSS), if (full) 1f else blend(0.55f, near, foc), dark); p.alpha = 255
@@ -654,7 +662,7 @@ internal fun GameDesk(u: Units, games: List<Game>, entryOf: (Int) -> SystemEntry
     }
     if (real) {
         fun go(i: Int) { if (many) Nav.tabAt = i else Nav.game = i }
-        fun hit(x: Float, y: Float): Int? { val (s, g, r) = Desk.front ?: return null; var i: Int? = null; if (y * 4 / 3 < r.set.base) s.places(g.at(), r.set) { q, l, w -> if (x * 4 / 3 in l..l + w) i = q }; return i }
+        fun hit(x: Float, y: Float): Int? { val (s, g, r) = Desk.front ?: return null; var i: Int? = null; if (y * 4 / 3 < r.set.base) { val t = x * 4 / 3; val m = s.middle(g.at(), r.set); val o = (1f + BACK) * abs(t - m) - BACK * s.half(g.at(), r.set); val far = if (t > m) m + o else m - o; var own = false; s.places(g.at(), r.set) { q, l, w -> if (q == g.target.intValue && t in l..l + w) { i = q; own = true } else if (!own && far in l..l + w) i = q } }; return i }
         fun glass(x: Float, y: Float) = Desk.front?.third?.set?.glass?.contains(x * 4 / 3, y * 4 / 3) == true
         fun play() { if (fade() > 0.9f) Nav.onKey(ctx, android.view.KeyEvent.KEYCODE_BUTTON_A, 0) }
         val g = Desk.front?.second
