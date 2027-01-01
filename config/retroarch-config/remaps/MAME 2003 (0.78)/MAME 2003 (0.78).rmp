@@ -1,0 +1,6 @@
+# Arcade (MAME 2003): R3 opens MAME's own menu (its buttons, DIP switches), which the core puts on L3.
+# L3 sends nothing to the game: it is RetroArch's hotkey button (L3 + R1 = save, ...), so a quick save must not open the menu.
+# Values are RetroPad buttons: 14 = L3, -1 = nothing.
+input_remap_port_p1 = "0"
+input_player1_btn_r3 = "14"
+input_player1_btn_l3 = "-1"
