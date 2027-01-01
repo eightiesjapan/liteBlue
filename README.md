@@ -93,13 +93,17 @@ Eleven themes, all in Settings > Themes. frontBlue only shows the systems you ha
 
 ## Choose what plays your games
 
-<img align="right" width="420" src="docs/img/cores.webp" alt="Press X on Dreamcast: Flycast core in use, Flycast and Redream apps not installed">
-
 Every system is ready to play. Want something else? **Press X on a system.**
 
-For example **Dreamcast**: it starts with the Flycast core in RetroArch. The Flycast and Redream apps are grey until you install them. Install one, open it once to give it your games folder, press X again, and you can pick it.
+| 1. **X** on a system, then go to another core | 2. Press **A**. Now it's *In use* |
+|---|---|
+| ![Game Boy Color: Gambatte is in use, SameBoy is chosen](docs/img/core-choose.webp) | ![SameBoy is in use now](docs/img/core-inuse.webp) |
 
-**How:** 1. **X** on the system (or hold a finger on it). 2. Pick a core or an app. 3. **A**. That's all, every game of that system now starts with it.
+Every game of that system now starts with it. To go back, pick the one that says *frontBlue's choice*. With a finger: hold it on the system.
+
+<img align="right" width="420" src="docs/img/cores.webp" alt="Press X on Dreamcast: Flycast core in use, Flycast and Redream apps not installed">
+
+**Apps work too.** For example **Dreamcast**: the Flycast and Redream apps are grey until you install them. Install one, open it once to give it your games folder, press X again, and you can pick it.
 
 **More cores?** In RetroArch: Main Menu > *Online Updater* > *Core Downloader*. The list is read fresh every time, so a new core or app shows up by itself. Remove it, and frontBlue goes back to its own choice.
 
@@ -109,17 +113,19 @@ For example **Dreamcast**: it starts with the Flycast core in RetroArch. The Fly
 
 Downloaded a game from Google Play? It can stand next to your consoles, with its own artwork.
 
-| 1. Your game in **Apps** | 2. **X**, then *Add to Systems* |
+| 1. Go to **Apps** and choose your game | 2. Press **X**, then *Add to Systems* |
 |---|---|
 | ![The Apps tab with a downloaded game chosen](docs/img/android-apps.webp) | ![The menu with Add to Systems](docs/img/android-menu.webp) |
-| **3. On the main screen, with its own picture** | **Or together in Android Games** |
-| ![The game as a tile of its own next to Wii and Nintendo DS](docs/img/android-tile.webp) | ![A game in the Android Games list with artwork and details](docs/img/android-list.webp) |
 
-1. Go to **Apps** (**R1** until you are there) and choose your game.
-2. Press **X** (or hold a finger on it) and pick **Add to Systems**.
-3. Choose **Main screen** (its own picture on the carousel) or **Android Games** (one place for all of them).
+Now there are **two ways**. Left / right on the third row switches between them, *Add* finishes it.
 
-With Wi-Fi and a ScreenScraper account it finds the artwork by itself. To change or remove it: **X** on its picture.
+| **Main screen:** the game gets its own picture | On the main screen, next to your consoles |
+|---|---|
+| ![Add to Systems with Main screen](docs/img/android-own.webp) | ![The game as a tile of its own next to Wii and Nintendo DS](docs/img/android-tile.webp) |
+| **Android Games:** one place for all of them | **In the Android Games list** |
+| ![Add to Systems with Android Games](docs/img/android-group.webp) | ![A game in the Android Games list with artwork and details](docs/img/android-list.webp) |
+
+With Wi-Fi and a ScreenScraper account it finds the year and the artwork by itself. To change or remove it: **X** on its picture.
 
 ## Covers, backgrounds and videos
 
