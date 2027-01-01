@@ -85,10 +85,10 @@ $PinnedPlainRetroArch = [pscustomobject]@{ Version = '1.22.2'; File = 'RetroArch
 $OurFiles = 'https://github.com/eightiesjapan/liteBlue/releases/download/installer-files/'
 # Our launcher and helper: exactly the builds this installer was tested with. Always installed, also by an update.
 $OurApps = @{
-    helper    = [pscustomobject]@{ Version = '0.27.0'; File = 'liteBlue-helper-0.27.0.apk'; Url = "${OurFiles}liteBlue-helper-0.27.0.apk"
-        Sha256 = 'E3A56BB91F7C0D77BC4A6C31DED5FE0C972CFB53B5CAAD0071CC8C01EACD56E3' }
-    launcher  = [pscustomobject]@{ Version = '1.0.0'; File = 'liteBlue-frontBlue-1.0.0.apk'; Url = "${OurFiles}liteBlue-frontBlue-1.0.0.apk"
-        Sha256 = '4ACE5F45D3B92153F134E47384A2777065387697B811A1909A0CC5D154F48D3B' }
+    helper    = [pscustomobject]@{ Version = '0.27.1'; File = 'liteBlue-helper-0.27.1.apk'; Url = "${OurFiles}liteBlue-helper-0.27.1.apk"
+        Sha256 = '01BCE4B77A2B9206FAB3B419A54AB91A5BEE53B67BC0C2BE7D9122C432E44A5E' }
+    launcher  = [pscustomobject]@{ Version = '1.1.0'; File = 'liteBlue-frontBlue-1.1.0.apk'; Url = "${OurFiles}liteBlue-frontBlue-1.1.0.apk"
+        Sha256 = 'E83CA21C08711999DFC592FE8C1CC12768BD270889ED444B400A2701D431260A' }
 }
 
 # RetroArch cores: a pack of builds that were tested together on the RG406V (released with this patch,
@@ -104,10 +104,10 @@ $CorePackNew = [pscustomobject]@{ Since = '2026-12-25'; Cores = @('a5200', 'vecx
 # liteBlue's system pictures (<system id>.jpg, hardware/<id>.png = machine photos for the Hardware theme, CREDITS.txt): one pack per screen size, from our own release.
 # Only the one that fits the connected handheld ($Devices) is downloaded.
 $PicturePacks = @{
-    '1440x1080' = [pscustomobject]@{ File = 'liteBlue-pictures-2026-12-30-1440x1080.zip'
-        Sha256 = 'ED70FD5F1FB6E5C561DE149CCDAE692B714D2EB577EF8A7DDEBCDA91F1C4E361' }
-    '1920x1440' = [pscustomobject]@{ File = 'liteBlue-pictures-2026-12-30-1920x1440.zip'
-        Sha256 = '8F1718BDE437EE31B4B1494D27F442499ED5791048C8C82598A2DE92A3A22CD2' }
+    '1440x1080' = [pscustomobject]@{ File = 'liteBlue-pictures-2027-01-01-1440x1080.zip'
+        Sha256 = '206BE5FB6CA2BD07BD759D8BDB5121986A0A18B0EBCC824EC750973C82C05919' }
+    '1920x1440' = [pscustomobject]@{ File = 'liteBlue-pictures-2027-01-01-1920x1440.zip'
+        Sha256 = 'B88FE6BBDB653C9CDBC309A9BE230C2DE788739DAD74FF25BBC0D32105218735' }
 }
 $PictureUrl = $OurFiles
 # Atari ST: hatariB (github.com/bbbradsmith/hatariB, GPL-2.0) under its own name, so RetroArch's own Hatari
