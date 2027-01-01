@@ -94,12 +94,13 @@ enum class Theme(val label: String, val line: String) {
     LiteBlue("Panorama", "Full-screen pictures"),
     Orbit("Orbit", "All systems on a ring"),
     Rail("Rail", "A row of cards"),
-    Hardware("Hardware", "The real machines");
+    Hardware("Hardware", "The real machines"),
+    Desk("Home computer", "A PC or an Amiga, at night");
 
     /** Has a background of its own: nothing to choose. */
-    val ownBack get() = this == Blades || this == Portal || this == Time || this == Emotion
+    val ownBack get() = this == Blades || this == Portal || this == Time || this == Emotion || this == Desk
     /** Always the white logo: no choice between text and logo. */
-    val logoOnly get() = this == Portal || this == Time || this == Emotion
+    val logoOnly get() = this == Portal || this == Time || this == Emotion || this == Desk
 }
 /** The clock + battery (top right) and the screen name (bottom right). */
 enum class Corners(val label: String, val line: String) {
@@ -129,12 +130,12 @@ enum class Sega(val label: String, val line: String) {
 enum class Motion { Full, Fade, None }
 
 data class Look(val theme: Theme, val corners: Corners, val motion: Motion, val back: Back = Back.Blur, val names: Names = Names.Text, val arrows: Arrows = Arrows.On,
-                val list: GameStyle = GameStyle.Single, val side: Side = Side.Curved) {
+                val list: GameStyle = GameStyle.Single, val side: Side = Side.Curved, val room: Room = Room.PC, val monitor: Monitor = Monitor.Video) {
     /** Orbit, Rail and Hardware: cards or machines on a background; the systems go round without an end. */
     val cards get() = theme != Theme.LiteBlue
     val full get() = motion == Motion.Full
     /** Portal, Time machine and Emotion with their own game list: opening a system is one long move of the same scene. */
-    val joined get() = full && (theme == Theme.Portal && list == GameStyle.Gate || theme == Theme.Time && list == GameStyle.Flight || theme == Theme.Emotion && list == GameStyle.Light)
+    val joined get() = theme == Theme.Desk || full && (theme == Theme.Portal && list == GameStyle.Gate || theme == Theme.Time && list == GameStyle.Flight || theme == Theme.Emotion && list == GameStyle.Light)
     /** A theme's systems screen moving one system on. */
     val systemMove: AnimationSpec<Float> get() = when {
         motion == Motion.None -> snap()
@@ -152,7 +153,7 @@ data class Look(val theme: Theme, val corners: Corners, val motion: Motion, val 
     fun enter(opening: Boolean): AnimationSpec<Float> = when (motion) {
         Motion.None -> snap()
         Motion.Fade -> tween(300, easing = LinearEasing)
-        Motion.Full -> if (joined) tween(if (theme == Theme.Portal) 1610 else if (theme == Theme.Emotion) (if (opening) 1280 else 800) else 1390, easing = LinearEasing) else tween(750, easing = CubicBezierEasing(0.2f, 0f, 0.1f, 1f))
+        Motion.Full -> if (theme == Theme.Desk) tween(420, easing = LinearEasing) else if (joined) tween(if (theme == Theme.Portal) 1610 else if (theme == Theme.Emotion) (if (opening) 1280 else 800) else 1390, easing = LinearEasing) else tween(750, easing = CubicBezierEasing(0.2f, 0f, 0.1f, 1f))
     }
 }
 
@@ -165,7 +166,7 @@ private val LIST_SPRING = spring(dampingRatio = 0.84f, stiffness = 150f, visibil
 private val FADE = tween<Float>(420, easing = LinearEasing)    // the pictures ease by themselves
 
 fun motionLabel(t: Theme, m: Motion) = when (m) {
-    Motion.Full -> when (t) { Theme.LiteBlue -> "3D turn"; Theme.Orbit -> "Spin"; Theme.Rail -> "Slide"; Theme.Hardware -> "Swing"; Theme.Bubbles -> "Wobble"; Theme.Boxes -> "Turn"; Theme.Tiles -> "Open"; Theme.Blades -> "Open"; Theme.Portal -> "Energy"; Theme.Time -> "Fly"; Theme.Emotion -> "Light" }
+    Motion.Full -> when (t) { Theme.LiteBlue -> "3D turn"; Theme.Orbit -> "Spin"; Theme.Rail -> "Slide"; Theme.Hardware -> "Swing"; Theme.Bubbles -> "Wobble"; Theme.Boxes -> "Turn"; Theme.Tiles -> "Open"; Theme.Blades -> "Open"; Theme.Portal -> "Energy"; Theme.Time -> "Fly"; Theme.Emotion -> "Light"; Theme.Desk -> "Headlights" }
     Motion.Fade -> "Fade"
     Motion.None -> "No animation"
 }
@@ -182,6 +183,7 @@ private fun motionLine(t: Theme, m: Motion) = when (m) {
         Theme.Blades -> "The next blade opens in the middle while the last one closes."
         Theme.Portal -> "The gate burns through to the next world. Opening a system, it calls the games in from all around."
         Theme.Emotion -> "The logo melts into violet light and comes back as the next one. Opening a system, you fly on into the dark to its games. Every game you start builds a column that grows with each time you play."
+        Theme.Desk -> "The headlights of a passing car change the games. Starting one, you fly into the monitor."
         Theme.Time -> "Stars rush past while you fly to the next stop. Opening a system flies on into its newest game."
     }
     Motion.Fade -> if (t == Theme.LiteBlue) "One picture fades into the next. Shows the whole picture." else if (t == Theme.Bubbles) "One page fades into the next. The bubbles stay still." else "One system fades into the next."
@@ -203,20 +205,28 @@ object Themes {
     private var arrows by mutableStateOf(mapOf<Theme, Arrows>())
     private var sides by mutableStateOf(mapOf<Theme, Side>())
     private var lists by mutableStateOf(mapOf<Theme, GameStyle>())
+    private var room by mutableStateOf(Room.PC)
+    private var monitor by mutableStateOf(Monitor.Video)
+    /** Home computer is only there with its pictures (they are not in the app). */
+    private var desk by mutableStateOf(false)
+    val all: List<Theme> get() = if (desk) Theme.entries else Theme.entries - Theme.Desk
     /** A theme's own game list until the user picks another. */
     // Each theme as the user set it up (2026-12-21): what everybody starts with.
-    private fun ownList(t: Theme) = when (t) { Theme.LiteBlue -> GameStyle.Single; Theme.Orbit -> GameStyle.Wheel; Theme.Rail -> GameStyle.Shelf; Theme.Hardware -> GameStyle.Wheel; Theme.Bubbles -> GameStyle.Bubbles; Theme.Boxes -> GameStyle.Boxes; Theme.Tiles -> GameStyle.Tiles; Theme.Blades -> GameStyle.Blade; Theme.Portal -> GameStyle.Gate; Theme.Time -> GameStyle.Flight; Theme.Emotion -> GameStyle.Light }
+    private fun ownList(t: Theme) = when (t) { Theme.LiteBlue -> GameStyle.Single; Theme.Orbit -> GameStyle.Wheel; Theme.Rail -> GameStyle.Shelf; Theme.Hardware -> GameStyle.Wheel; Theme.Bubbles -> GameStyle.Bubbles; Theme.Boxes -> GameStyle.Boxes; Theme.Tiles -> GameStyle.Tiles; Theme.Blades -> GameStyle.Blade; Theme.Portal -> GameStyle.Gate; Theme.Time -> GameStyle.Flight; Theme.Emotion -> GameStyle.Light; Theme.Desk -> GameStyle.Desk }
     private fun ownBack(t: Theme) = when (t) { Theme.Orbit, Theme.Rail -> Back.Sharp; Theme.Boxes -> Back.Glass; Theme.Tiles -> Back.Aurora; Theme.Hardware, Theme.Bubbles -> Back.Ribbon; else -> Back.Blur }
-    private fun ownCorners(t: Theme) = when (t) { Theme.Hardware -> Corners.Dark; Theme.Bubbles, Theme.Emotion -> Corners.NoBox; else -> Corners.Clear }
+    private fun ownCorners(t: Theme) = when (t) { Theme.Hardware, Theme.Desk -> Corners.Dark; Theme.Bubbles, Theme.Emotion -> Corners.NoBox; else -> Corners.Clear }
     private fun ownNames(t: Theme) = if (t == Theme.LiteBlue || t == Theme.Tiles) Names.Text else Names.Logo
     private fun ownArrows(t: Theme) = if (t == Theme.Hardware || t == Theme.Tiles || t == Theme.LiteBlue) Arrows.On else Arrows.Off
 
     // Emotion has no options (user): choosing it changes everything at once, always the same way. (Dev flag "motion=" for tests.)
-    fun look(t: Theme = theme) = if (t == Theme.Emotion) Look(t, Corners.NoBox, if (Dev.flags.any { it.startsWith("motion=") }) motions[t] ?: Motion.Full else Motion.Full, Back.Blur, Names.Logo, Arrows.Off, GameStyle.Light, Side.Curved) else Look(t, corners[t] ?: ownCorners(t), motions[t] ?: Motion.Full, if (t == Theme.Portal) Back.Blur else if (t.ownBack) Back.Deep else backs[t] ?: ownBack(t), if (t.logoOnly) Names.Logo else names[t] ?: ownNames(t), arrows[t] ?: ownArrows(t), if (t == Theme.LiteBlue) GameStyle.Single else lists[t] ?: ownList(t), sides[t] ?: Side.Curved)
+    fun look(t: Theme = theme) = if (t == Theme.Emotion) Look(t, Corners.NoBox, if (Dev.flags.any { it.startsWith("motion=") }) motions[t] ?: Motion.Full else Motion.Full, Back.Blur, Names.Logo, Arrows.Off, GameStyle.Light, Side.Curved) else Look(t, corners[t] ?: ownCorners(t), motions[t] ?: Motion.Full, if (t == Theme.Portal) Back.Blur else if (t.ownBack) Back.Deep else backs[t] ?: ownBack(t), if (t.logoOnly) Names.Logo else names[t] ?: ownNames(t), arrows[t] ?: ownArrows(t), if (t == Theme.LiteBlue) GameStyle.Single else if (t == Theme.Desk) GameStyle.Desk else lists[t]?.takeIf { it != GameStyle.Desk } ?: ownList(t), sides[t] ?: Side.Curved, room, monitor)
 
     fun init(ctx: Context) {
         val p = ctx.getSharedPreferences("look", Context.MODE_PRIVATE); prefs = p
-        theme = Theme.entries.firstOrNull { it.name == p.getString("theme", null) } ?: Theme.Tiles
+        desk = DeskArt.there(ctx)
+        theme = all.firstOrNull { it.name == p.getString("theme", null) } ?: Theme.Tiles
+        room = Room.entries.firstOrNull { it.name == p.getString("room", null) } ?: Room.PC
+        monitor = Monitor.entries.firstOrNull { it.name == p.getString("monitor", null) } ?: Monitor.Video
         order = Order.entries.firstOrNull { it.name == p.getString("order", null) } ?: Order.Newest
         sega = Sega.entries.firstOrNull { it.name == p.getString("sega", null) } ?: Sega.Genesis
         corners = Theme.entries.associateWith { t -> Corners.entries.firstOrNull { it.name == p.getString("corners.${t.name}", null) } ?: ownCorners(t) }
@@ -227,7 +237,9 @@ object Themes {
         sides = Theme.entries.associateWith { t -> Side.entries.firstOrNull { it.name == p.getString("side.${t.name}", null) } ?: Side.Curved }
         lists = Theme.entries.associateWith { t -> GameStyle.entries.firstOrNull { it.name == p.getString("list.${t.name}", null) } ?: ownList(t) }
         // Test switch "theme=Blades": shows a theme without changing the user's choice.
-        Dev.flags.firstOrNull { it.startsWith("theme=") }?.let { f -> Theme.entries.firstOrNull { it.name == f.drop(6) }?.let { theme = it } }
+        Dev.flags.firstOrNull { it.startsWith("theme=") }?.let { f -> all.firstOrNull { it.name == f.drop(6) }?.let { theme = it } }
+        Dev.flags.firstOrNull { it.startsWith("room=") }?.let { f -> Room.entries.firstOrNull { it.name == f.drop(5) }?.let { room = it } }
+        Dev.flags.firstOrNull { it.startsWith("monitor=") }?.let { f -> Monitor.entries.firstOrNull { it.name == f.drop(8) }?.let { monitor = it } }
         // Test switch "back=Ribbon": the same for the background.
         Dev.flags.firstOrNull { it.startsWith("back=") }?.let { f -> Back.entries.firstOrNull { it.name == f.drop(5) }?.let { backs = backs + (theme to it) } }
         // Test switch "list=Steps": the same for the game list.
@@ -251,11 +263,13 @@ object Themes {
     fun use(o: Order) { if (o != order) { order = o; prefs?.edit()?.putString("order", o.name)?.apply(); Library.reorder() } }
     /** Other names and logos: everything with a name painted on it is made again. */
     fun use(s: Sega) { if (s != sega) { sega = s; prefs?.edit()?.putString("sega", s.name)?.apply(); Pics.changed(); if (order == Order.Name) Library.reorder() } }
+    fun use(r: Room) { room = r; prefs?.edit()?.putString("room", r.name)?.apply() }
+    fun use(m: Monitor) { monitor = m; prefs?.edit()?.putString("monitor", m.name)?.apply() }
     fun set(t: Theme, s: Side) { sides = sides + (t to s); prefs?.edit()?.putString("side.${t.name}", s.name)?.apply() }
 
     /** The rows of a theme's page: the corner designs, background, system name and arrows (Orbit, Rail), the animations. */
-    fun rows(t: Theme = theme): List<Enum<*>> = Corners.entries + (if (t == Theme.LiteBlue) emptyList() else if (t == Theme.Portal) Arrows.entries else if (t == Theme.Time || t == Theme.Emotion) emptyList() else if (t.ownBack) Names.entries else if (t == Theme.Tiles) Back.choices else Back.choices + Names.entries + (if (t == Theme.Hardware) Side.entries else Arrows.entries)) + Motion.entries + Order.entries + Sega.entries
-    fun pick(i: Int) { when (val r = rows().getOrNull(i)) { is Corners -> set(theme, r); is Back -> set(theme, r); is Names -> set(theme, r); is Arrows -> set(theme, r); is Side -> set(theme, r); is Motion -> set(theme, r); is Order -> use(r); is Sega -> use(r) } }
+    fun rows(t: Theme = theme): List<Enum<*>> = if (t == Theme.Desk) Room.entries + Monitor.entries + Corners.entries + Motion.entries + Order.entries + Sega.entries else Corners.entries + (if (t == Theme.LiteBlue) emptyList() else if (t == Theme.Portal) Arrows.entries else if (t == Theme.Time || t == Theme.Emotion) emptyList() else if (t.ownBack) Names.entries else if (t == Theme.Tiles) Back.choices else Back.choices + Names.entries + (if (t == Theme.Hardware) Side.entries else Arrows.entries)) + Motion.entries + Order.entries + Sega.entries
+    fun pick(i: Int) { when (val r = rows().getOrNull(i)) { is Corners -> set(theme, r); is Back -> set(theme, r); is Names -> set(theme, r); is Arrows -> set(theme, r); is Side -> set(theme, r); is Motion -> set(theme, r); is Order -> use(r); is Sega -> use(r); is Room -> use(r); is Monitor -> use(r) } }
 }
 /** The look everything below is drawn in: the chosen one, or the one a sample shows. */
 val LocalLook = staticCompositionLocalOf { Look(Theme.LiteBlue, Corners.Clear, Motion.Full) }
@@ -434,16 +448,16 @@ internal fun Sample(u: Units, x: Float, y: Float, w: Float, look: Look, all: Lis
 
 /** Each theme as a still picture (screenshots; dev flag "nocorners" leaves out the clock). Live samples in a row this small cost frames, and nobody saw them move. */
 private fun still(t: Theme) = when (t) { Theme.Tiles -> R.drawable.theme_tiles; Theme.Blades -> R.drawable.theme_blades; Theme.Portal -> R.drawable.theme_portal; Theme.Time -> R.drawable.theme_time; Theme.Emotion -> R.drawable.theme_emotion; Theme.Bubbles -> R.drawable.theme_bubbles; Theme.Boxes -> R.drawable.theme_boxes
-    Theme.LiteBlue -> R.drawable.theme_liteblue; Theme.Orbit -> R.drawable.theme_orbit; Theme.Rail -> R.drawable.theme_rail; Theme.Hardware -> R.drawable.theme_hardware }
+    Theme.LiteBlue -> R.drawable.theme_liteblue; Theme.Orbit -> R.drawable.theme_orbit; Theme.Rail -> R.drawable.theme_rail; Theme.Hardware -> R.drawable.theme_hardware; Theme.Desk -> 0 }
 
 /** All stills at the size they are shown, read once per visit. */
 @Composable
 private fun rememberStills(w: Int, h: Int): Map<Theme, ImageBitmap> {
-    val res = LocalContext.current.resources
+    val ctx = LocalContext.current; val res = ctx.resources
     val all by produceState(emptyMap<Theme, ImageBitmap>(), w, h) {
-        for (t in Theme.entries.sortedBy { (it.ordinal - Nav.themeAt).let { d -> minOf(Math.floorMod(d, Theme.entries.size), Math.floorMod(-d, Theme.entries.size)) } }) withContext(Dispatchers.IO) {
+        for (t in Themes.all.sortedBy { (it.ordinal - Nav.themeAt).let { d -> minOf(Math.floorMod(d, Themes.all.size), Math.floorMod(-d, Themes.all.size)) } }) withContext(Dispatchers.IO) {
             val o = BitmapFactory.Options().apply { inScaled = false }
-            BitmapFactory.decodeResource(res, still(t), o)?.let { b -> Bitmap.createScaledBitmap(b, w, h, true).asImageBitmap().also { it.prepareToDraw() } }
+            (if (t == Theme.Desk) BitmapFactory.decodeFile(File(DeskArt.dir(ctx), "theme.jpg").path, o) else BitmapFactory.decodeResource(res, still(t), o))?.let { b -> Bitmap.createScaledBitmap(b, w, h, true).asImageBitmap().also { it.prepareToDraw() } }
         }?.let { value = value + (t to it) }
     }
     return all
@@ -453,7 +467,7 @@ private fun rememberStills(w: Int, h: Int): Map<Theme, ImageBitmap> {
 @Composable
 internal fun ThemesPage(u: Units) {
     Heading(u, 40f, 26f, "Themes")
-    val w = 372f; val top = 76f; val n = Theme.entries.size
+    val w = 372f; val top = 76f; val n = Themes.all.size
     val target = remember { mutableIntStateOf(Nav.themeAt) }
     val step = Math.floorMod(Nav.themeAt - target.intValue + n / 2, n) - n / 2        // the short way round
     if (step != 0) target.intValue += step
@@ -462,7 +476,7 @@ internal fun ThemesPage(u: Units) {
     fun away(i: Int): Float { val d = i - pos.value; return d - n * floor((d + n / 2f) / n) }
     val mid by remember { derivedStateOf { Math.floorMod(pos.value.roundToInt(), n) } }
     val stills = rememberStills(u.px(w).roundToInt(), u.px(w * 0.75f).roundToInt()); val shape = RoundedCornerShape(u.dp(14f))
-    Theme.entries.forEachIndexed { i, t -> key(t) {
+    Themes.all.forEachIndexed { i, t -> key(t) {
         val on = Nav.themeRow == 0 && Nav.themeAt == i
         Box(Modifier.zIndex(if (i == mid) 1f else 0f).offset(u.dp((SCREEN_W - w) / 2), u.dp(top)).size(u.dp(w), u.dp(w * 0.75f)).graphicsLayer {
             val d = away(i); val a = abs(d); val c = a.coerceAtMost(1f)
@@ -484,11 +498,11 @@ internal fun ThemesPage(u: Units) {
     } }
     val now = Themes.look()
     // Emotion: nothing to set, choosing it is all (user).
-    if (now.theme != Theme.Emotion) SettingRow(u, 438f, "${now.theme.label}: look and animation", "Corners: ${now.corners.label}${(if (now.cards && !now.theme.ownBack) "  •  Background: ${now.back.label}" else "") + (if (now.cards && now.theme != Theme.Tiles && !now.theme.logoOnly) "  •  Name: ${now.names.label}" else "")}  •  Animation: ${motionLabel(now.theme, now.motion)}", "A  Open", Nav.themeRow == 1, x = 40f, w = 880f) {
+    if (now.theme != Theme.Emotion) SettingRow(u, 438f, "${now.theme.label}: look and animation", (if (now.theme == Theme.Desk) "Room: ${now.room.label}  •  Monitor: ${now.monitor.label}  •  " else "") + "Corners: ${now.corners.label}${(if (now.cards && !now.theme.ownBack) "  •  Background: ${now.back.label}" else "") + (if (now.cards && now.theme != Theme.Tiles && !now.theme.logoOnly) "  •  Name: ${now.names.label}" else "")}  •  Animation: ${motionLabel(now.theme, now.motion)}", "A  Open", Nav.themeRow == 1, x = 40f, w = 880f) {
         if (Nav.themeRow == 1) Nav.openThemeOptions() else Nav.themeRow = 1 }
-    if (now.cards && now.theme != Theme.Emotion) SettingRow(u, 544f, "${now.theme.label}: game list", "${now.list.full}  •  ${now.list.line}", "A  Open", Nav.themeRow == 2, x = 40f, w = 880f) {
+    if (now.cards && now.theme != Theme.Emotion && now.theme != Theme.Desk) SettingRow(u, 544f, "${now.theme.label}: game list", "${now.list.full}  •  ${now.list.line}", "A  Open", Nav.themeRow == 2, x = 40f, w = 880f) {
         if (Nav.themeRow == 2) Nav.openListOptions() else Nav.themeRow = 2 }
-    val a = if (Nav.themeRow > 0) "A  Open" else if (Theme.entries[Nav.themeAt] == Themes.theme) "" else "A  Use this theme"
+    val a = if (Nav.themeRow > 0) "A  Open" else if (Themes.all.getOrNull(Nav.themeAt) == Themes.theme) "" else "A  Use this theme"
     BasicText((if (a.isEmpty()) "" else "$a        ") + "B  Back", Modifier.offset(x = u.dp(40f), y = u.dp(660f)), style = style(u, 20f, color = C.text2))
 }
 
@@ -503,8 +517,8 @@ internal fun ThemeOptionsPage(u: Units) {
     val at = Nav.themeOption
     val rows = Themes.rows()
     val r = rows[at.coerceIn(0, rows.size - 1)]
-    val shown = when (r) { is Corners -> now.copy(corners = r); is Back -> now.copy(back = r); is Names -> now.copy(names = r); is Arrows -> now.copy(arrows = r); is Side -> now.copy(side = r); is Motion -> now.copy(motion = r); else -> now }
-    fun used(x: Enum<*>) = x == now.corners || x == now.back || x == now.motion || x == Themes.order || x == Themes.sega || (now.cards && (x == now.names || x == now.arrows || x == now.side))
+    val shown = when (r) { is Corners -> now.copy(corners = r); is Back -> now.copy(back = r); is Names -> now.copy(names = r); is Arrows -> now.copy(arrows = r); is Side -> now.copy(side = r); is Motion -> now.copy(motion = r); is Room -> now.copy(room = r); is Monitor -> now.copy(monitor = r); else -> now }
+    fun used(x: Enum<*>) = x == now.corners || x == now.back || x == now.motion || x == now.room || x == now.monitor || x == Themes.order || x == Themes.sega || (now.cards && (x == now.names || x == now.arrows || x == now.side))
     Heading(u, 40f, 26f, "${now.theme.label}: look and animation")
     // A list that scrolls: the row in focus stays near the middle.
     val tops = remember(rows.size) {
@@ -521,13 +535,13 @@ internal fun ThemeOptionsPage(u: Units) {
         Box(Modifier.size(u.dp(336f), u.dp(tops.last() + OPTION_H + 8f))) {
             rows.forEachIndexed { i, x ->
                 if (i == 0 || rows[i - 1].javaClass != x.javaClass)
-                    BasicText(when (x) { is Corners -> "Corners"; is Back -> "Background"; is Names -> "System name"; is Arrows -> "Arrows"; is Side -> "List"; is Order -> "Order of the systems"; is Sega -> "Sega names"; else -> "Animation" }, Modifier.offset(u.dp(4f), u.dp(tops[i] - 33f)), style = style(u, 20f, color = C.text2))
+                    BasicText(when (x) { is Corners -> "Corners"; is Back -> "Background"; is Names -> "System name"; is Arrows -> "Arrows"; is Side -> "List"; is Order -> "Order of the systems"; is Sega -> "Sega names"; is Room -> "Room"; is Monitor -> "Monitor shows"; else -> "Animation" }, Modifier.offset(u.dp(4f), u.dp(tops[i] - 33f)), style = style(u, 20f, color = C.text2))
                 val on = i == at; val inUse = used(x)
                 val shape = RoundedCornerShape(u.dp(13f))
                 Box(Modifier.offset(u.dp(0f), u.dp(tops[i])).size(u.dp(336f), u.dp(OPTION_H)).clip(shape).background(if (on) C.focus else C.panel)
                     .then(if (on) Modifier.border(u.dp(2f), C.blue, shape) else Modifier)
                     .clickable { if (on) Themes.pick(i) else Nav.focusOption(i) }.padding(horizontal = u.dp(20f)), contentAlignment = Alignment.CenterStart) {
-                    BasicText(when (x) { is Corners -> x.label; is Back -> x.label; is Names -> x.label; is Arrows -> x.label; is Side -> x.label; is Motion -> motionLabel(now.theme, x); is Order -> x.label; is Sega -> x.label; else -> "" }, Modifier.width(u.dp(255f)),
+                    BasicText(when (x) { is Corners -> x.label; is Back -> x.label; is Names -> x.label; is Arrows -> x.label; is Side -> x.label; is Motion -> motionLabel(now.theme, x); is Order -> x.label; is Sega -> x.label; is Room -> x.label; is Monitor -> x.label; else -> "" }, Modifier.width(u.dp(255f)),
                         style = style(u, 24f, if (inUse || on) FontWeight.Bold else FontWeight.Normal), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (inUse) Tick(u, Modifier.align(Alignment.CenterEnd).size(u.dp(24f)))
                 }
@@ -538,7 +552,7 @@ internal fun ThemeOptionsPage(u: Units) {
     Sample(u, sx, 118f, sw, shown, all = remember(r as? Order, Library.systems) { Nav.sampleList() })
     // Finger: left / right half of the sample = the D-pad.
     for (s in 0..1) Box(Modifier.offset(u.dp(sx + s * sw / 2), u.dp(118f)).size(u.dp(sw / 2), u.dp(sh)).clickable(interactionSource = null, indication = null) { Nav.sampleMove(s * 2 - 1) })
-    BasicText(when (r) { is Corners -> r.line; is Back -> r.line; is Names -> r.line; is Arrows -> r.line; is Side -> r.line; is Motion -> motionLine(now.theme, r); is Order -> r.line + " The same in every theme."; is Sega -> r.line + " The same in every theme."; else -> "" }, Modifier.offset(u.dp(sx + 4f), u.dp(526f)).width(u.dp(sw - 8f)), style = style(u, 21f).copy(lineHeight = u.sp(28f)))
+    BasicText(when (r) { is Corners -> r.line; is Back -> r.line; is Names -> r.line; is Arrows -> r.line; is Side -> r.line; is Motion -> motionLine(now.theme, r); is Room -> r.line; is Monitor -> r.line; is Order -> r.line + " The same in every theme."; is Sega -> r.line + " The same in every theme."; else -> "" }, Modifier.offset(u.dp(sx + 4f), u.dp(526f)).width(u.dp(sw - 8f)), style = style(u, 21f).copy(lineHeight = u.sp(28f)))
     BasicText("◀ ▶  Try it        X  ${if (Nav.sampleOpen) "Systems" else "Games"}", Modifier.offset(u.dp(sx + 4f), u.dp(590f)), style = style(u, 20f, color = C.text2))
     BasicText((if (used(r)) "In use" else "A  Use this") + "        B  Back", Modifier.offset(x = u.dp(40f), y = u.dp(660f)), style = style(u, 20f, color = C.text2))
 }

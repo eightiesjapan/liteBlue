@@ -105,7 +105,8 @@ enum class GameStyle(val label: String, /** Second line: its keys, or what it sh
     Gate("Gate", "Left / Right", "Covers circle a glowing gate that shows the game in front. Up or Down plays its video inside."),
     Flight("Time flight", "Left / Right", "Fly from game to game, the newest first. L1 and R1 jump to another year, Up or Down plays the video."),
     Light("Circle of light", "Left / Right", "One game at a time beside a circle of seven lights. No video."),
-    Single("Panorama", "Left / Right", "One cover over full-screen art, like in the Panorama theme.");
+    Single("Panorama", "Left / Right", "One cover over full-screen art, like in the Panorama theme."),
+    Desk("Shelf and monitor", "Left / Right", "The games stand on a shelf over the desk. Only in the Home computer theme.");
 
     /** Many games side by side: the position is only used for the name and the art behind them. */
     val flat get() = this == Grid || this == Bubbles
@@ -117,6 +118,7 @@ enum class GameStyle(val label: String, /** Second line: its keys, or what it sh
     val slanted get() = this == Blade || this == Cut || this == Steps
     /** The three that stand in space (Portal, Time machine, Emotion). */
     val deep get() = this == Gate || this == Flight || this == Light
+    companion object { /** To choose from. */ val all = entries - Desk }
     /** Label for a place without a second line: two styles can share their first name. */
     val full get() = if (spot || titles) "$label: ${keys.lowercase()}" else label
 }
@@ -126,6 +128,7 @@ enum class GameStyle(val label: String, /** Second line: its keys, or what it sh
 internal fun GameList(u: Units, games: List<Game>, entry: SystemEntry, focus: () -> Int, fade: () -> Float) {
     val s = LocalLook.current.list
     if (s == GameStyle.Single) GameBrowser(u, games, { entry }, focus, { entry.def.name }, fade = fade)
+    else if (s == GameStyle.Desk) GameDesk(u, games, { entry }, focus, false, fade)
     else key(s, entry.def.folder) { CoverList(u, games, { entry }, s, focus, false, fade) }
 }
 
@@ -134,6 +137,7 @@ internal fun GameList(u: Units, games: List<Game>, entry: SystemEntry, focus: ()
 internal fun FaveList(u: Units, games: List<Game>, entryOf: (Int) -> SystemEntry, focus: () -> Int) {
     val s = LocalLook.current.list
     if (s == GameStyle.Single) GameBrowser(u, games, entryOf, focus, { "" }, corner = false, asList = true)
+    else if (s == GameStyle.Desk) GameDesk(u, games, entryOf, focus, true) { 1f }
     else key(s) { CoverList(u, games, entryOf, s, focus, true) { 1f } }
 }
 
@@ -582,7 +586,7 @@ private fun Lines(u: Units, name: String, size: Float, maxW: Float, align: TextA
 @Composable
 internal fun GameListPage(u: Units) {
     val now = Themes.look()
-    val styles = GameStyle.entries
+    val styles = GameStyle.all
     val focused = styles[Nav.listAt.coerceIn(0, styles.size - 1)]
     Heading(u, 40f, 26f, "${now.theme.label}: game list")
     val tile = 112f; val step = 122f; val view = 562f
@@ -672,5 +676,6 @@ private fun Drawing(u: Units, s: GameStyle, m: Modifier) = Canvas(m) {
         }
         GameStyle.Row -> { box(grey, 0.04f, 0.24f, 0.22f, 0.40f); box(grey, 0.74f, 0.24f, 0.22f, 0.40f); box(white, 0.33f, 0.12f, 0.34f, 0.62f); box(grey, 0.34f, 0.82f, 0.32f, 0.06f, 1f) }
         GameStyle.Single -> { box(Color(0xFF2B3646), 0.04f, 0.05f, 0.92f, 0.90f, 6f); box(white, 0.14f, 0.16f, 0.32f, 0.60f); box(grey, 0.60f, 0.58f, 0.28f, 0.11f, 1f) }
+        GameStyle.Desk -> {}
     }
 }

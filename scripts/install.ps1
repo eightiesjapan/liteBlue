@@ -585,7 +585,7 @@ try {
         Write-Step 'Setting up Dolphin (GameCube, Wii)'
         $df = @(Set-Dolphin $dolphinMali)
         if ($df -notcontains 'settings') { Invoke-Adb shell settings put global liteblue_dolphin 1 -AllowFail | Out-Null }
-        if (-not $df) { Write-Ok "Dolphin: buttons, hotkeys, original resolution, MaliSX2 $($MaliSX2.Version) GPU driver" }
+        if (-not $df) { Write-Ok "Dolphin: buttons, hotkeys, $(if (Get-DeviceFile 'dolphin/GFX.ini') { 'double' } else { 'original' }) resolution, MaliSX2 $($MaliSX2.Version) GPU driver" }
         elseif ($df -contains 'settings') { Write-Warn2 'Could not set Dolphin up. GameCube and Wii games still start: set the buttons in Dolphin > Settings > GameCube Input / Wii Input.' }
         else {
             if ($df -contains 'GPU driver') { Write-Warn2 'Dolphin works, but without the faster GPU driver (Dolphin > Settings > Graphics Settings > GPU Driver).' }

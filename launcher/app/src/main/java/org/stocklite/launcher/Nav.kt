@@ -123,6 +123,7 @@ object Nav {
             return true
         }
         if (Overlay.open) return Overlay.onKey(ctx, code, repeat)
+        if (Desk.pending != null) return true      // a game is on its way
         val n = Library.systems.size
         if (n == 0 && tab != Tab.Apps && tab != Tab.Settings && code != KeyEvent.KEYCODE_BUTTON_L1 && code != KeyEvent.KEYCODE_BUTTON_R1)
             return code != KeyEvent.KEYCODE_BACK
@@ -191,7 +192,7 @@ object Nav {
                         key == KeyEvent.KEYCODE_DPAD_RIGHT -> { if (moveOk(repeat)) tabAt = if (tabAt < items.size - 1) tabAt + 1 else if (stops(repeat)) tabAt else 0 }
                         isA(code) -> if (repeat == 0) {
                             val (s, g) = items[tabAt]
-                            Launch.start(ctx, s.def, g)
+                            Desk.start { Launch.start(ctx, s.def, g) }
                         }
                         // Y = in or out of Faves (in Faves the focus stays on the same row = the next game).
                         code == KeyEvent.KEYCODE_BUTTON_Y -> if (repeat == 0) {
@@ -277,10 +278,10 @@ object Nav {
                     }
                 }
                 tab == Tab.Settings && settingsPage == 6 -> when {              // Themes: left/right = theme, down = its options
-                    code == KeyEvent.KEYCODE_DPAD_LEFT -> if (themeRow == 0 && moveOk(repeat)) themeAt = Math.floorMod(themeAt - 1, Theme.entries.size)
-                    code == KeyEvent.KEYCODE_DPAD_RIGHT -> if (themeRow == 0 && moveOk(repeat)) themeAt = Math.floorMod(themeAt + 1, Theme.entries.size)
-                    code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN -> if (repeat == 0) { themeRow = Math.floorMod(themeRow + (if (code == KeyEvent.KEYCODE_DPAD_UP) -1 else 1), if (Themes.theme == Theme.Emotion) 1 else if (Themes.look().cards) 3 else 2); if (themeRow == 0) themeAt = Themes.theme.ordinal }
-                    isA(code) -> if (repeat == 0) { if (themeRow == 1) openThemeOptions() else if (themeRow == 2) openListOptions() else Themes.use(Theme.entries[themeAt]) }
+                    code == KeyEvent.KEYCODE_DPAD_LEFT -> if (themeRow == 0 && moveOk(repeat)) themeAt = Math.floorMod(themeAt - 1, Themes.all.size)
+                    code == KeyEvent.KEYCODE_DPAD_RIGHT -> if (themeRow == 0 && moveOk(repeat)) themeAt = Math.floorMod(themeAt + 1, Themes.all.size)
+                    code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN -> if (repeat == 0) { themeRow = Math.floorMod(themeRow + (if (code == KeyEvent.KEYCODE_DPAD_UP) -1 else 1), if (Themes.theme == Theme.Emotion) 1 else if (Themes.look().cards && Themes.theme != Theme.Desk) 3 else 2); if (themeRow == 0) themeAt = Themes.theme.ordinal }
+                    isA(code) -> if (repeat == 0) { if (themeRow == 1) openThemeOptions() else if (themeRow == 2) openListOptions() else Themes.use(Themes.all[themeAt]) }
                     else -> return false
                 }
                 tab == Tab.Settings && settingsPage == 7 -> when {              // options: the sample follows the focus, A keeps it
@@ -296,12 +297,12 @@ object Nav {
                     else -> if (code !in KeyEvent.KEYCODE_DPAD_UP..KeyEvent.KEYCODE_DPAD_RIGHT) return false
                 }
                 tab == Tab.Settings && settingsPage == 8 -> when {              // game list: up/down = style, the sample shows it, A keeps it
-                    code == KeyEvent.KEYCODE_DPAD_UP -> listAt = Math.floorMod(listAt - 1, GameStyle.entries.size)
-                    code == KeyEvent.KEYCODE_DPAD_DOWN -> listAt = Math.floorMod(listAt + 1, GameStyle.entries.size)
+                    code == KeyEvent.KEYCODE_DPAD_UP -> listAt = Math.floorMod(listAt - 1, GameStyle.all.size)
+                    code == KeyEvent.KEYCODE_DPAD_DOWN -> listAt = Math.floorMod(listAt + 1, GameStyle.all.size)
                     code == KeyEvent.KEYCODE_DPAD_LEFT -> if (moveOk(repeat)) sampleMove(-1)
                     code == KeyEvent.KEYCODE_DPAD_RIGHT -> if (moveOk(repeat)) sampleMove(1)
                     code == KeyEvent.KEYCODE_BUTTON_X -> if (repeat == 0) sampleSystem(sampleSys + 1)
-                    isA(code) -> if (repeat == 0) Themes.set(Themes.theme, GameStyle.entries[listAt])
+                    isA(code) -> if (repeat == 0) Themes.set(Themes.theme, GameStyle.all[listAt])
                     else -> if (code !in KeyEvent.KEYCODE_DPAD_UP..KeyEvent.KEYCODE_DPAD_RIGHT) return false
                 }
                 tab == Tab.Settings && settingsPage == 2 -> when (code) {      // Credits: hold up/down to scroll
@@ -353,7 +354,7 @@ object Nav {
                     KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> if (repeat == 0) {
                         rememberGame()
                         val s = current() ?: return true
-                        Launch.start(ctx, s.def, s.games[game])
+                        val g = s.games[game]; Desk.start { Launch.start(ctx, s.def, g) }
                     }
                     KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_ESCAPE ->
                         if (repeat == 0) { rememberGame(); screen = Screen.Systems }
@@ -427,7 +428,7 @@ object Nav {
     }
 
     /** Options of the theme in use, starting on its corner design. */
-    fun openThemeOptions() { themeOption = Themes.look().corners.ordinal; sampleSys = firstSystem(); sampleOpen = false; settingsPage = 7 }
+    fun openThemeOptions() { themeOption = Themes.look().let { l -> if (l.theme == Theme.Desk) l.room.ordinal else l.corners.ordinal }; sampleSys = firstSystem(); sampleOpen = false; settingsPage = 7 }
     private fun orderAt(i: Int) = if (settingsPage == 7) Themes.rows().getOrNull(i) as? Order else null
     /** The systems as the options page's sample shows them: in the order in focus, else in the one in use. */
     fun sampleList() = orderAt(themeOption)?.let { Library.inOrder(Library.systems, it) } ?: Library.systems

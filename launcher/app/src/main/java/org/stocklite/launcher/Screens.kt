@@ -166,11 +166,14 @@ internal fun Status(u: Units) {
             delay(60_000L - System.currentTimeMillis() % 60_000L + 50)
         }
     }
-    if (time.isNotEmpty()) Corner(u, top = true) { color, weight ->
+    // Home computer: the shelf is up there, so the clock stands bottom left.
+    val desk = LocalLook.current.theme == Theme.Desk && (Nav.tab != Tab.Apps && Nav.tab != Tab.Settings || u.k < 1f)
+    if (time.isNotEmpty()) Corner(u, top = !desk, left = desk, alpha = { if (desk) 1f - clamp01(Desk.dive.floatValue * 4f) else 1f }) { color, weight ->
         CornerText(u, time, color, weight)
         if (level >= 0) Battery(u, level, color, weight)
     }
 }
+private val DESK_TABS = setOf(Tab.Systems, Tab.Recent, Tab.Faves)
 // ---------------------------------------------------------------- systems
 
 // Full-screen system picture (art/systems/<id>.*, 4:3, subject on the left), a wide soft grey shade from the right,
@@ -224,10 +227,12 @@ fun SystemsScreen(u: Units, systems: List<SystemEntry>, zoom: () -> Float = { 0f
     val v = Nav.sys.coerceIn(0, (systems.size - 1).coerceAtLeast(0))
     Box(Modifier.fillMaxSize()) {
         // Changing tab: the new one slides in a little from the side it comes from while the old one slides away (R1 = from the right).
-        val motion = LocalLook.current.motion
+        val motion = LocalLook.current.motion; val desk = LocalLook.current.theme == Theme.Desk
         androidx.compose.animation.AnimatedContent(Nav.tab, Modifier.fillMaxSize(), label = "tab", transitionSpec = {
             val dir = Nav.tabDir
-            when (motion) {
+            // Home computer: the desk stays, only what stands on it changes.
+            if (desk && initialState in DESK_TABS && targetState in DESK_TABS && motion != Motion.None) androidx.compose.animation.fadeIn(tween(260)) togetherWith androidx.compose.animation.ExitTransition.KeepUntilTransitionsFinished
+            else when (motion) {
                 Motion.None -> androidx.compose.animation.EnterTransition.None togetherWith androidx.compose.animation.ExitTransition.None
                 Motion.Fade -> androidx.compose.animation.fadeIn(tween(200)) togetherWith androidx.compose.animation.fadeOut(tween(160))
                 Motion.Full -> (androidx.compose.animation.slideInHorizontally(tween(260, easing = FastOutSlowInEasing)) { it * dir / 5 } + androidx.compose.animation.fadeIn(tween(200, 40))) togetherWith
@@ -250,7 +255,7 @@ fun SystemsScreen(u: Units, systems: List<SystemEntry>, zoom: () -> Float = { 0f
         // Only the name: a count (Faves 12 / 140) made the corner too long with the dots (user).
         // Emotion: no names on the screen; a finger down there still turns the page.
         if (emotionScreen) Box(Modifier.align(Alignment.BottomEnd).size(u.dp(300f), u.dp(80f)).pointerInput(Unit) { detectTapGestures { Nav.turnTab(1) } })
-        else if (!Nav.details) TabCorner(u, Nav.tab, Modifier.graphicsLayer { alpha = if (joined) 1f - step01(0f, 0.25f, zoom()) else 1f }.pointerInput(Unit) { detectTapGestures { Nav.turnTab(1) } })
+        else if (!Nav.details) TabCorner(u, Nav.tab, Modifier.graphicsLayer { alpha = (if (joined) 1f - step01(0f, 0.25f, zoom()) else 1f) * (1f - clamp01(Desk.dive.floatValue * 4f)) }.pointerInput(Unit) { detectTapGestures { Nav.turnTab(1) } })
     }
 }
 
@@ -267,6 +272,7 @@ internal fun SystemsStage(u: Units, systems: List<SystemEntry>, v: Int, touch: B
     if (look.theme == Theme.Blades) { BladesStage(u, systems, v, touch, artDir, zoom, go); return }
     if (look.theme == Theme.Portal) { PortalStage(u, systems, v, touch, artDir, zoom, go); return }
     if (look.theme == Theme.Emotion) { EmotionStage(u, systems, v, touch, artDir, zoom, go); return }
+    if (look.theme == Theme.Desk) { DeskStage(u, systems, v, touch, artDir, go); return }
     if (look.theme == Theme.Time) { TimeStage(u, systems, v, touch, artDir, zoom, go); return }
     if (look.cards) { Carousel(u, systems, v, touch, artDir, zoom, go); return }
     val logoDir = remember { artDir?.parentFile?.let { File(it, "logos") } }
