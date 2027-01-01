@@ -166,9 +166,8 @@ internal fun Status(u: Units) {
             delay(60_000L - System.currentTimeMillis() % 60_000L + 50)
         }
     }
-    // Home computer: the shelf is up there, so the clock stands bottom left.
-    val desk = LocalLook.current.theme == Theme.Desk && (Nav.tab != Tab.Apps && Nav.tab != Tab.Settings || u.k < 1f)
-    if (time.isNotEmpty()) Corner(u, top = !desk, left = desk, alpha = { if (desk) 1f - clamp01(Desk.dive.floatValue * 4f) else 1f }) { color, weight ->
+    val desk = LocalLook.current.theme == Theme.Desk      // flying into its monitor: the clock steps aside
+    if (time.isNotEmpty()) Corner(u, top = true, alpha = { if (desk) 1f - clamp01(Desk.dive.floatValue * 4f) else 1f }) { color, weight ->
         CornerText(u, time, color, weight)
         if (level >= 0) Battery(u, level, color, weight)
     }
@@ -255,7 +254,7 @@ fun SystemsScreen(u: Units, systems: List<SystemEntry>, zoom: () -> Float = { 0f
         // Only the name: a count (Faves 12 / 140) made the corner too long with the dots (user).
         // Emotion: no names on the screen; a finger down there still turns the page.
         if (emotionScreen) Box(Modifier.align(Alignment.BottomEnd).size(u.dp(300f), u.dp(80f)).pointerInput(Unit) { detectTapGestures { Nav.turnTab(1) } })
-        else if (!Nav.details) TabCorner(u, Nav.tab, Modifier.graphicsLayer { alpha = (if (joined) 1f - step01(0f, 0.25f, zoom()) else 1f) * (1f - clamp01(Desk.dive.floatValue * 4f)) }.pointerInput(Unit) { detectTapGestures { Nav.turnTab(1) } })
+        else if (!Nav.details) TabCorner(u, Nav.tab, Modifier.pointerInput(Unit) { detectTapGestures { Nav.turnTab(1) } }, alpha = { (if (joined) 1f - step01(0f, 0.25f, zoom()) else 1f) * (1f - clamp01(Desk.dive.floatValue * 4f)) })
     }
 }
 

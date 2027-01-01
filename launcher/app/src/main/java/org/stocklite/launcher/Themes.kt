@@ -403,9 +403,9 @@ internal fun Battery(u: Units, level: Int, color: Color, weight: FontWeight) {
 
 /** Bottom right on the main screens: which screen this is. */
 @Composable
-internal fun TabCorner(u: Units, tab: Tab, m: Modifier = Modifier, more: String = "") {
+internal fun TabCorner(u: Units, tab: Tab, m: Modifier = Modifier, more: String = "", alpha: () -> Float = { 1f }) {
     val dots = LocalLook.current.corners == Corners.Dots
-    Corner(u, top = false, m) { color, weight ->
+    Corner(u, top = false, m, alpha) { color, weight ->
         if (dots) Row(horizontalArrangement = Arrangement.spacedBy(u.dp(9f)), verticalAlignment = Alignment.CenterVertically) {
             for (t in Tab.entries) Box(Modifier.size(u.dp(if (t == tab) 22f else 7f), u.dp(7f)).clip(RoundedCornerShape(u.dp(4f)))
                 .background(if (t == tab) C.blue else Color(0x59FFFFFF)))
@@ -438,7 +438,7 @@ internal fun Sample(u: Units, x: Float, y: Float, w: Float, look: Look, all: Lis
             val at = Nav.sampleSys.coerceIn(0, all.size - 1); val e = all[at]
             val enter by animateFloatAsState(if (Nav.sampleOpen) 1f else 0f, look.enter(Nav.sampleOpen), label = "sample")
             SystemsStage(small, all, at, touch = false, zoom = { enter }, go = {})
-            TabCorner(small, Tab.Systems, Modifier.graphicsLayer { alpha = if (look.joined) 1f - step01(0f, 0.25f, enter) else 1f })
+            TabCorner(small, Tab.Systems, alpha = { if (look.joined) 1f - step01(0f, 0.25f, enter) else 1f })
             if ((Nav.sampleOpen || enter > 0f) && e.games.isNotEmpty()) GameList(small, e.games, e, { Nav.sampleGame }) { enter }
             Status(small)
         } }
