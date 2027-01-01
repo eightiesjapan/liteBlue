@@ -1,1 +1,2 @@
 ppsspp_internal_resolution = "960x544"
+ppsspp_backend = "opengl"

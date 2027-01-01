@@ -2330,12 +2330,12 @@ function Get-LandscapeRotation {
 function Set-TapScreen {
     $w, $h = Get-PanelSize
     if ($w -lt $h) { return }
-    $d = [regex]::Match("$(Invoke-Adb shell wm density -AllowFail)", 'Override density: (\d+)')
-    $prev = if ($d.Success) { $d.Groups[1].Value } else { 'none' }
-    if ($script:EditorScreen) {      # back from the editor: the user's own size is already noted
-        $script:EditorScreen = $null
-        $prev = "$(Invoke-Adb shell settings get global liteblue_screen_prev -AllowFail | Select-Object -First 1)".Trim()
-        if (-not $prev -or $prev -eq 'null') { $prev = 'none' }
+    $script:EditorScreen = $null
+    # Already noted (back from the editor, or called twice): then the size now is ours, not the user's.
+    $prev = "$(Invoke-Adb shell settings get global liteblue_screen_prev -AllowFail | Select-Object -First 1)".Trim()
+    if ($prev -notmatch '^(\d+|none)$') {
+        $d = [regex]::Match("$(Invoke-Adb shell wm density -AllowFail)", 'Override density: (\d+)')
+        $prev = if ($d.Success) { $d.Groups[1].Value } else { 'none' }
     }
     Invoke-Adb shell "settings put global liteblue_screen_prev $prev; wm size 960x720; wm density 240" -AllowFail | Out-Null
     $script:TapScreen = $true
