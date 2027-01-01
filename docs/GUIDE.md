@@ -338,13 +338,13 @@ Linux support comes from the community ([eltictacdicta](https://github.com/eltic
 
 1. Install **PowerShell 7** ([Microsoft's instructions](https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-linux)).
    `pwsh --version` should answer.
-2. Open a terminal in the `Install` folder and run `./install.sh` (or `bash install.sh`).
+2. Open a terminal in the `Install` folder and run `bash Linux/install.sh`.
 3. Tap **Allow** on the handheld and answer the questions, as on Windows.
 
 - **"No authorized device found"**, or `no permissions` in `tools/platform-tools/adb devices`: your user may not
   open the USB device. On Debian / Ubuntu: `sudo apt install android-sdk-platform-tools-common`, then plug the cable in again.
-- **Update, repair:** run `./install.sh` again, wherever this guide says `install.bat`.
-- **Problem report:** `./report.sh` instead of `report.bat`.
+- **Update, repair:** run `bash Linux/install.sh` again, wherever this guide says `install.bat`.
+- **Problem report:** `bash Linux/report.sh` instead of `report.bat`.
 
 ## Updating liteBlue
 

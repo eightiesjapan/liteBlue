@@ -8,7 +8,7 @@ $AppsFile    = Join-Path $Root 'apps.txt'
 $DownloadDir = Join-Path $Root 'downloads'
 $LocalApkDir = Join-Path $Root 'apks'
 $LogDir      = Join-Path $Root 'logs'
-# Linux: PowerShell 7, started by install.sh. ($IsLinux doesn't exist in Windows PowerShell 5.1, so it counts as false there.)
+# Linux: PowerShell 7, started by Linux/install.sh. ($IsLinux doesn't exist in Windows PowerShell 5.1, so it counts as false there.)
 $AdbPath     = Join-Path $Root $(if ($IsLinux) { 'tools/platform-tools/adb' } else { 'tools\platform-tools\adb.exe' })
 # The handhelds the installer recognises (ro.product.model without spaces: the 476H says "RG 476H").
 #   Ready     $true = liteBlue is tested on it. $false = recognised, but the installer stops before changing anything.

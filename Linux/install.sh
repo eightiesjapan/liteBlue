@@ -2,7 +2,7 @@
 # liteBlue - installer launcher (Linux). Same scripts as install.bat, run by PowerShell 7.
 # report.sh comes through here too ("install.sh report").
 set -u
-cd "$(dirname "$0")" || exit 1
+cd "$(dirname "$0")/.." || exit 1
 if ! command -v pwsh >/dev/null; then
     echo 'liteBlue needs PowerShell 7 (pwsh):'
     echo 'https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-linux'
