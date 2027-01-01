@@ -365,6 +365,7 @@ private fun SystemArt(u: Units, entry: SystemEntry, artDir: File?, centre: Boole
         LaunchedEffect(Unit) { androidx.compose.runtime.withFrameNanos { }; Startup.report(act) }
     }
     val frame = remember(artFile) { framing(entry.def.id, Art.isOwn(artDir, entry.def.id)) }
+    val low = look.full && entry.def.id == "vectrex" && artFile?.path?.contains("/mine/") != true
     if (Dev.on("noart")) return
     val pic = art
     if (pic == null && artFile != null) return     // still loading
@@ -377,6 +378,8 @@ private fun SystemArt(u: Units, entry: SystemEntry, artDir: File?, centre: Boole
     Image(pic, null, Modifier.fillMaxSize().graphicsLayer {
         if (!look.full) { scaleX = frame.first; scaleY = frame.first; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(frame.second, 0.5f) }
         sceneBack(look, u, d(), dir(), zoom = zoom())
+        // The Vectrex hero's head is at the top of his picture: at rest it comes down into view (never while the scene turns).
+        if (low) { val r = (1f - kotlin.math.abs(d()) * 2.5f).coerceIn(0f, 1f); translationY += size.height * 0.2f * r * r * (3f - 2f * r) }
     }, contentScale = ContentScale.Crop)
 }
 @Composable

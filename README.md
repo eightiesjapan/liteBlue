@@ -2,9 +2,9 @@
 
 # liteBlue 1.1
 
-**A free patch that sets up your Anbernic RG406V or RG477V in one go.** Old apps out, emulators in, all set up, and it starts straight into **frontBlue**, our own game launcher. You keep the stock Android: no root, no custom firmware.
+**A free patch that sets up your Anbernic RG406V in one go.** Old apps out, emulators in, all set up, and it starts straight into **frontBlue**, our own game launcher. You keep the stock Android: no root, no custom firmware.
 
-*Works now: **RG406V** (stock V1.30) and **RG477V** (stock V1.39). Coming next: RG476H.*
+*Works now: **RG406V** (stock V1.30). Coming next: RG477V and RG476H.*
 
 **New in 1.1: bugs, bugs, bugs.** No more crashes after sleep (PlayStation, PSP) or on fast-forward (Nintendo 64), and updating is smarter. Already have liteBlue 0.9 or 1.0? [Update in a minute](#update-from-09-or-10), no factory reset. [Everything new](../../releases/latest)
 
@@ -35,11 +35,11 @@
 </tr>
 </table>
 
-**You need:** a Windows 10 or 11 PC (or [Linux](docs/GUIDE.md#linux)) **with internet** (it downloads RetroArch, ARMSX2, melonDS, Dolphin and the rest, and puts them on the handheld), a USB-C **data** cable, and your own games and BIOS files.
+**You need:** a Windows 10 or 11 PC ([Linux](docs/GUIDE.md#linux): early community version, not tested by me yet) **with internet** (it downloads RetroArch, ARMSX2, melonDS, Dolphin and the rest, and puts them on the handheld), a USB-C **data** cable, and your own games and BIOS files.
 
 ### Get the handheld ready
 
-1. **Update** to V1.30 (RG477V: V1.39) with the built-in system updater.
+1. **Update** to V1.30 with the built-in system updater.
 2. **Back up your saves.** The next step erases the internal storage, not the SD card.
 3. **Factory reset:** Settings > System > Reset options > Erase all data.
 4. **USB debugging:** Settings > About device > tap *Build number* 7 times. Then Settings > System > Developer options > **USB debugging** on.

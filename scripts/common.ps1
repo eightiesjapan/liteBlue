@@ -17,7 +17,7 @@ $AdbPath     = Join-Path $Root $(if ($IsLinux) { 'tools/platform-tools/adb' } el
 $Devices = @{
     RG406V = [pscustomobject]@{ Name = 'RG406V'; Ready = $true;  MinFw = '1.30'; TestedFw = @('V1.30'); Pictures = '1440x1080' }
     RG476H = [pscustomobject]@{ Name = 'RG476H'; Ready = $false; MinFw = '1.53'; TestedFw = @('V1.53'); Pictures = '1920x1440' }
-    RG477V = [pscustomobject]@{ Name = 'RG477V'; Ready = $true;  MinFw = '1.39'; TestedFw = @('V1.39'); Pictures = '1920x1440' }
+    RG477V = [pscustomobject]@{ Name = 'RG477V'; Ready = $false; MinFw = '1.39'; TestedFw = @('V1.39'); Pictures = '1920x1440' }
 }
 $UserAgent   = 'liteBlue-installer'
 # This patch's version. Written to the handheld at the end of every install, so a later run of a newer

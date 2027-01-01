@@ -7,7 +7,7 @@ Everything in detail. Just want to install it? The [quick start](../README.md#qu
 > **Unofficial community project.** Not affiliated with, endorsed by, or supported by Anbernic.
 > Provided as-is, with **no warranty**. You use it at your own risk.
 >
-> Tested on our own RG406V and RG477V, but every handheld is different. Something not right?
+> Tested on our own RG406V, but every handheld is different. Something not right?
 > Run `report.bat` and open an issue with the file it makes.
 
 ## Contents
@@ -50,8 +50,7 @@ Everything in detail. Just want to install it? The [quick start](../README.md#qu
   auto-rotate back on, the helper app (see below) puts the landscape lock straight back.
 - **Hides the navigation bar**, so nothing covers your games (not even the thin white line of
   gesture navigation). Swipe up from the bottom edge of the screen and Back / Home / Recents appear
-  for a few seconds. This uses the firmware's own hideable navigation bar. (The RG477V's firmware doesn't have it:
-  there the bar stays, but you only see it in apps that aren't full screen, never in frontBlue or in games.)
+  for a few seconds. This uses the firmware's own hideable navigation bar.
 - **Skips the lock screen**, so the handheld boots and wakes straight into frontBlue
   (only if you haven't set a PIN or pattern).
 - **Switches off Anbernic's "App updates available" reminder** pop-up.
@@ -199,24 +198,14 @@ app from its official source when you run it. The white system logos in
 | Handheld | Tested firmware |
 |---|---|
 | Anbernic RG406V | **V1.30** (Android 13) |
-| Anbernic RG477V | **V1.39** (Android 14) |
-| Anbernic RG476H | planned. The installer already recognises it, but stops without changing anything |
+| Anbernic RG476H, RG477V | planned. The installer already recognises them, but stops without changing anything |
 
 Older firmware: the installer stops and asks you to update first.
 Newer firmware: the installer warns you and asks before continuing.
 
-### What is different on the RG477V
-
-- **Sharper 3D games:** PSP and PlayStation 2 in 2x, Dreamcast in 1280x960, GameCube and Wii in 2x (the two Super Mario Galaxy
-  games stay in the original resolution, so they keep full speed). Everything was tested at normal speed with some reserve left.
-- **120 Hz in frontBlue, 60 Hz in console games:** those games make 60 pictures a second, and on a 120 Hz screen some of them
-  come a little early or late. With 60 Hz they all come evenly. Arcade, computer and European (50 Hz) games stay at 120 Hz.
-- **Anbernic's own emulators are part of the firmware there,** so they are hidden instead of deleted. A factory reset brings them back.
-- **RetroArch** is the other official version (`com.retroarch`), because Anbernic's own copy can't be replaced.
-
 ## Before you start
 
-1. **Update the handheld** (RG406V: V1.30, RG477V: V1.39) with the built-in system updater.
+1. **Update the handheld** to V1.30 with the built-in system updater.
 2. **Back up** anything you care about on the internal storage (saves, BIOS files, configs).
 3. **Factory reset (strongly recommended):** Settings → System → Reset options → Erase all data.
    The installer works without a reset, but a clean device gives the cleanest result.
@@ -282,7 +271,7 @@ folder and the card back in the handheld: the system appears by itself. Take all
 | 3DO | `panafz1.bin` | **Required** |
 | ColecoVision | `colecovision.rom` | **Required** |
 | PS2 | any PlayStation 2 BIOS (e.g. `scph39001.bin`, any file name) | **Required** |
-| Atari 5200 | `5200.rom` | Optional (a free one is built in) |
+| Atari 5200 | `5200.rom` | Optional (a free one is built in; without the file "Missing BIOS file" shows for a moment, the games run anyway) |
 | Dreamcast | `dc/dc_boot.bin` (in a `dc` folder inside `BIOS`) | Strongly recommended |
 | Neo Geo (FinalBurn Neo) | `fbneo/neogeo.zip` (in an `fbneo` folder inside `BIOS`; also works in the `FBNeo` folder) | Required for Neo Geo games |
 | Sega Model 2 (FinalBurn Neo) | `fbneo/model1io.zip` (in an `fbneo` folder inside `BIOS`; also works in the `Model2` folder) | Required for some games (e.g. Daytona USA) |
@@ -497,7 +486,7 @@ GameCube and Wii games run in the official [Dolphin](https://dolphin-emu.org/) (
 
 **What the setup does:**
 
-- The [MaliSX2](https://github.com/bmdhacks/malisx2) graphics driver, the original resolution (RG477V: 2x), no on-screen buttons.
+- The [MaliSX2](https://github.com/bmdhacks/malisx2) graphics driver, the original resolution, no on-screen buttons.
 - **Hotkeys:** L3 + R1 = save, L3 + L1 = load. There is no fast-forward button: GameCube and Wii games need the whole chip, and Dolphin takes long to get back to normal speed. Home: tap = Dolphin's menu, double tap = back to frontBlue.
 - **Wii games get their buttons by themselves**, from the game's own disc number (the file name doesn't matter):
 
