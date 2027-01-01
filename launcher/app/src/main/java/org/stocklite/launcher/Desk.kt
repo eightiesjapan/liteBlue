@@ -99,6 +99,8 @@ enum class Monitor(val label: String, val line: String) {
 }
 
 private const val ACROSS = 1280f
+/** The row of games ends here, so the clock in the corner never covers the chosen one. */
+internal const val CLOCK = 984f
 private const val DARK_OTHERS = 0.3f
 private const val GAP = 7f
 private const val VY = 252f                 // the point (from the top) the boxes step back to
@@ -280,8 +282,8 @@ internal class Shelf(val key: String, /** Without the pictures' version. */ val 
         val c = (wide(i0) * h) / 2 + fr * ((wide(i0) * h) / 2 + GAP + (wide(min(i0 + 1, n - 1)) * h) / 2)
         var r = (wide(i0) * h); var j = i0; while (j < n - 1 && r < 1800f) { j++; r += GAP + (wide(j) * h) }
         var l = 0f; var i = i0; while (i > 0 && l > -1800f) { i--; l -= GAP + (wide(i) * h) }
-        val off = if (i == 0 && j == n - 1 && r - l < 1232f) ACROSS / 2 - (l + r) / 2
-            else { var o = set.mid - c; if (j == n - 1) o = max(o, 1256f - r); if (i == 0) o = min(o, 24f - l); o }
+        val off = if (i == 0 && j == n - 1 && r - l < CLOCK - 24f) min(ACROSS / 2, CLOCK - (r - l) / 2) - (l + r) / 2
+            else { var o = set.mid - c; if (j == n - 1) o = max(o, CLOCK - r); if (i == 0) o = min(o, 24f - l); o }
         var x = off + l
         for (q in i..j) { val b = (wide(q) * h); if (x < ACROSS + 140f && x + b > -140f) use(q, x, b); x += b + GAP }
     }
