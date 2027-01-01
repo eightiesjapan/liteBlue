@@ -774,8 +774,8 @@ private fun AppsTab(u: Units) {
                 .pointerInput(a, i) {       // [i] too: installing or removing an app moves the others
                     detectTapGestures(
                         onLongPress = { Nav.app = i; (ctx as? android.app.Activity)?.let { Apps.menu(it, a) } },
-                        // Tap = focus it; tap the focused one again = open it.
-                        onTap = { if (Nav.app == i) Apps.launch(ctx, a)?.let { Nav.message = it } else Nav.app = i })
+                        // One tap opens it (user); holding a finger on it = its menu.
+                        onTap = { Nav.app = i; Apps.launch(ctx, a)?.let { Nav.message = it } })
                 }) {
                 a.icon?.let { Image(it, null, Modifier.align(Alignment.TopCenter).padding(top = u.dp(22f)).size(u.dp(84f))) }
                 BasicText(a.label, Modifier.align(Alignment.TopCenter).padding(top = u.dp(118f), start = u.dp(6f), end = u.dp(6f)),

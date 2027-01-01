@@ -363,6 +363,9 @@ The installer sees that liteBlue is already there and **updates** it instead of 
   updated yourself to a newer version stays as it is;
 - new liteBlue settings are added, but nothing you changed yourself is set back;
 - your games, saves, save states, BIOS files and game art are never touched, and neither are system pictures you chose yourself;
+- it looks at what is really on your handheld, so it doesn't matter which version you come from. No Dolphin yet? It asks. No folders for
+  newer systems (GameCube, Wii)? It offers to make them, empty. Your own Dolphin, and another launcher you chose as Home screen, stay as they are;
+- an install or update that was cut off (cable, battery) is finished by the next run;
 - an earlier liteBlue that used NeoStation switches to our own launcher. NeoStation stays installed with its
   data; don't need it? Uninstall it in Settings > Apps.
 
@@ -483,7 +486,7 @@ GameCube and Wii games run in the official [Dolphin](https://dolphin-emu.org/) (
 |---|---|
 | **New install** (freshly reset handheld) | Installs Dolphin, all set up. The old Dolphin that came with the handheld is replaced. |
 | **Update, no Dolphin there** | Asks. **Enter** = installed, all set up (recommended). `n` = skipped; pick **Repair** later if you change your mind. |
-| **Update, Dolphin is there** | Leaves it exactly as it is, with your settings and saves. frontBlue starts your games in it. |
+| **Update, Dolphin is there** | Leaves it as it is, with your settings and saves. frontBlue starts your games in it. (Only if liteBlue 1.0 set it up: its fast-forward button is taken out, because it could get stuck.) |
 
 **You have Dolphin but want liteBlue's setup?** Uninstall Dolphin first, then run the installer (Update, or Repair if you are up to date).
 **Uninstalling Dolphin deletes its memory cards, Wii saves and save states**, so first copy these folders to your PC:

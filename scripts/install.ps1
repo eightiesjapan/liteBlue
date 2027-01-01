@@ -92,7 +92,10 @@ try {
     #     them, reinstalls missing apps and cores, and makes liteBlue Home again. Games, saves, states,
     #     BIOS, game art and ARMSX2's data are never touched.
     $state = Get-LiteBlueState
-    $update = [bool]$state
+    # An install that was cut off (cable, battery): start it again from the top. Everything is set up as on a new
+    # handheld; only apps that came with the handheld are removed, never one from /data (that is ours or the user's).
+    $resume = [bool]($state -and $state.Unfinished)
+    $update = [bool]$state -and -not $resume
     $repair = $false
     if ($update) {
         $Steps = 5   # getting ready, update/repair, downloading, updating/repairing, done
@@ -113,23 +116,44 @@ try {
     }
     $tweak = $update -and -not $repair   # keep the user's own changes (update only)
     # Dolphin (GameCube, Wii). Fresh install: comes with it. Update / Repair: offered when there is none; one that is there is left alone.
-    $wantDolphin = -not (Test-OwnDolphin $installed $update)
-    if ($update -and $wantDolphin) {
+    # liteblue_dolphin: 1 = liteBlue set it up; 0 = liteBlue installed it, but the setup was cut off (then it is done again).
+    $dolphinMark = "$(Invoke-Adb shell settings get global liteblue_dolphin -AllowFail | Select-Object -First 1)".Trim()
+    $dolphinHalf = $installed -contains $DolphinPkg -and $dolphinMark -eq '0'
+    $wantDolphin = $dolphinHalf -or -not (Test-OwnDolphin $installed $update)
+    if ($update -and $wantDolphin -and -not $dolphinHalf) {
         Write-Host ''
         Write-Host '    GameCube and Wii games run in Dolphin, and there is no Dolphin on your handheld yet.'
         Write-Host '    liteBlue installs it with the graphics driver, hotkeys and buttons for each game.'
         $wantDolphin = Confirm-YesNo 'Install Dolphin, all set up? (recommended)' 'n for no'
         if (-not $wantDolphin) { Write-Info2 'Dolphin was skipped. Changed your mind? Run the installer again and pick Repair.' }
     }
+    # Systems newer than the user's games folder: offer their (empty) folders.
+    $addFolders = @(); $roms = Find-RomsFolder
+    if ($roms) {
+        $missing = @(Get-MissingFolders (Get-RomsFolderCounts $roms))
+        if ($missing.Count) {
+            Write-Host ''
+            Write-Host "    Your $($roms.Name) folder has no folder for: $($missing -join ', ')."
+            Write-Host "    liteBlue can make $(if ($missing.Count -gt 1) { 'them' } else { 'it' }) for you (empty, nothing else on the card is changed)."
+            if (Confirm-YesNo "Make the $(if ($missing.Count -gt 1) { 'folders' } else { 'folder' }) $($missing -join ' and ')?" 'n for no') { $addFolders = $missing }
+        }
+    }
+    # Another launcher chosen as Home since (not the handheld's own one): an update leaves that choice alone.
+    $otherHome = ''
+    if ($tweak) {
+        $h = Get-HomePackage
+        if ($h -and ($h -split '/')[0] -notin (@($LauncherPkg, 'android', 'com.android.launcher3', 'com.android.settings', $NsPkg) + $HomeThieves)) { $otherHome = $h }
+    }
 
     # 2. Fresh-reset check: third-party apps the user installed themselves
     $own = @(Invoke-Adb shell pm list packages -3 -f --user 0 | Where-Object { $_ -match '^package:/data/app/' } |
              ForEach-Object { ($_ -split '=')[-1] } |
              Where-Object { $_ -notin @('com.android.vending', 'com.google.android.gms') })
-    if ($own.Count -gt 0 -and -not $update) {
+    if ($resume) { Write-Info2 'The last install was not finished, so it is done again from the start.' }
+    if ($own.Count -gt 0 -and -not $update -and -not $resume) {
         if (-not (Confirm-YesNo "Not freshly reset ($($own.Count) apps of your own found; a reset first is best). Install anyway?")) { throw 'Cancelled - nothing was changed.' }
     }
-    $script:Notes.Clear()   # already answered above
+    if (-not $resume) { $script:Notes.Clear() }   # already answered above
 
     # 2b. Your choices. liteBlue (the Home screen) shows every system by itself, already set to the
     #     emulator this patch installs (launcher/app/src/main/assets/systems.txt).
@@ -170,8 +194,9 @@ try {
     # Update: apps that are there in the tested version or a newer one are not downloaded and not touched.
     $ready = @(if ($update) { $order | Where-Object { $Pinned[$_] -and (Test-VersionReady (Get-AppVersion $pkgOf[$_]) $Pinned[$_].Version) } })
     $apk = @{}
+    if ($dolphinHalf) { $ready = @($ready | Where-Object { $_ -ne 'dolphin' }) }
     foreach ($id in $ready) { if ($id -ne 'dolphin') { $apk[$id] = 'installed'; Write-Ok "$($nameOf[$id]): already there" } }
-    if ($update -and (Test-OwnDolphin $installed $true)) { Write-Ok 'Dolphin: already there, it stays exactly as you set it up' }
+    if ($update -and -not $wantDolphin -and $installed -contains $DolphinPkg) { Write-Ok 'Dolphin: already there, your settings stay' }
     if (-not $apk.retroarch) { $apk.retroarch = Get-Apk 'retroarch' }
     $apk.launcher = Get-Apk 'launcher'
     # System pictures for this handheld's screen. Update: only when this patch has newer ones.
@@ -239,8 +264,10 @@ try {
     # An update removes nothing: an app on the list that is there again was put back by the user (e.g. from the Play Store).
     $toRemove = if ($update) { @() } else { @($apps.Remove | Where-Object { $installed -contains $_.Package }) }
     if (-not $wantDolphin) { $toRemove = @($toRemove | Where-Object { $_.Package -ne $DolphinPkg }) }
-    # Repair: only the stock apps that take the Home screen from liteBlue, if a firmware update brought them back.
-    if ($repair) { $toRemove = @($apps.Remove | Where-Object { $HomeThieves -contains $_.Package -and $installed -contains $_.Package }) }
+    # After a cut-off install: only what came with the handheld (our RetroArch has the same name as the old one).
+    if ($resume) { $toRemove = @($toRemove | Where-Object { Test-Preinstalled $_.Package }) }
+    # Update and Repair: only the stock apps that take the Home screen from liteBlue, if a firmware update brought them back.
+    if ($update) { $toRemove = @($apps.Remove | Where-Object { $HomeThieves -contains $_.Package -and $installed -contains $_.Package }) }
     # Files by Google is only replaced when the Files shortcut is there to take its place.
     if (-not $apk.files) { $toRemove = @($toRemove | Where-Object { $_.Package -ne 'com.google.android.apps.nbu.files' }) }
     Write-Host ''
@@ -289,7 +316,10 @@ try {
             Invoke-Adb uninstall $HelperPkg -AllowFail | Out-Null
             $r = Invoke-Adb install $apk[$id] -AllowFail
         }
-        if ($r -match 'Success') { Write-Ok $id }
+        if ($r -match 'Success') {
+            Write-Ok $id
+            if ($id -eq 'dolphin') { Invoke-Adb shell settings put global liteblue_dolphin 0 -AllowFail | Out-Null }   # 1 once it is set up
+        }
         elseif ($update -and ($r -match 'UPDATE_INCOMPATIBLE')) {
             # Signed with another key: it can't be updated in place, and removing it would delete its data. Left alone.
             Write-Warn2 "$($nameOf[$id]) was left as it is: the installed copy is signed differently (removing it would delete its data)."
@@ -335,7 +365,13 @@ try {
     #    Tested on V1.30: the Home role alone is not enough (a preferred Home activity wins), and
     #    com.anbernic.ai re-pins the stock launcher at every boot (it is removed above).
     Write-Step 'Setting frontBlue as the Home app'
-    if ($lbInstalled) {
+    if ($lbInstalled -and $otherHome) {
+        # (installing frontBlue makes Android forget the choice, so it is set again)
+        Invoke-Adb shell cmd role add-role-holder --user 0 android.app.role.HOME (($otherHome -split '/')[0]) -AllowFail | Out-Null
+        Invoke-Adb shell cmd package set-home-activity --user 0 $otherHome -AllowFail | Out-Null
+        Write-Info2 "Home stays $(($otherHome -split '/')[0]), as you chose. For frontBlue as Home again: run the installer and pick Repair."
+    }
+    elseif ($lbInstalled) {
         Invoke-Adb shell cmd role add-role-holder --user 0 android.app.role.HOME $LauncherPkg -AllowFail | Out-Null
         Invoke-Adb shell cmd package set-home-activity --user 0 $LauncherActivity -AllowFail | Out-Null
         $homeOut = Invoke-Adb shell cmd package resolve-activity --brief -c android.intent.category.HOME -a android.intent.action.MAIN -AllowFail
@@ -448,7 +484,7 @@ try {
     Invoke-Adb shell wm dismiss-keyguard -AllowFail | Out-Null
     Start-Sleep -Seconds 1
     Write-Step 'Turning off Anbernic update reminders'
-    if (Disable-UpdateReminder) { Write-Ok 'Update Reminder is off' }
+    if (Disable-UpdateReminder) { Write-Ok 'Update Reminder is off'; Invoke-Adb shell settings put global liteblue_reminder 1 -AllowFail | Out-Null }
     else { Write-Warn2 'Could not switch it off automatically. Do it by hand: Control Center > Device > System > Updates > Update Reminder.' }
 
     # 9c. Quiet UI: Android touch / screen-lock / dial-pad sounds off (liteBlue itself has no sounds).
@@ -457,6 +493,15 @@ try {
         Invoke-Adb shell settings put system $k 0 -AllowFail | Out-Null
     }
     Write-Ok 'Android touch, screen-lock and dial-pad sounds off'
+    }
+    elseif ("$(Invoke-Adb shell settings get global liteblue_reminder -AllowFail | Select-Object -First 1)".Trim() -ne '1') {
+        # Before 1.1 this step could fail when the handheld was online (Anbernic's own message lay over the screen): done once more.
+        Invoke-Adb shell input keyevent KEYCODE_WAKEUP -AllowFail | Out-Null
+        Invoke-Adb shell wm dismiss-keyguard -AllowFail | Out-Null
+        Start-Sleep -Seconds 1
+        Write-Step 'Checking Anbernic''s update reminder'
+        if (Disable-UpdateReminder) { Write-Ok 'Update Reminder is off'; Invoke-Adb shell settings put global liteblue_reminder 1 -AllowFail | Out-Null }
+        else { Write-Info2 'Anbernic''s "App updates are available" message still pops up? Control Center > Device > System > Updates > Update Reminder.' }
     }
 
     # Apps compiled ahead of time (an update in place undoes it for that app, so only the installed ones): in the
@@ -498,6 +543,7 @@ try {
         elseif (-not $update) { Write-Ok 'Pixel perfect: no shaders' }
         if (Set-RetroArchCoreDefaults -Update:$tweak) { Write-Ok 'Per-system settings (screens, buttons, sticks)' }
         else { Write-Warn2 'Could not apply the per-system RetroArch settings.' }
+        if ($update) { $n = Repair-GameFiles; if ($n) { Write-Ok "Crash on waking from sleep fixed in $n of your own game settings" } }
         if ($cores) {
             Write-Step "Installing $($cores.Count) RetroArch cores"
             $n = Install-RetroArchCores $cores
@@ -521,12 +567,19 @@ try {
     # 10b. Your games folder (the ROMs template): only read here. Its BIOS folder is copied (not moved) into
     # RetroArch's system folder: same names are replaced (never a save: see Copy-RomsBios), everything else there stays.
     $maliOk = $false
-    $roms = Find-RomsFolder
+    if (-not $roms) { $roms = Find-RomsFolder }
     $romCounts = @{}; $np = 0
     if ($roms) {
         $where = if ($roms.OnCard) { 'SD card' } else { 'internal storage' }
         Write-Step "Your games folder: $($roms.Name) on the $where"
+        if ($addFolders) {
+            $made = @(Add-GamesFolders $roms $addFolders)
+            if ($made.Count -eq $addFolders.Count) { Write-Ok "Folders made: $($made -join ', ') (copy your games in)" }
+            else { Write-Warn2 "Could not make every folder on the card. Make them yourself in $($roms.Name): $($addFolders -join ', ')." }
+        }
         $romCounts = Get-RomsFolderCounts $roms
+        $zipped = Get-ZippedDsGames $roms $romCounts
+        if ($zipped -gt 0) { Write-Info2 "$zipped DS game(s) are still packed (zip, 7z, rar). Unpack them on your PC: melonDS only shows unpacked games." }
         if ($apk.retroarch) {
             $nb = Copy-RomsBios $roms $romCounts
             if ($nb -gt 0) { Write-Ok "BIOS: $nb item(s) copied from $($roms.Name)/BIOS to RetroArch/system" }
@@ -557,7 +610,8 @@ try {
     #       starts melonDS for liteBlue) and the DS folder in the games folder.
     $melonOk = $false
     # liteblue_melon = 1 on the handheld once liteBlue has set melonDS up (an update then leaves melonDS as it is).
-    $melonDone = ((Invoke-Adb shell settings get global liteblue_melon -AllowFail | Select-Object -First 1) -eq '1')
+    # Only counts while that melonDS is still there: one that was deleted and comes back is set up again.
+    $melonDone = ($installed -contains $MelonPkg) -and ((Invoke-Adb shell settings get global liteblue_melon -AllowFail | Select-Object -First 1) -eq '1')
     if ($apk.melonds -and $bound -and ((Get-InstalledPackages) -contains $MelonPkg) -and (-not $update -or $repair -or -not $melonDone)) {
         $dsFolder = $romCounts.Keys | Where-Object { $_ -ieq 'NDS' } | Select-Object -First 1
         if (-not $dsFolder) { $dsFolder = $romCounts.Keys | Where-Object { $_ -ieq 'DS' } | Select-Object -First 1 }
@@ -577,7 +631,17 @@ try {
                 Write-Warn2 "melonDS: could not set $($mf -join ', '). Set it in melonDS: Settings > Input / Video."
             }
         }
-    } elseif ($update -and $melonDone -and (Get-InstalledPackages) -contains $MelonPkg) { $melonOk = $true }
+    } elseif ($update -and $melonDone -and (Get-InstalledPackages) -contains $MelonPkg) {
+        $melonOk = $true
+        # Another SD card since: melonDS has to be shown its folder again, nothing else is changed.
+        $dsFolder = $romCounts.Keys | Where-Object { $_ -ieq 'NDS' -or $_ -ieq 'DS' } | Select-Object -First 1
+        if ($roms -and $dsFolder -and -not (Test-MelonFolder $roms)) {
+            Write-Step 'melonDS: another SD card, showing it your DS games'
+            if ((Open-MelonSettings) -and (Set-MelonFolder $roms $dsFolder)) { Write-Ok "melonDS: games from $dsFolder" }
+            else { Write-Warn2 "melonDS can't see this card yet. In melonDS: Settings > ROMs > Search directory > $($roms.Name)/$dsFolder." }
+            Invoke-Adb shell am force-stop $MelonPkg -AllowFail | Out-Null
+        }
+    }
 
     # 10b3. Dolphin (GameCube, Wii): only the one just installed ($apk.dolphin = there was none before).
     #       frontBlue hands it each game itself, so it needs no games folder.
@@ -593,10 +657,14 @@ try {
         }
     }
 
+    elseif ($dolphinMark -eq '1' -and $installed -contains $DolphinPkg) {
+        if (Repair-OurDolphin) { Write-Ok 'Dolphin: the fast-forward button from 1.0 taken out (it could get stuck)' }
+    }
+
     # 10c. liteBlue finds the ROMs folder by itself (SD card or internal storage): just say what is in it.
     $linked = [bool]$roms; $coresOk = [bool]$coresOk
     if ($lbInstalled -and $roms) {
-        $found = @($systems | ForEach-Object { $f = $_.Folder; $romCounts.Keys | Where-Object { $_ -ieq $f -and $romCounts[$_] -gt 0 } } | Select-Object -Unique)
+        $found = @($systems | ForEach-Object { $f = $_.Folder; $romCounts.Keys | Where-Object { ($_ -replace '[^A-Za-z0-9]', '') -ieq ($f -replace '[^A-Za-z0-9]', '') -and $romCounts[$_] -gt 0 } } | Select-Object -Unique)
         if ($found) { Write-WrappedList 'games found' @($found | ForEach-Object { "$($_.ToLower()) ($($romCounts[$_]))" }) }
         else { Write-Info2 "No games in $($roms.Name) yet: put them in their folders, frontBlue shows them by itself." }
     }

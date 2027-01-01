@@ -22,8 +22,8 @@ $Devices = @{
 $UserAgent   = 'liteBlue-installer'
 # This patch's version. Written to the handheld at the end of every install, so a later run of a newer
 # installer knows liteBlue is there and updates it instead of installing from scratch.
-$PatchVersion = '1.0.0'      # three numbers, the same as the GitHub tag (v1.0.0): versions are compared by it
-$PatchLabel   = '1.0'   # how people see it
+$PatchVersion = '1.1.0'      # three numbers, the same as the GitHub tag (v1.1.0): versions are compared by it
+$PatchLabel   = '1.1'   # how people see it
 
 # Our own side-button helper app (source in helper/). Set $HelperRepo to 'owner/repo' once
 # the GitHub repository exists; until then a local build in helper/ or apks\ is used.
@@ -276,8 +276,8 @@ function Write-Finished([bool]$restarted, [string]$log, [bool]$cleaned = $false,
     if (-not $linked) { Write-Host '      - No ROMs folder found: copy the ROMs folder to the top of your SD card, frontBlue finds it.' }
     Write-Host ''
     if ($newSystems) {
-        Write-Host '    New: GameCube and Wii. In the ROMs folder on your SD card, make two folders called'
-        Write-Host '    GameCube and Wii, copy your games in, and they show up in frontBlue.'
+        Write-Host '    New: GameCube and Wii. Copy your games into the folders GameCube and Wii in the ROMs'
+        Write-Host '    folder on your SD card (make the folders if they are missing): they show up in frontBlue.'
         Write-Host '    Wii buttons for each game: frontBlue > Settings > Controls.'
         Write-Host ''
     }
@@ -1221,6 +1221,24 @@ function Read-CoreFile([string]$path, $want) {
     foreach ($l in Get-Content -LiteralPath $path) { if ($l -match '^\s*([A-Za-z0-9_.-]+)\s*=\s*"(.*)"\s*$') { $want[$matches[1]] = $matches[2] } }
 }
 
+function Repair-GameFiles {
+    # Settings the user saved for one game (or folder) in RetroArch copy every value of that moment, also the two that crash
+    # RetroArch on waking up from sleep: PSP with Vulkan, PlayStation with threaded video. Only those two values are changed.
+    $cfgDir = (Invoke-Adb shell "grep '^rgui_config_directory = ' $RaCfg" -AllowFail | Select-Object -First 1) -replace '^rgui_config_directory = "(.*)"$', '$1'
+    if (-not $cfgDir -or $cfgDir -notmatch '^/' ) { $cfgDir = '/storage/emulated/0/RetroArch/config' }
+    $sh = @(
+        "cd '$cfgDir' || exit 0", 'n=0'
+        'for f in PPSSPP/*.opt; do grep -qE ''^ppsspp_backend = "(auto|vulkan)"'' "$f" 2>/dev/null && sed -i -E ''s/^ppsspp_backend = "(auto|vulkan)"/ppsspp_backend = "opengl"/'' "$f" && n=$((n+1)); done'
+        'for f in PCSX-ReARMed/*.cfg; do grep -q ''^video_threaded = "true"'' "$f" 2>/dev/null && sed -i ''s/^video_threaded = "true"/video_threaded = "false"/'' "$f" && n=$((n+1)); done'
+        'echo "fixed $n"') -join "`n"
+    $tmp = Join-Path $env:TEMP 'liteblue-games.sh'
+    [IO.File]::WriteAllText($tmp, $sh + "`n", (New-Object Text.UTF8Encoding($false)))
+    Invoke-Adb push $tmp /data/local/tmp/liteblue-games.sh -AllowFail | Out-Null
+    Remove-Item $tmp -ErrorAction SilentlyContinue
+    $r = Invoke-Adb shell "sh /data/local/tmp/liteblue-games.sh; rm -f /data/local/tmp/liteblue-games.sh" -AllowFail
+    if ("$r" -match 'fixed (\d+)') { return [int]$matches[1] }
+    return 0
+}
 function Set-RetroArchCoreDefaults([switch]$Update) {
     # -Update: settings the user changed since liteBlue set them are kept (see Select-UserChanged).
     $cfgDir = (Invoke-Adb shell "grep '^rgui_config_directory = ' $RaCfg" -AllowFail | Select-Object -First 1) -replace '^rgui_config_directory = "(.*)"$', '$1'
@@ -1347,6 +1365,48 @@ function Get-RomsFolderCounts($roms) {
 # Files that are somebody's saves, not a BIOS: the Dreamcast's memory cards and settings (Flycast keeps them in the BIOS
 # folder, system/dc), and other save files a BIOS folder copied from an old handheld may hold.
 $SaveNames = '(vmu_save[^/]*|[^/]*nvmem[^/]*|[^/]*[.](srm|sav|brm|bkr|mcr|mcd|eep|state[0-9]*|auto))$'
+
+# Systems that came after liteBlue 0.9, with the other folder names frontBlue knows them by: people who update have a
+# games folder from before, without these.
+$NewerFolders = [ordered]@{
+    GameCube = @('gamecube', 'nintendogamecube', 'ngc', 'gc')
+    Wii      = @('wii', 'nintendowii')
+}
+function Get-MissingFolders($counts) {
+    # Newer systems that have no folder in the games folder yet, under any of their names.
+    $have = @($counts.Keys | ForEach-Object { ("$_".ToLower()) -replace '[^a-z0-9]', '' })
+    return @($NewerFolders.Keys | Where-Object { $names = $NewerFolders[$_]; -not @($names | Where-Object { $have -contains $_ }).Count })
+}
+function Add-GamesFolders($roms, [string[]]$names) {
+    # Makes empty folders in the games folder (with the note from our template). Nothing that is there is changed.
+    # Returns the ones that are there afterwards.
+    foreach ($n in $names) {
+        Invoke-Adb shell "mkdir '$($roms.Path)/$n'" -AllowFail | Out-Null
+        $note = Join-Path $Root "ROMs/$n/.what goes here.txt"
+        if (-not (Test-Path -LiteralPath $note)) { $note = Join-Path (Split-Path $Root -Parent) "ROMs/$n/.what goes here.txt" }
+        if (Test-Path -LiteralPath $note) {
+            Invoke-Adb push $note /data/local/tmp/liteblue-note.txt -AllowFail | Out-Null
+            Invoke-Adb shell "cp /data/local/tmp/liteblue-note.txt '$($roms.Path)/$n/.what goes here.txt'; rm -f /data/local/tmp/liteblue-note.txt" -AllowFail | Out-Null
+        }
+    }
+    return @($names | Where-Object { (Invoke-Adb shell "[ -d '$($roms.Path)/$_' ] && echo yes" -AllowFail) -match 'yes' })
+}
+function Get-ZippedDsGames($roms, $counts) {
+    # melonDS only shows unpacked DS games: how many are still packed.
+    $f = $counts.Keys | Where-Object { $_ -ieq 'NDS' -or $_ -ieq 'DS' } | Select-Object -First 1
+    if (-not $f) { return 0 }
+    $n = Invoke-Adb shell "ls '$($roms.Path)/$f' | grep -ciE '[.](zip|7z|rar)$'" -AllowFail | Select-Object -First 1
+    if ("$n" -match '^\d+') { return [int]"$n".Trim() }
+    return 0
+}
+
+function Get-HomePackage {
+    # The app that opens with Home right now ('' = Android would ask).
+    $r = Invoke-Adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME -AllowFail
+    $l = @($r | Where-Object { "$_" -match '^([\w.]+)/' }) | Select-Object -Last 1
+    if ("$l" -match '^([\w.]+)/(\S+)') { return $l.Trim() }
+    return ''
+}
 
 function Copy-RomsBios($roms, $counts) {
     # Copies (never moves) everything in ROMs/BIOS into RetroArch's system folder: files with the same name are replaced,
@@ -1916,25 +1976,31 @@ function Set-MelonInput {
     return $failed
 }
 
+function Set-MelonFolder($roms, [string]$dsFolder) {
+    # melonDS's Settings are open: its games folder = the DS folder of the games folder (it only starts games it found there).
+    if (-not (Open-MelonSection 'ROMs')) { return $false }
+    $t = Find-UiNodeScrolling 'Search directory' 'title' 2
+    $want = "$($roms.Path)/$dsFolder"
+    if (-not $t) { return $false }
+    if ((Get-MelonSummary $t) -ceq $want) { return $true }
+    Invoke-UiNodeTap $t 1500
+    if (-not (Select-PickerFolder $roms $dsFolder)) { return $false }
+    $t = Find-UiNodeScrolling 'Search directory' 'title' 2
+    return [bool]($t -and (Get-MelonSummary $t) -ceq $want)
+}
+
+function Test-MelonFolder($roms) {
+    # May melonDS read the card (or internal storage) the games folder is on? Android gives it one folder on one card,
+    # so after a change of the SD card its DS games don't start any more.
+    $n = Invoke-Adb shell "dumpsys activity permissions | grep -c 'targetPkg=$MelonPkg.*$($roms.Volume)\|$($roms.Volume).*$MelonPkg'; dumpsys activity permissions | grep -A2 'tree/$($roms.Volume)' | grep -c '$MelonPkg'" -AllowFail
+    return [bool](@($n | Where-Object { "$_" -match '^[1-9]' }).Count)
+}
+
 function Set-MelonDS($roms, [string]$dsFolder, [bool]$retroLook) {
     # Sets melonDS up by tapping through its own screens. Returns the list of steps that failed (empty = all done).
     $failed = @()
     if (-not (Open-MelonSettings)) { return @('open its settings') }
-    # Games: the DS folder of the games folder (melonDS only starts games it found there).
-    if ($roms -and $dsFolder) {
-        $ok = $false
-        if (Open-MelonSection 'ROMs') {
-            $t = Find-UiNodeScrolling 'Search directory' 'title' 2
-            $want = "$($roms.Path)/$dsFolder"
-            if ($t -and (Get-MelonSummary $t) -ceq $want) { $ok = $true }
-            elseif ($t) {
-                Invoke-UiNodeTap $t 1500
-                $ok = (Select-PickerFolder $roms $dsFolder)
-                if ($ok) { $t = Find-UiNodeScrolling 'Search directory' 'title' 2; $ok = ($t -and (Get-MelonSummary $t) -ceq $want) }
-            }
-        }
-        if (-not $ok) { $failed += 'games folder' }
-    }
+    if ($roms -and $dsFolder -and -not (Set-MelonFolder $roms $dsFolder)) { $failed += 'games folder' }
     if (-not ((Open-MelonSection 'General') -and (Set-MelonSwitch 'Check for updates' $false))) { $failed += 'update check' }
     if (Open-MelonSection 'Video') {
         if (-not (Set-MelonChoice 'Renderer' 'OpenGL')) { $failed += 'OpenGL' }
@@ -1958,6 +2024,23 @@ function Set-MelonDS($roms, [string]$dsFolder, [bool]$retroLook) {
 # Fresh installs only. An update or a repair never touches a Dolphin that is there: its settings, driver and saves are the user's.
 $DolphinPkg = 'org.dolphinemu.dolphinemu'
 $DolphinCfg = "/sdcard/Android/data/$DolphinPkg/files/Config"
+
+function Repair-OurDolphin {
+    # liteBlue 1.0 gave Dolphin a fast-forward button (L3 + R2) that could keep running after letting go and slow the
+    # handheld down. Only that line, and only when it is still exactly the one 1.0 wrote. Returns $true when it was taken out.
+    $line = 'Emulation Speed/Disable Emulation Speed Limit = `Button L3` & `Button R2`'
+    $f = "$DolphinCfg/Hotkeys.ini"
+    $now = @(Invoke-Adb shell "cat $f 2>/dev/null" -AllowFail)
+    if (@($now | Where-Object { "$_".Trim() -ceq $line }).Count -ne 1) { return $false }
+    Invoke-Adb shell am force-stop $DolphinPkg -AllowFail | Out-Null
+    $tmp = Join-Path $env:TEMP 'liteblue-hotkeys.ini'
+    [IO.File]::WriteAllText($tmp, ((@($now | ForEach-Object { "$_".TrimEnd() } | Where-Object { $_ -cne $line }) -join "`n") + "`n"), (New-Object Text.UTF8Encoding($false)))
+    Invoke-Adb push $tmp /data/local/tmp/liteblue-hotkeys.ini -AllowFail | Out-Null
+    Remove-Item $tmp -ErrorAction SilentlyContinue
+    # (written only when the copy arrived: an empty file would lose the other hotkeys)
+    Invoke-Adb shell "T=/data/local/tmp/liteblue-hotkeys.ini; grep -q Hotkeys `$T && { rm -f $f; cp `$T $f; chmod 666 $f; }; rm -f `$T" -AllowFail | Out-Null
+    return ((Invoke-Adb shell "grep -c 'Save State Slot 1' $f; grep -c 'Speed Limit' $f" -AllowFail) -join ',') -match '^1,0'
+}
 
 function Set-DolphinLayouts {
     # Button layouts for kinds of Wii games (Profiles) and which game gets which (GameSettings, next to Config).
@@ -2084,16 +2167,17 @@ function Get-InstalledState {
     $v = @($v | ForEach-Object { $s = "$_".Trim(); if ($s -eq 'null') { '' } else { $s } })
     $installed = Get-InstalledPackages
     if (-not $v[0]) {
-        # Test versions from before the marker: our helper with liteBlue (or, earlier, NeoStation) = liteBlue.
+        # The version is written at the very end of an install, so our apps without it = an install that was cut off
+        # (every released liteBlue writes it). That run is then done again from the start: see $resume in install.ps1.
         if (-not ($installed -contains $HelperPkg -and ($installed -contains $LauncherPkg -or $installed -contains $NsPkg))) { return $null }
         # Retro look = liteBlue's core shader presets are there (they live in /sdcard/RetroArch, so they survive RetroArch itself).
         $n = Invoke-Adb shell "grep -l -s -i liteBlue /sdcard/RetroArch/config/*/*.slangp | wc -l" -AllowFail | Select-Object -First 1
         $look = if ("$n".Trim() -match '^[1-9]') { 'retro' } else { 'pixel' }
-        return [pscustomobject]@{ Version = ''; Cores = ''; Mali = ''; Look = $look; Hotkeys = 1 }
+        return [pscustomobject]@{ Version = ''; Cores = ''; Mali = ''; Look = $look; Hotkeys = 1; Unfinished = $true }
     }
     # Hotkey layout: nothing stored = layout 1 (liteBlue).
     $hk = 1; if ("$($v[4])" -match '^[1-9]$' -and [int]$v[4] -le $HotkeyLayouts.Count) { $hk = [int]$v[4] }
-    return [pscustomobject]@{ Version = $v[0]; Cores = $v[1]; Mali = $v[2]; Look = $v[3]; Hotkeys = $hk }
+    return [pscustomobject]@{ Version = $v[0]; Cores = $v[1]; Mali = $v[2]; Look = $v[3]; Hotkeys = $hk; Unfinished = $false }
 }
 
 function Get-NewestLiteBlue {

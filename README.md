@@ -1,12 +1,12 @@
 ![liteBlue: a fresh start for your Android handheld](config/brand/banner-liteblue.webp)
 
-# liteBlue 1.0
+# liteBlue 1.1
 
-**A free patch that sets up your Anbernic RG406V in one go.** Old apps out, emulators in, all set up, and it starts straight into **frontBlue**, our own game launcher. You keep the stock Android: no root, no custom firmware.
+**A free patch that sets up your Anbernic RG406V or RG477V in one go.** Old apps out, emulators in, all set up, and it starts straight into **frontBlue**, our own game launcher. You keep the stock Android: no root, no custom firmware.
 
-*Works now: **RG406V** (stock V1.30). Coming next: RG477V and RG476H.*
+*Works now: **RG406V** (stock V1.30) and **RG477V** (stock V1.39). Coming next: RG476H.*
 
-**New in 1.0: GameCube and Wii**, all set up, with the right buttons for each Wii game. Your Android games stand next to the consoles too. Already have liteBlue? [Update in a minute](#update-from-09), no factory reset. [Everything new](../../releases/latest)
+**New in 1.1: bugs, bugs, bugs.** No more crashes after sleep (PlayStation, PSP) or on fast-forward (Nintendo 64), and updating is smarter. Already have liteBlue 0.9 or 1.0? [Update in a minute](#update-from-09-or-10), no factory reset. [Everything new](../../releases/latest)
 
 <p align="center"><a href="../../releases/latest"><img src="config/brand/download.webp" width="320" alt="Download liteBlue"></a></p>
 
@@ -39,7 +39,7 @@
 
 ### Get the handheld ready
 
-1. **Update** to V1.30 with the built-in system updater.
+1. **Update** to V1.30 (RG477V: V1.39) with the built-in system updater.
 2. **Back up your saves.** The next step erases the internal storage, not the SD card.
 3. **Factory reset:** Settings > System > Reset options > Erase all data.
 4. **USB debugging:** Settings > About device > tap *Build number* 7 times. Then Settings > System > Developer options > **USB debugging** on.
@@ -98,9 +98,23 @@ Every system is ready to play. Want something else? **Press X on a system.**
 
 For example **Dreamcast**: it starts with the Flycast core in RetroArch. The Flycast and Redream apps are grey until you install them. Install one, open it once to give it your games folder, press X again, and you can pick it.
 
-The list is read fresh every time, so a new **app** or a new **core** you download in RetroArch shows up by itself. Remove it, and frontBlue goes back to its own choice.
+**How:** 1. **X** on the system (or hold a finger on it). 2. Pick a core or an app. 3. **A**. That's all, every game of that system now starts with it.
+
+**More cores?** In RetroArch: Main Menu > *Online Updater* > *Core Downloader*. The list is read fresh every time, so a new core or app shows up by itself. Remove it, and frontBlue goes back to its own choice.
 
 <br clear="right">
+
+## Your Android games on the main screen
+
+Downloaded a game from Google Play? It can stand next to your consoles, with its own artwork.
+
+<!-- ANDROID PICTURES -->
+
+1. Go to **Apps** (**R1** until you are there) and choose your game.
+2. Press **X** (or hold a finger on it) and pick **Add to Systems**.
+3. Choose **Main screen** (its own picture on the carousel) or **Android Games** (one place for all of them).
+
+With Wi-Fi and a ScreenScraper account it finds the artwork by itself. To change or remove it: **X** on its picture.
 
 ## Covers, backgrounds and videos
 
@@ -135,30 +149,26 @@ They run in **Dolphin**. A new install brings it ready to play: graphics driver,
 |---|---|
 | ![The Wii in frontBlue](docs/img/wii.webp) | ![Settings, Controls: Super Mario Galaxy](docs/img/wii-buttons.webp) |
 
-### Update from 0.9
+## Update from 0.9 or 1.0
 
-Download the new [`liteBlue.zip`](../../releases/latest) and unzip it on your PC. **No factory reset needed.**
+Download the new [`liteBlue.zip`](../../releases/latest), unzip it on your PC, plug in the handheld (USB debugging on) and run `Install\install.bat`. **No factory reset.** Your games, saves, settings, covers and theme stay. The installer looks at your handheld and only asks about what is missing:
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="docs/img/update1.webp" alt="Two new folders in ROMs: GameCube and Wii"><br><b>1. Two new folders on your SD card</b><br>In <code>ROMs</code>, make <code>GameCube</code> and <code>Wii</code> and copy your games in.</td>
-<td width="50%" valign="top"><img src="docs/img/update2.webp" alt="The installer: 1 Update to 1.0"><br><b>2. Run the new installer</b><br>Plug in the handheld (USB debugging on), start <code>Install\install.bat</code>, choose <b>1 Update</b>.</td>
+<td width="50%" valign="top"><img src="docs/img/update11-1.webp" alt="The installer: 1 Update to 1.1"><br><b>1. Choose 1 Update</b></td>
+<td width="50%" valign="top"><img src="docs/img/update11-2.webp" alt="Install Dolphin, all set up? Press Enter"><br><b>2. No Dolphin yet? Press Enter</b><br>Have one? It doesn't ask, and yours stays as it is.</td>
 </tr>
 <tr>
-<td valign="top"><img src="docs/img/update3.webp" alt="Install Dolphin, all set up? Press Enter"><br><b>3. Dolphin? Press Enter</b><br>It's installed all set up. Already have Dolphin? It doesn't ask, and yours stays as it is.</td>
-<td valign="top"><img src="docs/img/update4.webp" alt="Update finished, Wii in frontBlue"><br><b>4. Done in about a minute</b><br>Your games, saves, settings, covers and theme stay.</td>
+<td valign="top"><img src="docs/img/update11-3.webp" alt="Make the folders GameCube and Wii? Press Enter"><br><b>3. Folders missing? Press Enter</b><br>It makes <code>GameCube</code> and <code>Wii</code> for you. By hand: in <code>ROMs</code>, right-click > New > Folder.</td>
+<td valign="top"><img src="docs/img/update11-4.webp" alt="GameCube and Wii folders in ROMs"><br><b>4. Done in about a minute</b><br>Copy your GameCube and Wii games in, if you have any.</td>
 </tr>
 </table>
 
-| Dolphin on your handheld? | What the update does |
-|---|---|
-| **No** | It asks, you press **Enter**, and Dolphin is installed, all set up. *Recommended.* |
-| **Yes** | It leaves yours exactly as it is. frontBlue starts your games in it. |
-| **Yes, but I want your setup** | Uninstall Dolphin first, then update. **That deletes its saves**, so [copy them first](docs/GUIDE.md#dolphin-gamecube-and-wii). |
+Want our Dolphin setup instead of yours? Uninstall Dolphin first, then update. **That deletes its saves**, so [copy them first](docs/GUIDE.md#dolphin-gamecube-and-wii).
 
-## Update, repair, undo
+## Repair, undo
 
-- **Update:** download the new version and run `install.bat` again. Your games, saves and settings stay.
+
 - **Repair:** something messed up? Run `install.bat` and pick **Repair**.
 - **Undo:** a factory reset brings the stock system back. Your SD card is never changed.
 - **Coming from GammaOS?** Go back to stock V1.30 first: [recovery image and guide](docs/GUIDE.md#rg406v-stock-v130-recovery-image).
